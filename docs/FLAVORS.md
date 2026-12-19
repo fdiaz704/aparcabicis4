@@ -87,6 +87,26 @@ API_BASE_URL=https://<host-del-gemelo>/api/v1 API_CITY=palma \
 
 Reserva una plaza real y abre su puerta: **no lanzarla contra producción**.
 
+`test/integration/account_screens_test.dart` va un paso más allá: arranca la
+**app entera** y la maneja como una persona (teclea en los formularios, pulsa
+los botones) contra esa misma API: login → Perfil → Cambiar contraseña →
+Eliminar cuenta, comprobando los mensajes y a qué pantalla se vuelve. Es lo más
+parecido a probar en un emulador sin tener uno; lo nativo (mapa, almacén seguro
+del sistema, biometría) son dobles. Registra su propio usuario, así que solo
+vale con el driver nativo.
+
+```bash
+API_BASE_URL=http://127.0.0.1:8080 flutter test test/integration/account_screens_test.dart
+```
+
+Cada pasada completa hace a propósito 7 inicios de sesión fallidos, y la API
+admite 20 por IP cada 15 minutos: a la tercera pasada seguida responde
+`TOO_MANY_ATTEMPTS`. En local se arregla esperando o vaciando la tabla:
+
+```bash
+mysql aparcabicis_dev -e "DELETE FROM auth_attempts"
+```
+
 ## Android
 
 `android/app/build.gradle.kts` define la dimensión `city` y el flavor `demo`
