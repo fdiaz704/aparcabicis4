@@ -25,6 +25,7 @@ class AuthProvider with ChangeNotifier {
   User? _user;
   bool _isLoggedIn = false;
   bool _biometricFallbackRequired = false;
+  bool _pendingBiometricLoginPrompt = false;
 
   User? get user => _user;
   bool get isLoggedIn => _isLoggedIn;
@@ -40,21 +41,39 @@ class AuthProvider with ChangeNotifier {
   /// El dispositivo admite biometría (hay huella/Face ID registrado).
   Future<bool> isBiometricAvailable() => _biometrics.isAvailable();
 
-  /// Alta de biometría (se ofrece al activar "Recuérdame").
+  /// Alta de biometría (se ofrece tras iniciar sesión, o desde Ajustes).
   ///
   /// Pide una verificación de prueba: si el usuario no la supera, no se activa.
+  ///
+  /// Activarla implica **sesión persistente**: se guardan email y continuidad
+  /// de sesión aunque el usuario no marcara "Recuérdame", porque sin ellos la
+  /// huella no tendría nada que restaurar en el siguiente arranque (RF-1.6).
   Future<bool> enableBiometrics(String reason) async {
     if (!await _biometrics.isAvailable()) return false;
     if (!await _biometrics.authenticate(reason)) return false;
 
     await StorageService.setBool(AppConstants.prefKeyBiometricEnabled, true);
+    final email = _user?.email;
+    if (email != null && email.isNotEmpty) {
+      await _saveRememberedEmail(email);
+    }
     notifyListeners();
     return true;
   }
 
+  /// Desactiva la biometría. La sesión se **mantiene** (sigue vigente
+  /// "Recuérdame"): simplemente se deja de pedir la huella.
   Future<void> disableBiometrics() async {
     await StorageService.setBool(AppConstants.prefKeyBiometricEnabled, false);
     notifyListeners();
+  }
+
+  /// Verificación biométrica para **desbloquear la app** ya con sesión abierta
+  /// (bloqueo al volver del segundo plano). No toca el estado de sesión: si
+  /// falla, quien decide es la UI (reintentar o entrar con contraseña).
+  Future<bool> unlockWithBiometrics(String reason) async {
+    if (!await _biometrics.isAvailable()) return false;
+    return _biometrics.authenticate(reason);
   }
 
   /// Restaura la sesión si procede.
@@ -72,8 +91,11 @@ class AuthProvider with ChangeNotifier {
 
     final rememberMe =
         StorageService.getString(AppConstants.prefKeyRememberMe) == 'true';
+    final biometricsOn = isBiometricEnabled;
 
-    if (!rememberMe) {
+    // La biometría implica sesión persistente (RF-1.6): solo cuando no hay ni
+    // "Recuérdame" ni biometría se destruye la sesión guardada.
+    if (!rememberMe && !biometricsOn) {
       await SecureStorageService.clearSession();
       await _clearRememberedEmail();
       return;
@@ -83,7 +105,7 @@ class AuthProvider with ChangeNotifier {
     final email = StorageService.getString(AppConstants.prefKeyEmail);
     if (!hasToken || email == null || email.isEmpty) return;
 
-    if (isBiometricEnabled) {
+    if (biometricsOn) {
       final verified = await _biometrics.isAvailable() &&
           await _biometrics.authenticate(biometricReason);
       if (!verified) {
@@ -124,7 +146,10 @@ class AuthProvider with ChangeNotifier {
         refreshToken: session.refreshToken,
       );
 
-      if (rememberMe) {
+      // La biometría implica sesión persistente (RF-1.6): con ella activada
+      // se conserva el email aunque la casilla "Recuérdame" no esté marcada;
+      // sin email recordado no habría reentrada con huella tras un logout.
+      if (rememberMe || isBiometricEnabled) {
         await _saveRememberedEmail(session.user.email);
       } else {
         await _clearRememberedEmail();
@@ -141,19 +166,103 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
-  Future<void> logout() async {
-    try {
-      await _authRepository.logout();
-    } catch (e) {
-      debugPrint('Logout error: $e');
+  /// Cierra la sesión.
+  ///
+  /// Con biometría activada la sesión queda **bloqueada, no destruida**
+  /// (RF-1.6): los tokens se conservan en almacenamiento seguro para poder
+  /// reentrar con huella desde el login ([loginWithBiometrics]), y NO se
+  /// revoca nada en el servidor — es un bloqueo local. La salida total es
+  /// [forgetDevice].
+  ///
+  /// Sin biometría, el logout destruye los tokens (y revoca en el backend);
+  /// el email recordado se conserva solo para prellenar el formulario si
+  /// "Recuérdame" seguía activo.
+  /// [offerBiometricRelogin]: al llegar al login tras este logout, el diálogo
+  /// de huella salta solo (no hace falta pulsar nada). El gate lo desactiva
+  /// cuando el usuario eligió explícitamente "Usar contraseña".
+  Future<void> logout({bool offerBiometricRelogin = true}) async {
+    final locked = isBiometricEnabled;
+    _pendingBiometricLoginPrompt = locked && offerBiometricRelogin;
+
+    if (!locked) {
+      try {
+        await _authRepository.logout();
+      } catch (e) {
+        debugPrint('Logout error: $e');
+      }
+      await SecureStorageService.clearSession();
     }
 
     _user = null;
     _isLoggedIn = false;
+    notifyListeners();
+  }
 
-    // Se destruyen los tokens; el email recordado se conserva solo para
-    // prellenar el formulario si "Recuérdame" seguía activo.
+  /// Consulta y consume (una sola vez) la petición de disparar el diálogo de
+  /// huella automáticamente al llegar al login tras un logout bloqueante.
+  bool consumePendingBiometricLoginPrompt() {
+    final pending = _pendingBiometricLoginPrompt;
+    _pendingBiometricLoginPrompt = false;
+    return pending;
+  }
+
+  /// Hay una sesión bloqueada reutilizable: biometría activada, email
+  /// recordado y tokens aún guardados. Habilita "Entrar con huella" en el
+  /// login (RF-1.6).
+  Future<bool> canLoginWithBiometrics() async {
+    // Trazas de diagnóstico (visibles en la consola de `flutter run`): si la
+    // reentrada con huella no aparece, estas líneas dicen qué condición falla.
+    if (_isLoggedIn) {
+      debugPrint('BIO: sin reentrada — ya hay sesión iniciada');
+      return false;
+    }
+    if (!isBiometricEnabled) {
+      debugPrint('BIO: sin reentrada — biometría NO activada en esta app');
+      return false;
+    }
+    final email = StorageService.getString(AppConstants.prefKeyEmail);
+    if (email == null || email.isEmpty) {
+      debugPrint('BIO: sin reentrada — no hay email recordado');
+      return false;
+    }
+    if (!await SecureStorageService.hasSessionToken()) {
+      debugPrint('BIO: sin reentrada — no hay token en el almacén seguro');
+      return false;
+    }
+    final available = await _biometrics.isAvailable();
+    if (!available) {
+      debugPrint('BIO: sin reentrada — el sistema dice que no hay biometría');
+    }
+    return available;
+  }
+
+  /// Reabre la sesión bloqueada tras verificar la huella (RF-1.6).
+  Future<bool> loginWithBiometrics(String reason) async {
+    if (!await canLoginWithBiometrics()) return false;
+    if (!await _biometrics.authenticate(reason)) return false;
+
+    _user = User(email: StorageService.getString(AppConstants.prefKeyEmail)!);
+    _isLoggedIn = true;
+    notifyListeners();
+    return true;
+  }
+
+  /// Salida completa ("Olvidar este dispositivo"): revoca la sesión en el
+  /// backend, destruye los tokens, desactiva la biometría y olvida el email.
+  /// Tras esto solo se puede entrar con contraseña.
+  Future<void> forgetDevice() async {
+    try {
+      await _authRepository.logout();
+    } catch (e) {
+      debugPrint('Forget device error: $e');
+    }
+
     await SecureStorageService.clearSession();
+    await StorageService.setBool(AppConstants.prefKeyBiometricEnabled, false);
+    await _clearRememberedEmail();
+
+    _user = null;
+    _isLoggedIn = false;
     notifyListeners();
   }
 
