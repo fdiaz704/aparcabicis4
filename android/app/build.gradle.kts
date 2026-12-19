@@ -26,16 +26,18 @@ android {
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
+    buildFeatures {
+        // AGP 9 lo desactiva por defecto; los flavors aportan @string/app_name
+        // mediante resValue.
+        resValues = true
+    }
+
     compileOptions {
         // flutter_local_notifications usa APIs de java.time: hacen falta las
         // librerías desugaradas para que funcione en Android antiguos.
         isCoreLibraryDesugaringEnabled = true
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     defaultConfig {
@@ -78,6 +80,12 @@ android {
             versionNameSuffix = "-palma"
             resValue("string", "app_name", "Aparcabicis Palma")
         }
+    }
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
 }
 

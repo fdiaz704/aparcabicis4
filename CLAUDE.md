@@ -23,6 +23,12 @@ flutter test           # tests (solo existe test/widget_test.dart)
 flutter build apk|ios  # build release
 ```
 
+Toolchain Android: Gradle 9.1.0 + AGP 9.0.1 + Kotlin 2.3.20 (los valores de
+plantilla de Flutter 3.44). Requiere JDK 17–25 para ejecutar Gradle; funciona
+con el JDK 25 que traen los Android Studio recientes sin `flutter config
+--jdk-dir`. No subir AGP por encima de 9.1 sin subir antes Flutter
+(`maxKnownAgpVersion` de flutter_tools).
+
 ## Arquitectura
 
 - **Estado:** `provider` con 3 `ChangeNotifierProvider` registrados en [lib/main.dart](lib/main.dart):
