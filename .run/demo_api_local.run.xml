@@ -1,0 +1,9 @@
+<!-- .run/demo_api_local.run.xml -->
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="demo (API local)" type="FlutterRunConfigurationType" factoryName="Flutter">
+    <option name="additionalArgs" value="--dart-define=CITY=demo --dart-define=ENV=staging --dart-define=API_BASE_URL=http://10.0.2.2:8080" />
+    <option name="buildFlavor" value="demo" />
+    <option name="filePath" value="$PROJECT_DIR$/lib/main.dart" />
+    <method v="2" />
+  </configuration>
+</component>

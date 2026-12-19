@@ -30,6 +30,25 @@ flutter build apk --flavor demo --dart-define=CITY=demo
 El slug de `--dart-define=CITY` debe coincidir con el flavor y con una entrada
 del registro en `app_flavor.dart`; si no, la app lanza `StateError` al arrancar.
 
+### Desde Android Studio
+
+El botón Run sin configurar arranca `CITY=demo` con fakes: los 8 aparcamientos
+de Madrid. En `.run/` hay cuatro configuraciones compartidas que aparecen solas
+en el desplegable de ejecución:
+
+| Configuración | Ciudad | Datos |
+|---|---|---|
+| `demo (fakes)` | demo | Fakes: los 8 aparcamientos de Madrid |
+| `demo (API local)` | demo | API en el puerto 8080 del equipo (su seed son esos mismos 8) |
+| `palma (fakes)` | palma | Fakes: lista vacía, Palma no tiene aparcamientos sembrados en local |
+| `palma (API local)` | palma | API en el puerto 8080 del equipo |
+
+Las de API apuntan a `http://10.0.2.2:8080`, que desde el emulador de Android
+es el propio equipo. Para el gemelo, duplica `palma (API local)` en Run → Edit
+Configurations, cambia `API_BASE_URL` en «Additional run args» y **desmarca**
+«Store as project file» en la copia: la URL real no debe acabar en el
+repositorio.
+
 ## Entornos: fakes o API real
 
 `--dart-define=ENV=` elige de dónde salen los datos (`lib/config/app_environment.dart`):
