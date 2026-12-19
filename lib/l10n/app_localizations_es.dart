@@ -1360,4 +1360,20 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get errorTooManyAttempts =>
       'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.';
+
+  @override
+  String get errorWeakPassword =>
+      'La contraseña debe tener al menos 8 caracteres, una mayúscula, un número y un carácter especial';
+
+  @override
+  String get changePasswordInvalidCredentials =>
+      'El email o la contraseña actual no son correctos';
+
+  @override
+  String get deleteUserInvalidCredentials =>
+      'El email o la contraseña no son correctos';
+
+  @override
+  String get deleteUserActiveReservation =>
+      'Finaliza o cancela tu reserva antes de eliminar la cuenta';
 }

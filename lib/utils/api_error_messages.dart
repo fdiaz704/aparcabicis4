@@ -22,6 +22,7 @@ String? apiErrorMessage(BuildContext context, String? code) {
     RepositoryErrorCodes.parkingNotOperational =>
       l10n.errorParkingNotOperational,
     RepositoryErrorCodes.doorOpen => l10n.activeFinishDoorOpen,
+    RepositoryErrorCodes.weakPassword => l10n.errorWeakPassword,
     _ => null,
   };
 }

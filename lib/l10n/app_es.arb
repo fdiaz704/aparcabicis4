@@ -1757,5 +1757,21 @@
   "errorTooManyAttempts": "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.",
   "@errorTooManyAttempts": {
     "description": "Límite de intentos superado (TOO_MANY_ATTEMPTS)"
+  },
+  "errorWeakPassword": "La contraseña debe tener al menos 8 caracteres, una mayúscula, un número y un carácter especial",
+  "@errorWeakPassword": {
+    "description": "El servidor rechaza la contraseña por no cumplir la política (WEAK_PASSWORD)"
+  },
+  "changePasswordInvalidCredentials": "El email o la contraseña actual no son correctos",
+  "@changePasswordInvalidCredentials": {
+    "description": "Cambio de contraseña: las credenciales del formulario no valen (INVALID_CREDENTIALS)"
+  },
+  "deleteUserInvalidCredentials": "El email o la contraseña no son correctos",
+  "@deleteUserInvalidCredentials": {
+    "description": "Baja de la cuenta: las credenciales del formulario no valen (INVALID_CREDENTIALS)"
+  },
+  "deleteUserActiveReservation": "Finaliza o cancela tu reserva antes de eliminar la cuenta",
+  "@deleteUserActiveReservation": {
+    "description": "Baja de la cuenta con una reserva en curso (RESERVATION_CONFLICT)"
   }
 }

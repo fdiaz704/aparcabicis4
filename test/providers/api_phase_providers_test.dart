@@ -86,6 +86,18 @@ class _ScriptedAuth implements AuthRepository {
   @override
   Future<void> logout() async {}
 
+  RepositoryException? deleteError;
+
+  @override
+  Future<void> deleteAccount({
+    required String email,
+    required String password,
+    required String confirmPassword,
+  }) async {
+    final error = deleteError;
+    if (error != null) throw error;
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
@@ -321,6 +333,68 @@ void main() {
       await restoring;
 
       expect(provider.isLoggedIn, isFalse);
+    });
+  });
+
+  group('baja de la cuenta', () {
+    AuthProvider providerWith(_ScriptedAuth repository) => AuthProvider(
+          authRepository: repository,
+          biometricAuthenticator: _NoBiometrics(),
+        );
+
+    Future<Map<String, dynamic>> delete(AuthProvider provider, String email) =>
+        provider.deleteUser(
+          email: email,
+          password: 'Secreta-1!',
+          confirmPassword: 'Secreta-1!',
+          confirmationText: AppConstants.deleteConfirmationText,
+        );
+
+    test('borrar la cuenta de la sesión abierta deja el dispositivo limpio',
+        () async {
+      final provider = providerWith(_ScriptedAuth());
+      await provider.login('ana@b.com', 'Secreta-1!', true);
+      await StorageService.setBool(AppConstants.prefKeyBiometricEnabled, true);
+      expect(await SecureStorageService.hasSessionToken(), isTrue);
+
+      final result = await delete(provider, ' Ana@B.com ');
+
+      expect(result['success'], isTrue);
+      expect(provider.isLoggedIn, isFalse);
+      expect(provider.user, isNull);
+      expect(await SecureStorageService.hasSessionToken(), isFalse);
+      expect(provider.isBiometricEnabled, isFalse);
+      expect(StorageService.getString(AppConstants.prefKeyEmail), isNull);
+    });
+
+    test('borrar OTRA cuenta no cierra la sesión que hay abierta', () async {
+      final provider = providerWith(_ScriptedAuth());
+      await provider.login('ana@b.com', 'Secreta-1!', true);
+
+      final result = await delete(provider, 'otra@b.com');
+
+      expect(result['success'], isTrue);
+      expect(provider.isLoggedIn, isTrue);
+      expect(provider.user?.email, 'ana@b.com');
+      expect(await SecureStorageService.hasSessionToken(), isTrue);
+    });
+
+    test('si la baja falla, la sesión sigue y el motivo llega a la pantalla',
+        () async {
+      final repository = _ScriptedAuth()
+        ..deleteError = const RepositoryException(
+          RepositoryErrorCodes.reservationConflict,
+          'reserva en curso',
+        );
+      final provider = providerWith(repository);
+      await provider.login('ana@b.com', 'Secreta-1!', true);
+
+      final result = await delete(provider, 'ana@b.com');
+
+      expect(result['success'], isFalse);
+      expect(result['code'], RepositoryErrorCodes.reservationConflict);
+      expect(provider.isLoggedIn, isTrue);
+      expect(await SecureStorageService.hasSessionToken(), isTrue);
     });
   });
 

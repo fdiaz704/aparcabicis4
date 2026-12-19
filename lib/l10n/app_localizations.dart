@@ -2491,6 +2491,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.'**
   String get errorTooManyAttempts;
+
+  /// El servidor rechaza la contraseña por no cumplir la política (WEAK_PASSWORD)
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña debe tener al menos 8 caracteres, una mayúscula, un número y un carácter especial'**
+  String get errorWeakPassword;
+
+  /// Cambio de contraseña: las credenciales del formulario no valen (INVALID_CREDENTIALS)
+  ///
+  /// In es, this message translates to:
+  /// **'El email o la contraseña actual no son correctos'**
+  String get changePasswordInvalidCredentials;
+
+  /// Baja de la cuenta: las credenciales del formulario no valen (INVALID_CREDENTIALS)
+  ///
+  /// In es, this message translates to:
+  /// **'El email o la contraseña no son correctos'**
+  String get deleteUserInvalidCredentials;
+
+  /// Baja de la cuenta con una reserva en curso (RESERVATION_CONFLICT)
+  ///
+  /// In es, this message translates to:
+  /// **'Finaliza o cancela tu reserva antes de eliminar la cuenta'**
+  String get deleteUserActiveReservation;
 }
 
 class _AppLocalizationsDelegate

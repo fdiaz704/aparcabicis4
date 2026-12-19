@@ -1,5 +1,7 @@
 // lib/repositories/api/api_auth_repository.dart
 
+import 'package:flutter/foundation.dart';
+
 import '../../models/auth_session.dart';
 import '../../services/api_client.dart';
 import '../../services/token_store.dart';
@@ -102,12 +104,29 @@ class ApiAuthRepository implements AuthRepository {
       );
     }
 
-    await _client.post(
-      '/me/change-password',
-      data: {'currentPassword': currentPassword, 'newPassword': newPassword},
+    // El refresh token del dispositivo viaja para que el servidor conserve
+    // esta sesión al cerrar las demás. Si es de otra cuenta (sesión bloqueada
+    // de otro usuario), el servidor lo ignora.
+    final deviceRefreshToken = await _tokens.readRefreshToken();
+
+    await _withEphemeralSession(
+      email,
+      currentPassword,
+      (accessToken) => _client.sendAs(
+        accessToken,
+        'POST',
+        '/me/change-password',
+        data: {
+          'currentPassword': currentPassword,
+          'newPassword': newPassword,
+          if (deviceRefreshToken != null) 'refreshToken': deviceRefreshToken,
+        },
+      ),
     );
   }
 
+  /// No toca los tokens guardados: pueden ser de otra cuenta. Cerrar la sesión
+  /// local, si era la de la cuenta borrada, es cosa de quien llama.
   @override
   Future<void> deleteAccount({
     required String email,
@@ -121,8 +140,56 @@ class ApiAuthRepository implements AuthRepository {
       );
     }
 
-    await _client.delete('/me', data: {'password': password});
-    await _tokens.clear();
+    await _withEphemeralSession(
+      email,
+      password,
+      (accessToken) => _client.sendAs(
+        accessToken,
+        'DELETE',
+        '/me',
+        data: {'password': password},
+      ),
+    );
+  }
+
+  /// Ejecuta [action] con una sesión abierta con las credenciales tecleadas,
+  /// que no se guarda.
+  ///
+  /// Las pantallas de cambiar contraseña y de baja piden correo y contraseña
+  /// y se abren también sin sesión (desde el login), o con la sesión de otra
+  /// cuenta bloqueada en el dispositivo. La operación debe recaer sobre la
+  /// cuenta del formulario, no sobre la que tenga tokens guardados.
+  ///
+  /// Si la operación sale bien, el servidor cierra esa sesión él mismo (las
+  /// dos lo hacen). Si falla, se cierra aquí para no dejarla viva sin dueño.
+  Future<void> _withEphemeralSession(
+    String email,
+    String password,
+    Future<dynamic> Function(String accessToken) action,
+  ) async {
+    final json = await _client.post(
+      '/auth/login',
+      data: {'email': email.trim(), 'password': password},
+      authenticated: false,
+    );
+    final session = AuthSession.fromJson(_asMap(json));
+
+    try {
+      await action(session.accessToken);
+    } on RepositoryException {
+      try {
+        await _client.sendAs(
+          session.accessToken,
+          'POST',
+          '/auth/logout',
+          data: {'refreshToken': session.refreshToken},
+        );
+      } on RepositoryException catch (e) {
+        // El error que importa es el de la operación; este solo se anota.
+        debugPrint('No se pudo cerrar la sesión efímera: ${e.code}');
+      }
+      rethrow;
+    }
   }
 
   static Map<String, dynamic> _asMap(dynamic json) {

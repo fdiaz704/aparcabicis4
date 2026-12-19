@@ -218,6 +218,201 @@ void main() {
       expect(adapter.requests.single.body, {'refreshToken': 'ref-0'});
       expect(tokens.refreshToken, isNull);
     });
+
+    group('cambio de contraseña y baja (con las credenciales tecleadas)', () {
+      // El login efímero responde acc-1/ref-1; en el dispositivo hay acc-0/ref-0.
+      StubAdapter adapterWith(StubResponse Function(RecordedRequest) operation) =>
+          StubAdapter((request) {
+            if (request.path == '$_prefix/auth/login') {
+              return const StubResponse(200, _sessionJson);
+            }
+            if (request.path == '$_prefix/auth/logout') {
+              return const StubResponse(204);
+            }
+            return operation(request);
+          });
+
+      ApiAuthRepository repositoryWith(StubAdapter adapter) => ApiAuthRepository(
+            stubbedClient(adapter, tokens),
+            tokens,
+            citySlug: 'demo',
+          );
+
+      test('cambiar la contraseña actúa sobre la cuenta del formulario y '
+          'conserva la sesión del dispositivo', () async {
+        final adapter = adapterWith((_) => const StubResponse(204));
+
+        await repositoryWith(adapter).changePassword(
+          email: ' ana@b.com ',
+          currentPassword: 'Secreta-1!',
+          newPassword: 'Nueva-2?',
+          confirmNewPassword: 'Nueva-2?',
+        );
+
+        final [login, change] = adapter.requests;
+        expect(login.path, '$_prefix/auth/login');
+        expect(login.authorization, isNull);
+        expect(login.body, {'email': 'ana@b.com', 'password': 'Secreta-1!'});
+
+        expect(change.method, 'POST');
+        expect(change.path, '$_prefix/me/change-password');
+        // Con la sesión de las credenciales tecleadas, no con la guardada.
+        expect(change.authorization, 'Bearer acc-1');
+        expect(change.body, {
+          'currentPassword': 'Secreta-1!',
+          'newPassword': 'Nueva-2?',
+          'refreshToken': 'ref-0',
+        });
+
+        // La sesión efímera no se guarda y la del dispositivo no se toca.
+        expect(tokens.accessToken, 'acc-0');
+        expect(tokens.refreshToken, 'ref-0');
+      });
+
+      test('sin sesión en el dispositivo no hay nada que conservar', () async {
+        tokens = InMemoryTokenStore();
+        final adapter = adapterWith((_) => const StubResponse(204));
+
+        await repositoryWith(adapter).changePassword(
+          email: 'ana@b.com',
+          currentPassword: 'Secreta-1!',
+          newPassword: 'Nueva-2?',
+          confirmNewPassword: 'Nueva-2?',
+        );
+
+        expect(adapter.requests.last.body, {
+          'currentPassword': 'Secreta-1!',
+          'newPassword': 'Nueva-2?',
+        });
+        expect(tokens.accessToken, isNull);
+      });
+
+      test('lo que se puede rechazar sin red no llega al servidor', () async {
+        final adapter = adapterWith((_) => const StubResponse(204));
+        final repository = repositoryWith(adapter);
+
+        await expectLater(
+          repository.changePassword(
+            email: 'ana@b.com',
+            currentPassword: 'Secreta-1!',
+            newPassword: 'Nueva-2?',
+            confirmNewPassword: 'Otra-3!',
+          ),
+          _throwsCode(RepositoryErrorCodes.passwordMismatch),
+        );
+        await expectLater(
+          repository.changePassword(
+            email: 'ana@b.com',
+            currentPassword: 'Secreta-1!',
+            newPassword: 'Secreta-1!',
+            confirmNewPassword: 'Secreta-1!',
+          ),
+          _throwsCode(RepositoryErrorCodes.samePassword),
+        );
+        expect(adapter.requests, isEmpty);
+      });
+
+      test('con credenciales incorrectas no se intenta la operación', () async {
+        final adapter = StubAdapter(
+          (_) => StubResponse.error(401, 'INVALID_CREDENTIALS'),
+        );
+
+        await expectLater(
+          repositoryWith(adapter).changePassword(
+            email: 'ana@b.com',
+            currentPassword: 'mala',
+            newPassword: 'Nueva-2?',
+            confirmNewPassword: 'Nueva-2?',
+          ),
+          _throwsCode(RepositoryErrorCodes.invalidCredentials),
+        );
+
+        expect(adapter.requests.single.path, '$_prefix/auth/login');
+        expect(tokens.accessToken, 'acc-0');
+      });
+
+      test('si la operación falla, la sesión efímera se cierra y el error '
+          'es el de la operación', () async {
+        final adapter =
+            adapterWith((_) => StubResponse.error(422, 'WEAK_PASSWORD'));
+
+        await expectLater(
+          repositoryWith(adapter).changePassword(
+            email: 'ana@b.com',
+            currentPassword: 'Secreta-1!',
+            newPassword: 'floja',
+            confirmNewPassword: 'floja',
+          ),
+          _throwsCode(RepositoryErrorCodes.weakPassword),
+        );
+
+        final logout = adapter.requests.last;
+        expect(logout.path, '$_prefix/auth/logout');
+        expect(logout.authorization, 'Bearer acc-1');
+        expect(logout.body, {'refreshToken': 'ref-1'});
+        expect(tokens.refreshToken, 'ref-0');
+      });
+
+      test('un 401 en la operación no renueva ni tumba la sesión guardada',
+          () async {
+        final adapter =
+            adapterWith((_) => StubResponse.error(401, 'UNAUTHENTICATED'));
+        var expired = 0;
+        final client = stubbedClient(adapter, tokens)
+          ..onSessionExpired = () => expired++;
+
+        await expectLater(
+          ApiAuthRepository(client, tokens, citySlug: 'demo').deleteAccount(
+            email: 'ana@b.com',
+            password: 'Secreta-1!',
+            confirmPassword: 'Secreta-1!',
+          ),
+          _throwsCode(RepositoryErrorCodes.unauthenticated),
+        );
+
+        expect(
+          adapter.requests.map((r) => r.path),
+          isNot(contains('$_prefix/auth/refresh')),
+        );
+        expect(expired, 0);
+        expect(tokens.accessToken, 'acc-0');
+      });
+
+      test('la baja se hace sobre la cuenta del formulario y no toca los '
+          'tokens guardados', () async {
+        final adapter = adapterWith((_) => const StubResponse(204));
+
+        await repositoryWith(adapter).deleteAccount(
+          email: 'ana@b.com',
+          password: 'Secreta-1!',
+          confirmPassword: 'Secreta-1!',
+        );
+
+        final [login, delete] = adapter.requests;
+        expect(login.path, '$_prefix/auth/login');
+        expect(delete.method, 'DELETE');
+        expect(delete.path, '$_prefix/me');
+        expect(delete.authorization, 'Bearer acc-1');
+        expect(delete.body, {'password': 'Secreta-1!'});
+
+        // Pueden ser de otra cuenta: decidir si se borran es cosa del provider.
+        expect(tokens.accessToken, 'acc-0');
+      });
+
+      test('la baja con una reserva en curso llega como conflicto', () async {
+        final adapter =
+            adapterWith((_) => StubResponse.error(409, 'RESERVATION_CONFLICT'));
+
+        await expectLater(
+          repositoryWith(adapter).deleteAccount(
+            email: 'ana@b.com',
+            password: 'Secreta-1!',
+            confirmPassword: 'Secreta-1!',
+          ),
+          _throwsCode(RepositoryErrorCodes.reservationConflict),
+        );
+      });
+    });
   });
 
   group('ApiConfigRepository', () {

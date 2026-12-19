@@ -1367,4 +1367,20 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get errorTooManyAttempts =>
       'Massa intents. Espera uns minuts i torna-ho a intentar.';
+
+  @override
+  String get errorWeakPassword =>
+      'La contrasenya ha de tindre almenys 8 caràcters, una majúscula, un número i un caràcter especial';
+
+  @override
+  String get changePasswordInvalidCredentials =>
+      'El correu o la contrasenya actual no són correctes';
+
+  @override
+  String get deleteUserInvalidCredentials =>
+      'El correu o la contrasenya no són correctes';
+
+  @override
+  String get deleteUserActiveReservation =>
+      'Finalitza o cancel·la la teua reserva abans d\'eliminar el compte';
 }

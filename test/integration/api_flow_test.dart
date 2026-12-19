@@ -31,7 +31,9 @@ import '../support/api_doubles.dart';
 ///   test registra uno nuevo (solo vale donde el registro está abierto).
 ///
 /// El usuario no debe tener una reserva en curso al empezar, y el test deja
-/// todo liberado al terminar. NO lanzarlo contra producción: reserva una
+/// todo liberado al terminar. El usuario que registra el propio test se da de
+/// baja al final; uno existente (API_TEST_EMAIL) se conserva, con su
+/// contraseña de siempre. NO lanzarlo contra producción: reserva una
 /// plaza real y abre su puerta.
 ///
 /// Importante: este fichero no inicializa el binding de tests de Flutter, que
@@ -47,6 +49,12 @@ void main() {
 
   final skip = baseUrl == null || baseUrl.isEmpty
       ? 'Define API_BASE_URL para lanzar la prueba contra una API real.'
+      : null;
+
+  // La baja solo se prueba con el usuario que registra el propio test: borrar
+  // uno existente (API_TEST_EMAIL) dejaría sin cuenta a quien lo prestó.
+  final deleteSkip = givenEmail != null
+      ? 'La baja no se prueba con un usuario existente (API_TEST_EMAIL).'
       : null;
 
   late InMemoryTokenStore tokens;
@@ -304,4 +312,109 @@ void main() {
     expect(sessionExpiredCalls, 1);
     expect(tokens.refreshToken, isNull);
   }, skip: skip);
+
+  test('cambiar la contraseña conserva esta sesión y cierra las demás',
+      () async {
+    const newPassword = 'Otra-Clave-2?';
+    await api.auth.login(email: email, password: password);
+
+    // Otro dispositivo del mismo usuario, con su propia sesión.
+    final otherTokens = InMemoryTokenStore();
+    final other = AppRepositories.api(
+      baseUrl: baseUrl!,
+      citySlug: city,
+      tokens: otherTokens,
+    );
+    await other.auth.login(email: email, password: password);
+
+    await expectLater(
+      api.auth.changePassword(
+        email: email,
+        currentPassword: 'no-es-la-buena',
+        newPassword: newPassword,
+        confirmNewPassword: newPassword,
+      ),
+      throwsCode(RepositoryErrorCodes.invalidCredentials),
+    );
+    await expectLater(
+      api.auth.changePassword(
+        email: email,
+        currentPassword: password,
+        newPassword: 'floja',
+        confirmNewPassword: 'floja',
+      ),
+      throwsCode(RepositoryErrorCodes.weakPassword),
+    );
+
+    await api.auth.changePassword(
+      email: email,
+      currentPassword: password,
+      newPassword: newPassword,
+      confirmNewPassword: newPassword,
+    );
+
+    // El otro dispositivo se queda fuera en cuanto necesita renovar…
+    otherTokens.accessToken = 'caducado.o.manipulado';
+    await expectLater(
+      other.config.getBootstrap(),
+      throwsCode(RepositoryErrorCodes.unauthenticated),
+    );
+
+    // …y eso no arrastra a este, que sigue pudiendo renovar su sesión.
+    tokens.accessToken = 'caducado.o.manipulado';
+    expect(
+      (await api.config.getBootstrap()).user.email.toLowerCase(),
+      email.toLowerCase(),
+    );
+
+    await expectLater(
+      other.auth.login(email: email, password: password),
+      throwsCode(RepositoryErrorCodes.invalidCredentials),
+    );
+
+    // Se deja la contraseña como estaba: el usuario puede ser uno existente.
+    await api.auth.changePassword(
+      email: email,
+      currentPassword: newPassword,
+      newPassword: password,
+      confirmNewPassword: password,
+    );
+    await other.auth.login(email: email, password: password);
+    await other.auth.logout();
+  }, skip: skip);
+
+  test('la baja exige no tener reservas en curso y cierra la cuenta', () async {
+    final parking = (await api.parkings.getParkings())
+        .firstWhere((p) => p.availableSpots > 0);
+    final reservation = await api.reservations.createReservation(parking.id);
+
+    await expectLater(
+      api.auth.deleteAccount(
+        email: email,
+        password: password,
+        confirmPassword: password,
+      ),
+      throwsCode(RepositoryErrorCodes.reservationConflict),
+    );
+
+    await api.reservations.cancelReservation(reservation.id);
+    await api.auth.deleteAccount(
+      email: email,
+      password: password,
+      confirmPassword: password,
+    );
+
+    // La sesión que quedaba abierta deja de valer en el acto.
+    final expiredBefore = sessionExpiredCalls;
+    await expectLater(
+      api.config.getBootstrap(),
+      throwsCode(RepositoryErrorCodes.unauthenticated),
+    );
+    expect(sessionExpiredCalls, expiredBefore + 1);
+
+    await expectLater(
+      api.auth.login(email: email, password: password),
+      throwsCode(RepositoryErrorCodes.invalidCredentials),
+    );
+  }, skip: skip ?? deleteSkip);
 }

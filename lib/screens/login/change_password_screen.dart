@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import 'package:aparcabicis4/l10n/l10n.dart';
 import '../../providers/auth_provider.dart';
+import '../../repositories/repository_exception.dart';
+import '../../utils/api_error_messages.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 import '../../services/navigation_service.dart';
@@ -46,7 +48,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           await Future.delayed(const Duration(milliseconds: 1500));
           NavigationService.pop();
         } else {
-          AppHelpers.showErrorSnackBar(context, result['message']);
+          final code = result['code'] as String?;
+          AppHelpers.showErrorSnackBar(
+            context,
+            apiErrorMessage(context, code) ??
+                (code == RepositoryErrorCodes.invalidCredentials
+                    ? context.l10n.changePasswordInvalidCredentials
+                    : result['message'] as String),
+          );
         }
       }
     } catch (e) {

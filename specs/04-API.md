@@ -60,8 +60,24 @@ este dispositivo" y en el borrado de cuenta. Desactivar la biometría en Ajustes
 |---|---|---|
 | GET | /me | Perfil |
 | PATCH | /me/preferences | `{notificationsEnabled?, locale?}` — conmutadores de ajustes (RF-6.2/6.3) |
-| POST | /me/change-password | (C — fuera del UI v1, req. #11) |
-| DELETE | /me | (C — fuera del UI v1, req. #11) |
+| POST | /me/change-password | `{currentPassword, newPassword, refreshToken?}` → 204. 422 `INVALID_CREDENTIALS` (la actual no coincide), `SAME_PASSWORD` o `WEAK_PASSWORD`; 429 `TOO_MANY_ATTEMPTS` |
+| DELETE | /me | `{password}` → 204. 422 `INVALID_CREDENTIALS`; 409 `RESERVATION_CONFLICT` si hay una reserva en curso; 429 `TOO_MANY_ATTEMPTS` |
+
+**Cambio de contraseña y baja (RF-1.7, fase 4).** Las dos piden la contraseña aunque haya sesión:
+un móvil desbloqueado no debe bastar. Si no coincide responden **422**, no 401: en una ruta con
+sesión, 401 significa "el token ya no vale" y el cliente renovaría la sesión en vez de avisar.
+Los fallos tienen cupo propio por usuario (5 en 15 min).
+
+- **Cambio de contraseña**: cierra todas las sesiones del usuario salvo la del `refreshToken`
+  enviado (el del dispositivo que hace el cambio), si es suyo. Los demás dispositivos reciben 401
+  al renovar y vuelven al login.
+- **Baja**: la cuenta deja de existir en el acto (el access token en curso también deja de valer)
+  y el correo queda libre para un alta nueva. Se borran favoritos, sesiones y datos personales;
+  las reservas pasadas se conservan sin datos personales. Con una reserva en curso no hay baja:
+  antes hay que finalizarla o cancelarla.
+- En la app las dos pantallas piden correo y contraseña y son accesibles también sin sesión, así
+  que el cliente abre una sesión efímera con esas credenciales (`POST /auth/login`), hace la
+  operación con ella y no la guarda.
 
 ## Parkings (autenticado)
 | Método | Ruta | Notas |

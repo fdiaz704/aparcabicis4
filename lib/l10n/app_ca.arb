@@ -398,5 +398,9 @@
   "errorAccountSuspended": "El teu compte està suspés temporalment. No pots reservar fins que acabe la sanció.",
   "errorNetwork": "No hi ha connexió amb el servidor. Comprova la teua connexió i torna-ho a intentar.",
   "errorParkingNotOperational": "Este aparcament no està operatiu en este moment",
-  "errorTooManyAttempts": "Massa intents. Espera uns minuts i torna-ho a intentar."
+  "errorTooManyAttempts": "Massa intents. Espera uns minuts i torna-ho a intentar.",
+  "errorWeakPassword": "La contrasenya ha de tindre almenys 8 caràcters, una majúscula, un número i un caràcter especial",
+  "changePasswordInvalidCredentials": "El correu o la contrasenya actual no són correctes",
+  "deleteUserInvalidCredentials": "El correu o la contrasenya no són correctes",
+  "deleteUserActiveReservation": "Finalitza o cancel·la la teua reserva abans d'eliminar el compte"
 }

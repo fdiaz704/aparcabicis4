@@ -350,6 +350,7 @@ class AuthProvider with ChangeNotifier {
         password: password,
         confirmPassword: confirmPassword,
       );
+      await _dropLocalSessionOf(email);
       return 'Cuenta eliminada exitosamente';
     });
   }
@@ -382,6 +383,29 @@ class AuthProvider with ChangeNotifier {
     } catch (e) {
       debugPrint('Save remembered email error: $e');
     }
+  }
+
+  /// Tras dar de baja una cuenta: si la sesión de este dispositivo (abierta
+  /// o bloqueada con biometría) era la suya, se desmonta entera. Como
+  /// [forgetDevice], pero sin revocar nada: en el servidor ya no existe.
+  ///
+  /// La baja se hace con las credenciales del formulario, que pueden ser de
+  /// otra cuenta distinta de la que tiene sesión aquí; esa no se toca.
+  Future<void> _dropLocalSessionOf(String email) async {
+    final sessionEmail =
+        _user?.email ?? StorageService.getString(AppConstants.prefKeyEmail);
+    if (sessionEmail == null ||
+        sessionEmail.trim().toLowerCase() != email.trim().toLowerCase()) {
+      return;
+    }
+
+    await SecureStorageService.clearSession();
+    await StorageService.setBool(AppConstants.prefKeyBiometricEnabled, false);
+    await _clearRememberedEmail();
+
+    _user = null;
+    _isLoggedIn = false;
+    notifyListeners();
   }
 
   Future<void> _clearRememberedEmail() async {

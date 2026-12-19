@@ -73,6 +73,27 @@ class ApiClient {
   }) =>
       _send('POST', path, data: data, authenticated: authenticated);
 
+  /// Petición con un access token **dado**, no el de la sesión guardada.
+  ///
+  /// Para operaciones que se hacen con una sesión efímera (cambiar la
+  /// contraseña o dar de baja la cuenta con las credenciales tecleadas). No
+  /// lee ni escribe el almacén de tokens y no renueva: si el servidor rechaza
+  /// el token, falla sin tocar la sesión que haya abierta en el dispositivo.
+  Future<dynamic> sendAs(
+    String accessToken,
+    String method,
+    String path, {
+    Object? data,
+  }) async {
+    final response =
+        await _request(method, path, data: data, token: accessToken);
+
+    final status = response.statusCode ?? 0;
+    if (status >= 200 && status < 300) return response.data;
+
+    throw _exceptionFrom(response);
+  }
+
   Future<dynamic> put(String path, {Object? data}) =>
       _send('PUT', path, data: data);
 
