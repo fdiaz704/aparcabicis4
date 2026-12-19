@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'package:aparcabicis4/l10n/l10n.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/parkings_provider.dart';
 import '../../providers/reservations_provider.dart';
 import '../../utils/constants.dart';
 import '../../utils/platform_icons.dart';
@@ -20,18 +21,43 @@ class MainScreen extends StatefulWidget {
   State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends State<MainScreen> with SingleTickerProviderStateMixin {
+class _MainScreenState extends State<MainScreen>
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   int _currentIndex = 0;
   late TabController _tabController;
+  late ParkingsProvider _parkingsProvider;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+
+    // Disponibilidad al día mientras se mira el mapa o la lista: se pide al
+    // entrar (tras el login todavía no hay nada cargado) y cada 30 s.
+    _parkingsProvider = context.read<ParkingsProvider>();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _parkingsProvider.refresh();
+      _parkingsProvider.startPolling();
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // En segundo plano no se sondea; al volver se refresca de inmediato.
+    if (state == AppLifecycleState.resumed) {
+      _parkingsProvider.refresh();
+      _parkingsProvider.startPolling();
+    } else {
+      _parkingsProvider.stopPolling();
+    }
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _parkingsProvider.stopPolling();
     _tabController.dispose();
     super.dispose();
   }

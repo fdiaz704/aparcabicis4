@@ -7,6 +7,7 @@ import '../../providers/auth_provider.dart';
 import '../../providers/parkings_provider.dart';
 import '../../providers/reservations_provider.dart';
 import '../../providers/session_provider.dart';
+import '../../utils/api_error_messages.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 import '../../services/navigation_service.dart';
@@ -135,7 +136,13 @@ class _LoginScreenState extends State<LoginScreen> {
       if (!mounted) return;
 
       if (!success) {
-        AppHelpers.showErrorSnackBar(context, context.l10n.loginInvalidCredentials);
+        // Sin red o con el límite de intentos superado no se dice "contraseña
+        // incorrecta": el usuario la cambiaría sin que fuera el problema.
+        AppHelpers.showErrorSnackBar(
+          context,
+          apiErrorMessage(context, authProvider.lastLoginErrorCode) ??
+              context.l10n.loginInvalidCredentials,
+        );
         return;
       }
 

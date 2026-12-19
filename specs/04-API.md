@@ -8,12 +8,17 @@ Errores: `{ "error": { "code": "RESERVATION_CONFLICT", "message": "..." } }` con
 ## Auth (público)
 | Método | Ruta | Body | Respuesta |
 |---|---|---|---|
-| POST | /auth/register | `{email, password, name?}` | 201 `{user, accessToken, refreshToken}` |
+| POST | /auth/register | `{email, password, name?, city?}` | 201 `{user, accessToken, refreshToken}` |
 | POST | /auth/login | `{email, password}` | 200 `{user, accessToken, refreshToken}` |
 | POST | /auth/refresh | `{refreshToken}` | 200 `{accessToken, refreshToken}` (rotación) |
 | POST | /auth/forgot-password | `{email}` | 202 (siempre, sin revelar existencia) |
 | POST | /auth/reset-password | `{token, newPassword}` | 200 |
 | POST | /auth/logout | `{refreshToken}` (autenticado) | 204 — revoca el refresh token |
+
+**Ciudad en el registro (fase 4).** `city` es el slug de la ciudad de la app que da el alta
+(el de su `CityConfig`). La app lo envía siempre; si falta, el servidor usa su ciudad por
+defecto. Un slug desconocido devuelve `422 VALIDATION_ERROR`. La ciudad del usuario queda fijada
+en el alta y es la que filtra después sus aparcamientos.
 
 **Logout y bloqueo biométrico (RF-1.6, decisión 2026-10-31).** Con biometría activada, "cerrar
 sesión" en la app es un **bloqueo local**: NO llama a `/auth/logout` y conserva el refresh token

@@ -96,6 +96,11 @@ class _SplashScreenState extends State<SplashScreen>
       // y la reserva en curso en una sola llamada (RF-B.1).
       if (authProvider.isLoggedIn) {
         await sessionProvider.load();
+      }
+
+      // El bootstrap puede haber descubierto que el servidor ya no acepta la
+      // sesión guardada (revocada o caducada): entonces se entra por el login.
+      if (authProvider.isLoggedIn) {
         // Permiso de avisos de reserva y uso (Android 13+ e iOS). Si se deniega,
         // la app sigue funcionando: solo no llegarán los recordatorios.
         await AparcabicisApp.notifications.requestPermissions();

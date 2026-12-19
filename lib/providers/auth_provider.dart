@@ -27,8 +27,33 @@ class AuthProvider with ChangeNotifier {
   bool _biometricFallbackRequired = false;
   bool _pendingBiometricLoginPrompt = false;
 
+  String? _lastLoginErrorCode;
+
   User? get user => _user;
   bool get isLoggedIn => _isLoggedIn;
+
+  /// Código de error del último [login] fallido (p. ej. `INVALID_CREDENTIALS`,
+  /// `NETWORK_ERROR`, `TOO_MANY_ATTEMPTS`), o null si fue bien. La pantalla lo
+  /// usa para no decir "contraseña incorrecta" cuando lo que falla es la red.
+  String? get lastLoginErrorCode => _lastLoginErrorCode;
+
+  /// El servidor ha dado la sesión por terminada (refresh token revocado o
+  /// caducado). Devuelve true si había una sesión abierta que cerrar, para que
+  /// quien llama sepa si tiene que llevar al usuario al login.
+  bool handleSessionExpired() {
+    // Puede llegar mientras [initialize] aún espera a la huella (el arranque
+    // lanza peticiones en paralelo): se anota para que no restaure después una
+    // sesión que el servidor ya ha rechazado.
+    _sessionExpired = true;
+    if (!_isLoggedIn) return false;
+
+    _user = null;
+    _isLoggedIn = false;
+    notifyListeners();
+    return true;
+  }
+
+  bool _sessionExpired = false;
 
   /// True si había sesión guardada pero la biometría falló o no está
   /// disponible: la UI debe pedir la contraseña (fallback, RF-1.6).
@@ -88,6 +113,7 @@ class AuthProvider with ChangeNotifier {
   Future<void> initialize({String biometricReason = ''}) async {
     // La contraseña heredada en claro ya se purga en StorageService.initialize().
     _biometricFallbackRequired = false;
+    _sessionExpired = false;
 
     final rememberMe =
         StorageService.getString(AppConstants.prefKeyRememberMe) == 'true';
@@ -116,6 +142,9 @@ class AuthProvider with ChangeNotifier {
       }
     }
 
+    // Mientras se pedía la huella, el servidor ha rechazado la sesión.
+    if (_sessionExpired) return;
+
     _user = User(email: email);
     _isLoggedIn = true;
     notifyListeners();
@@ -130,6 +159,7 @@ class AuthProvider with ChangeNotifier {
   }
 
   Future<bool> login(String email, String password, bool rememberMe) async {
+    _lastLoginErrorCode = null;
     try {
       final session = await _authRepository.login(
         email: email,
@@ -138,6 +168,7 @@ class AuthProvider with ChangeNotifier {
 
       _user = session.user;
       _isLoggedIn = true;
+      _sessionExpired = false;
 
       // Solo se persisten los tokens, y en almacenamiento seguro. La contraseña
       // no se guarda en ningún sitio (RF-1.3).
@@ -159,9 +190,11 @@ class AuthProvider with ChangeNotifier {
       return true;
     } on RepositoryException catch (e) {
       debugPrint('Login error: $e');
+      _lastLoginErrorCode = e.code;
       return false;
     } catch (e) {
       debugPrint('Login error: $e');
+      _lastLoginErrorCode = 'UNKNOWN';
       return false;
     }
   }

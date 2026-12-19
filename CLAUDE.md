@@ -36,12 +36,15 @@ con el JDK 25 que traen los Android Studio recientes sin `flutter config
   - `StationsProvider` — lista de estaciones, favoritos, filtros y orden.
   - `ReservationsProvider` — reserva activa, temporizadores e historial.
 - **Navegación:** rutas con nombre + `NavigationService.navigatorKey` global ([lib/services/navigation_service.dart](lib/services/navigation_service.dart)). Nombres de ruta en `AppRoutes` ([lib/utils/constants.dart](lib/utils/constants.dart)).
-- **Persistencia:** `shared_preferences` vía `StorageService`. **No hay backend ni base de datos.**
+- **Persistencia:** `shared_preferences` vía `StorageService`; tokens de sesión en `flutter_secure_storage`.
+- **Backend:** según `--dart-define=ENV=`. `dev` (por defecto) usa los `Fake*Repository`; `staging`/`prod` usan los `Api*Repository` (`lib/repositories/api/`) sobre `ApiClient` (`lib/services/api_client.dart`) contra `aparcabicis4-api`. El contrato es `specs/04-API.md`. Detalle y comandos en `docs/FLAVORS.md`.
 - **Modelos:** `User` (solo email), `BikeStation`, `ReservationRecord` (con `toJson`/`fromJson`).
 - **Constantes/tema:** todo centralizado en [lib/utils/constants.dart](lib/utils/constants.dart) (`AppConstants`, `AppColors`, `AppRoutes`, `AppSpacing`…). Color primario `#7AB782`.
 - **Utilidades de plataforma:** `lib/utils/platform_*.dart` (iconos, haptics, animaciones, scrolling) abstraen diferencias iOS/Material.
 
 ## Estado real vs. especificación
+
+> **Desfasado en parte.** Las especificaciones vigentes son las de `specs/` y el avance real está en `specs/05-PLAN-FASES.md` (fases 0–4 hechas). Los puntos de abajo describen el código anterior a esas fases y se conservan solo como contexto histórico.
 
 La spec funcional está en `docs/Documentación app aparcabicis.docx` (incluye capturas; las secciones "APIs y Endpoints" son solo títulos, sin definiciones reales). **No darla por implementada.** Estado actual:
 

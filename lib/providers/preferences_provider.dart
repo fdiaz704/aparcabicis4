@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../repositories/preferences_repository.dart';
 import '../services/storage_service.dart';
 import '../utils/constants.dart';
 
@@ -9,15 +10,20 @@ import '../utils/constants.dart';
 /// `Future`, el primer frame saldría con el idioma y el tema equivocados y el
 /// usuario vería el parpadeo.
 ///
-/// En fase 4 estas mismas preferencias viajan al servidor con
-/// `PATCH /me/preferences`.
+/// Idioma y avisos viajan además al servidor (`PATCH /me/preferences`). El
+/// dispositivo manda: el cambio se aplica y se guarda en local al momento, y la
+/// subida es de "mejor esfuerzo" — si no hay cobertura, el ajuste ya está hecho
+/// aquí y no se le enseña un error al usuario por algo que no puede arreglar.
 class PreferencesProvider extends ChangeNotifier {
-  PreferencesProvider() {
+  PreferencesProvider({PreferencesRepository? preferencesRepository})
+      : _repository = preferencesRepository {
     _themeMode = _readThemeMode();
     _locale = _readLocale();
     _notificationsEnabled =
         StorageService.getBool(AppConstants.prefKeyNotificationsEnabled) ?? true;
   }
+
+  final PreferencesRepository? _repository;
 
   late ThemeMode _themeMode;
   late Locale? _locale;
@@ -54,6 +60,7 @@ class PreferencesProvider extends ChangeNotifier {
         locale.languageCode,
       );
     }
+    await _sync((repository) => repository.setLocale(locale?.languageCode));
   }
 
   Future<void> setNotificationsEnabled(bool enabled) async {
@@ -64,6 +71,20 @@ class PreferencesProvider extends ChangeNotifier {
       AppConstants.prefKeyNotificationsEnabled,
       enabled,
     );
+    await _sync((repository) => repository.setNotificationsEnabled(enabled));
+  }
+
+  Future<void> _sync(
+    Future<void> Function(PreferencesRepository repository) upload,
+  ) async {
+    final repository = _repository;
+    if (repository == null) return;
+
+    try {
+      await upload(repository);
+    } catch (e) {
+      debugPrint('No se pudo sincronizar la preferencia: $e');
+    }
   }
 
   static ThemeMode _readThemeMode() {

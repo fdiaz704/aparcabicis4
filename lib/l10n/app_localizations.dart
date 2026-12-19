@@ -2455,6 +2455,42 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Elige el aspecto de la aplicación'**
   String get settingsThemeSubtitle;
+
+  /// Error al finalizar el uso con la puerta abierta (DOOR_OPEN)
+  ///
+  /// In es, this message translates to:
+  /// **'Cierra la puerta para poder finalizar el uso'**
+  String get activeFinishDoorOpen;
+
+  /// El titular no tiene la cuenta activada (ACCOUNT_NOT_ACTIVE)
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta no está activa en el servicio. Contacta con atención al usuario.'**
+  String get errorAccountNotActive;
+
+  /// El titular tiene una sanción vigente (ACCOUNT_SUSPENDED)
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta está suspendida temporalmente. No puedes reservar hasta que termine la sanción.'**
+  String get errorAccountSuspended;
+
+  /// La petición no ha llegado al servidor (NETWORK_ERROR)
+  ///
+  /// In es, this message translates to:
+  /// **'No hay conexión con el servidor. Comprueba tu conexión e inténtalo de nuevo.'**
+  String get errorNetwork;
+
+  /// Aparcamiento en mantenimiento o fuera de línea (PARKING_NOT_OPERATIONAL)
+  ///
+  /// In es, this message translates to:
+  /// **'Este aparcamiento no está operativo en este momento'**
+  String get errorParkingNotOperational;
+
+  /// Límite de intentos superado (TOO_MANY_ATTEMPTS)
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.'**
+  String get errorTooManyAttempts;
 }
 
 class _AppLocalizationsDelegate

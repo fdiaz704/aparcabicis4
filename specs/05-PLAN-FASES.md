@@ -54,11 +54,11 @@ Objetivo: API REST en **PHP 8 + MySQL/MariaDB** desplegable sobre el hosting **L
 
 ## FASE 4 — Conexión app ↔ API real
 Objetivo: sustituir fakes por `Api*Repository`; eliminar todos los mocks.
-1. [ ] `ApiClient` (Dio): base URL de CityConfig, interceptor JWT con refresh automático, mapeo de errores.
-2. [ ] `ApiAuthRepository` + `ApiConfigRepository`: login/registro/forgot reales, bootstrap real al iniciar sesión (RF-B); si `currentReservation` existe, navegación directa al uso activo y bloqueo de nuevas reservas.
-3. [ ] `ApiParkingsRepository`: polling 30 s, favoritos remotos, distancia con posición real.
-4. [ ] `ApiReservationsRepository` + `ApiAccessRepository`: reserva/cancel/open/checkout reales; reprogramación de notificaciones locales con cada sync de `expiresAt`/`maxUntil`; historial remoto 3 meses con caché.
-5. [ ] `POST /check_version` real en el VersionCheckService; preferencia de notificaciones/idioma sincronizada (`PATCH /me/preferences`).
-6. [ ] Entornos: `dev`=fakes, `staging/prod`=API. Eliminar todo `// TODO` de auth mock.
+1. [x] `ApiClient` (Dio): base URL de CityConfig, interceptor JWT con refresh automático, mapeo de errores. _(dio 5.11.1. La renovación es **única y compartida**: si varias peticiones reciben 401 a la vez, se renueva una sola vez y las demás esperan; renovar en paralelo reutilizaría el refresh token y el servidor cerraría todas las sesiones del usuario. Un fallo de red al renovar NO borra la sesión. `--dart-define=API_BASE_URL=` sustituye a la URL de CityConfig)_
+2. [x] `ApiAuthRepository` + `ApiConfigRepository`: login/registro/forgot reales, bootstrap real al iniciar sesión (RF-B); si `currentReservation` existe, navegación directa al uso activo y bloqueo de nuevas reservas. _(el registro envía la ciudad de la app (`city`, añadido a 04-API.md). Sesión rechazada por el servidor ⇒ vuelta al login. **Pendiente en el backend**: `POST /me/change-password` y `DELETE /me` no existen; las pantallas de cambiar contraseña y borrar cuenta reciben `NOT_FOUND` contra la API)_
+3. [x] `ApiParkingsRepository`: polling 30 s, favoritos remotos, distancia con posición real. _(el sondeo vive en `ParkingsProvider` y solo corre con la pantalla principal en primer plano; al volver del segundo plano refresca al momento)_
+4. [x] `ApiReservationsRepository` + `ApiAccessRepository`: reserva/cancel/open/checkout reales; reprogramación de notificaciones locales con cada sync de `expiresAt`/`maxUntil`; historial remoto 3 meses con caché. _(la caché del historial es **en memoria**: si la recarga falla se conserva la última lista buena; no se guarda en disco para no dejar el historial de un usuario al siguiente que use el dispositivo. `503 GATEWAY_UNAVAILABLE` al abrir se trata como «la puerta no responde», no como error)_
+5. [x] `POST /check_version` real en el VersionCheckService; preferencia de notificaciones/idioma sincronizada (`PATCH /me/preferences`). _(manda el dispositivo: el cambio se guarda en local y se sube al servidor sin bloquear; el tema no se sincroniza. Las preferencias del servidor no se aplican al dispositivo al iniciar sesión)_
+6. [x] Entornos: `dev`=fakes, `staging/prod`=API. Eliminar todo `// TODO` de auth mock. _(`--dart-define=ENV=`; un valor desconocido no arranca; `prod` exige HTTPS. Prueba de extremo a extremo contra la API real en `test/integration/api_flow_test.dart`, ver docs/FLAVORS.md)_
 
 **DoD:** con la API local, un usuario nuevo completa registro → bootstrap → reserva con ruta → open (sim) → avisos → checkout → historial, sin ningún dato mock; arra

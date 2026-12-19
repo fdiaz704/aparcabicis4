@@ -392,5 +392,11 @@
   "settingsCity": "Ciutat",
   "settingsPlatform": "Sistema",
   "settingsLinkError": "No s'ha pogut obrir l'enllaç",
-  "settingsThemeSubtitle": "Tria l'aspecte de l'aplicació"
+  "settingsThemeSubtitle": "Tria l'aspecte de l'aplicació",
+  "activeFinishDoorOpen": "Tanca la porta per a poder finalitzar l'ús",
+  "errorAccountNotActive": "El teu compte no està actiu en el servei. Contacta amb atenció a l'usuari.",
+  "errorAccountSuspended": "El teu compte està suspés temporalment. No pots reservar fins que acabe la sanció.",
+  "errorNetwork": "No hi ha connexió amb el servidor. Comprova la teua connexió i torna-ho a intentar.",
+  "errorParkingNotOperational": "Este aparcament no està operatiu en este moment",
+  "errorTooManyAttempts": "Massa intents. Espera uns minuts i torna-ho a intentar."
 }

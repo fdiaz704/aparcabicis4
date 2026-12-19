@@ -12,6 +12,7 @@ import '../../config/route_config.dart';
 import '../../providers/session_provider.dart';
 import '../../services/location_service.dart';
 import '../../services/route_service.dart';
+import '../../utils/api_error_messages.dart';
 import '../../utils/parking_marker_factory.dart';
 import '../../models/parking.dart';
 import '../../providers/parkings_provider.dart';
@@ -653,7 +654,7 @@ class _ParkingsMapState extends State<ParkingsMap> {
       RepositoryErrorCodes.parkingFull => context.l10n.mapNoSpotsAvailable,
       RepositoryErrorCodes.reservationConflict =>
         context.l10n.mapAlreadyActiveReservation,
-      _ => context.l10n.mapReservationError,
+      _ => apiErrorMessage(context, code) ?? context.l10n.mapReservationError,
     };
   }
 

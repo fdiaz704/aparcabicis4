@@ -1343,4 +1343,28 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get settingsThemeSubtitle => 'Tria l\'aspecte de l\'aplicació';
+
+  @override
+  String get activeFinishDoorOpen =>
+      'Tanca la porta per a poder finalitzar l\'ús';
+
+  @override
+  String get errorAccountNotActive =>
+      'El teu compte no està actiu en el servei. Contacta amb atenció a l\'usuari.';
+
+  @override
+  String get errorAccountSuspended =>
+      'El teu compte està suspés temporalment. No pots reservar fins que acabe la sanció.';
+
+  @override
+  String get errorNetwork =>
+      'No hi ha connexió amb el servidor. Comprova la teua connexió i torna-ho a intentar.';
+
+  @override
+  String get errorParkingNotOperational =>
+      'Este aparcament no està operatiu en este moment';
+
+  @override
+  String get errorTooManyAttempts =>
+      'Massa intents. Espera uns minuts i torna-ho a intentar.';
 }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -88,6 +89,36 @@ class ParkingsProvider with ChangeNotifier {
   /// Carga aparcamientos y favoritos desde el repositorio.
   Future<void> initialize() async {
     await refresh();
+  }
+
+  // --- Sondeo de disponibilidad (specs/04-API.md: cada 30 s) -------------
+
+  /// Cada cuánto se vuelve a pedir la lista mientras se está mirando.
+  static const Duration pollingInterval = Duration(seconds: 30);
+
+  Timer? _poller;
+
+  bool get isPolling => _poller != null;
+
+  /// Empieza a refrescar la lista periódicamente. Las plazas libres cambian
+  /// por lo que hacen otros usuarios, y sin esto solo se verían al reservar.
+  /// Llamarlo dos veces no crea dos temporizadores.
+  void startPolling({Duration interval = pollingInterval}) {
+    if (_poller != null) return;
+    _poller = Timer.periodic(interval, (_) => refresh());
+  }
+
+  /// Deja de refrescar (pantalla cerrada o app en segundo plano): sondear sin
+  /// que nadie mire solo gasta batería y datos.
+  void stopPolling() {
+    _poller?.cancel();
+    _poller = null;
+  }
+
+  @override
+  void dispose() {
+    stopPolling();
+    super.dispose();
   }
 
   /// Resincroniza con el repositorio (la ocupación la calcula el backend).

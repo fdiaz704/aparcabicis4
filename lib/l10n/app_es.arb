@@ -1733,5 +1733,29 @@
   "settingsThemeSubtitle": "Elige el aspecto de la aplicación",
   "@settingsThemeSubtitle": {
     "description": "Subtítulo de la fila de tema"
+  },
+  "activeFinishDoorOpen": "Cierra la puerta para poder finalizar el uso",
+  "@activeFinishDoorOpen": {
+    "description": "Error al finalizar el uso con la puerta abierta (DOOR_OPEN)"
+  },
+  "errorAccountNotActive": "Tu cuenta no está activa en el servicio. Contacta con atención al usuario.",
+  "@errorAccountNotActive": {
+    "description": "El titular no tiene la cuenta activada (ACCOUNT_NOT_ACTIVE)"
+  },
+  "errorAccountSuspended": "Tu cuenta está suspendida temporalmente. No puedes reservar hasta que termine la sanción.",
+  "@errorAccountSuspended": {
+    "description": "El titular tiene una sanción vigente (ACCOUNT_SUSPENDED)"
+  },
+  "errorNetwork": "No hay conexión con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
+  "@errorNetwork": {
+    "description": "La petición no ha llegado al servidor (NETWORK_ERROR)"
+  },
+  "errorParkingNotOperational": "Este aparcamiento no está operativo en este momento",
+  "@errorParkingNotOperational": {
+    "description": "Aparcamiento en mantenimiento o fuera de línea (PARKING_NOT_OPERATIONAL)"
+  },
+  "errorTooManyAttempts": "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.",
+  "@errorTooManyAttempts": {
+    "description": "Límite de intentos superado (TOO_MANY_ATTEMPTS)"
   }
 }

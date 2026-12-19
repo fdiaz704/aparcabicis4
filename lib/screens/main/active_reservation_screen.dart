@@ -8,6 +8,7 @@ import '../../models/access_result.dart';
 import '../../models/parking.dart';
 import '../../providers/reservations_provider.dart';
 import '../../providers/parkings_provider.dart';
+import '../../utils/api_error_messages.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 import '../../services/navigation_service.dart';
@@ -536,7 +537,11 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
       AppHelpers.showInfoSnackBar(context, context.l10n.activeReservationCancelled);
       NavigationService.pushNamedAndClearStack(AppRoutes.main);
     } else {
-      AppHelpers.showErrorSnackBar(context, context.l10n.activeCancelReservationError);
+      AppHelpers.showErrorSnackBar(
+        context,
+        apiErrorMessage(context, reservationsProvider.lastErrorCode) ??
+            context.l10n.activeCancelReservationError,
+      );
     }
   }
 
@@ -576,7 +581,13 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
       AppHelpers.showSuccessSnackBar(context, context.l10n.activeUsageFinishedSuccess);
       NavigationService.pushNamedAndClearStack(AppRoutes.main);
     } else {
-      AppHelpers.showErrorSnackBar(context, context.l10n.activeFinishUsageError);
+      // Con la puerta abierta el servidor no deja finalizar: se dice el motivo,
+      // que el usuario puede arreglar, en vez de un error genérico.
+      AppHelpers.showErrorSnackBar(
+        context,
+        apiErrorMessage(context, reservationsProvider.lastErrorCode) ??
+            context.l10n.activeFinishUsageError,
+      );
     }
   }
 }

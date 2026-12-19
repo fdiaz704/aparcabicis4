@@ -115,6 +115,7 @@ class ReservationsProvider with ChangeNotifier {
     final current = _current;
     if (current == null) return false;
 
+    _lastErrorCode = null;
     try {
       await _reservationsRepository.cancelReservation(current.id);
       _current = null;
@@ -122,8 +123,19 @@ class ReservationsProvider with ChangeNotifier {
       await refreshHistory();
       notifyListeners();
       return true;
+    } on RepositoryException catch (e) {
+      debugPrint('Cancel reservation error: $e');
+      _lastErrorCode = e.code;
+      // Si el servidor dice que ya no está pendiente (venció, o la abrió otro
+      // canal), lo que se ve en pantalla es viejo: se resincroniza.
+      if (e.code == RepositoryErrorCodes.reservationInvalidState ||
+          e.code == RepositoryErrorCodes.notFound) {
+        await syncCurrent();
+      }
+      return false;
     } catch (e) {
       debugPrint('Cancel reservation error: $e');
+      _lastErrorCode = 'UNKNOWN';
       return false;
     }
   }
@@ -151,11 +163,18 @@ class ReservationsProvider with ChangeNotifier {
     }
   }
 
+  /// Código de error del contrato de la última operación fallida de
+  /// [cancelReservation] o [finishUsage] (p. ej. `DOOR_OPEN`), o null si fue
+  /// bien. La pantalla lo usa para dar el motivo y no un error genérico.
+  String? get lastErrorCode => _lastErrorCode;
+  String? _lastErrorCode;
+
   /// Finaliza el uso tras confirmar la retirada del vehículo (RF-4.5).
   Future<bool> finishUsage() async {
     final current = _current;
     if (current == null) return false;
 
+    _lastErrorCode = null;
     try {
       await _reservationsRepository.checkout(current.id);
       _current = null;
@@ -163,8 +182,13 @@ class ReservationsProvider with ChangeNotifier {
       await refreshHistory();
       notifyListeners();
       return true;
+    } on RepositoryException catch (e) {
+      debugPrint('Finish usage error: $e');
+      _lastErrorCode = e.code;
+      return false;
     } catch (e) {
       debugPrint('Finish usage error: $e');
+      _lastErrorCode = 'UNKNOWN';
       return false;
     }
   }

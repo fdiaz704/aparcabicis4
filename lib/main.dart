@@ -3,7 +3,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 import 'dart:io';
 
-// Config (flavors)
+// Config (flavors y entorno)
+import 'config/app_environment.dart';
 import 'config/app_flavor.dart';
 import 'config/city_config.dart';
 import 'config/debug_params.dart';
@@ -25,13 +26,9 @@ import 'providers/preferences_provider.dart';
 import 'providers/reservations_provider.dart';
 import 'providers/session_provider.dart';
 
-// Repositorios (fase 1: implementaciones fake; la API real llega en fase 4)
-import 'repositories/fake/fake_access_repository.dart';
-import 'repositories/fake/fake_auth_repository.dart';
+// Repositorios: fake con ENV=dev, API real con ENV=staging|prod
+import 'repositories/app_repositories.dart';
 import 'repositories/fake/fake_backend.dart';
-import 'repositories/fake/fake_config_repository.dart';
-import 'repositories/fake/fake_parkings_repository.dart';
-import 'repositories/fake/fake_reservations_repository.dart';
 
 // Widgets
 import 'widgets/app_lock_gate.dart';
@@ -71,13 +68,33 @@ void main() async {
   // Resolve the active city flavor (--dart-define=CITY=<slug>, default: demo).
   final cityConfig = resolveCityConfig();
 
-  runApp(AparcabicisApp(cityConfig: cityConfig));
+  runApp(
+    AparcabicisApp(
+      cityConfig: cityConfig,
+      repositories: resolveRepositories(cityConfig, resolveEnvironment()),
+    ),
+  );
+}
+
+/// Fuente de datos según el entorno (`--dart-define=ENV=`): los fakes en `dev`
+/// y la API real en `staging` y `prod`. Devuelve null para los fakes, que
+/// [AparcabicisApp] monta por defecto.
+AppRepositories? resolveRepositories(
+  CityConfig city,
+  AppEnvironment environment,
+) {
+  if (environment == AppEnvironment.dev) return null;
+
+  return AppRepositories.api(
+    baseUrl: resolveApiBaseUrl(city, environment),
+    citySlug: city.cityId,
+  );
 }
 
 class AparcabicisApp extends StatelessWidget {
   const AparcabicisApp._({
     required this.cityConfig,
-    required this.backend,
+    required this.repositories,
     this.biometricAuthenticator,
     this.versionCheckService,
     super.key,
@@ -85,12 +102,13 @@ class AparcabicisApp extends StatelessWidget {
 
   /// Construye la app para la ciudad del flavor (o la indicada, en tests).
   ///
-  /// En fase 1 la app trabaja contra el backend simulado ([FakeBackend]); en
-  /// fase 4 se sustituirán los `Fake*Repository` por los `Api*Repository`.
+  /// Sin [repositories], la app trabaja contra el backend simulado: el
+  /// [backend] indicado (tests) o uno nuevo con la semilla de la ciudad.
   factory AparcabicisApp({
     Key? key,
     CityConfig? cityConfig,
     FakeBackend? backend,
+    AppRepositories? repositories,
     BiometricAuthenticator? biometricAuthenticator,
     VersionCheckService? versionCheckService,
   }) {
@@ -98,12 +116,16 @@ class AparcabicisApp extends StatelessWidget {
     return AparcabicisApp._(
       key: key,
       cityConfig: city,
-      backend: backend ??
-          FakeBackend(
-            seedParkings: city.seedParkings,
-            // Con --dart-define=FAST_TIMES=true (solo en debug) el backend
-            // simulado sirve tiempos cortos, para ver saltar los avisos.
-            params: resolveFakeParams(),
+      repositories: repositories ??
+          AppRepositories.fake(
+            backend ??
+                FakeBackend(
+                  seedParkings: city.seedParkings,
+                  // Con --dart-define=FAST_TIMES=true (solo en debug) el
+                  // backend simulado sirve tiempos cortos, para ver saltar
+                  // los avisos.
+                  params: resolveFakeParams(),
+                ),
           ),
       biometricAuthenticator: biometricAuthenticator,
       versionCheckService: versionCheckService,
@@ -113,8 +135,8 @@ class AparcabicisApp extends StatelessWidget {
   /// Configuración de la ciudad activa (flavor).
   final CityConfig cityConfig;
 
-  /// Backend simulado compartido por todos los repositorios fake.
-  final FakeBackend backend;
+  /// Repositorios de la fuente de datos activa (fakes o API).
+  final AppRepositories repositories;
 
   /// Biometría. En producción se resuelve sola (local_auth); en tests se
   /// inyecta una falsa, porque el emulador no tiene huella registrada.
@@ -135,37 +157,48 @@ class AparcabicisApp extends StatelessWidget {
       providers: [
         Provider<CityConfig>.value(value: cityConfig),
         ChangeNotifierProvider(
-          create: (_) => AuthProvider(
-            authRepository: FakeAuthRepository(backend),
-            biometricAuthenticator: biometricAuthenticator,
-          ),
+          create: (_) {
+            final auth = AuthProvider(
+              authRepository: repositories.auth,
+              biometricAuthenticator: biometricAuthenticator,
+            );
+            // Si el servidor da la sesión por terminada (refresh token
+            // revocado o caducado), la app vuelve al login.
+            repositories.apiClient?.onSessionExpired = () {
+              if (auth.handleSessionExpired()) {
+                NavigationService.pushNamedAndClearStack(AppRoutes.login);
+              }
+            };
+            return auth;
+          },
         ),
         ChangeNotifierProvider(
           create: (_) => ParkingsProvider(
-            parkingsRepository: FakeParkingsRepository(backend),
+            parkingsRepository: repositories.parkings,
           ),
         ),
         ChangeNotifierProvider(
           create: (_) => ReservationsProvider(
-            reservationsRepository: FakeReservationsRepository(backend),
-            accessRepository: FakeAccessRepository(backend),
+            reservationsRepository: repositories.reservations,
+            accessRepository: repositories.access,
           ),
         ),
         ChangeNotifierProvider(
           create: (_) => SessionProvider(
-            configRepository: FakeConfigRepository(backend),
+            configRepository: repositories.config,
           ),
         ),
         // Ajustes: idioma, tema y avisos (RF-6). Cambian la app en caliente.
-        ChangeNotifierProvider(create: (_) => PreferencesProvider()),
-        // Comprobación de versión en el arranque (RF-A.2). En fase 4 el
-        // repositorio fake se sustituye por el que llama a POST /check_version.
+        ChangeNotifierProvider(
+          create: (_) => PreferencesProvider(
+            preferencesRepository: repositories.preferences,
+          ),
+        ),
+        // Comprobación de versión en el arranque (RF-A.2): POST /check_version.
         Provider<VersionCheckService>(
           create: (_) =>
               versionCheckService ??
-              VersionCheckService(
-                configRepository: FakeConfigRepository(backend),
-              ),
+              VersionCheckService(configRepository: repositories.config),
         ),
       ],
       // El idioma y el tema se leen aquí arriba: cambiarlos en Ajustes
