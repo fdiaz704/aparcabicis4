@@ -1104,7 +1104,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sendPasswordConfirmationMessage =>
-      'Hemos enviado las instrucciones para restablecer tu contraseña a:';
+      'Hemos enviado un código para restablecer tu contraseña a:';
 
   @override
   String get sendPasswordEmailHint => 'ejemplo@correo.com';
@@ -1123,7 +1123,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sendPasswordInstructions =>
-      'Ingresa tu email y te enviaremos instrucciones para restablecer tu contraseña.';
+      'Ingresa tu email y te enviaremos un código para restablecer tu contraseña.';
 
   @override
   String get sendPasswordSendAgainButton => 'Enviar de nuevo';
@@ -1142,11 +1142,36 @@ class AppLocalizationsEs extends AppLocalizations {
       '• Si no encuentras el email, revisa la carpeta de spam';
 
   @override
-  String get sendPasswordTip3 => '• El enlace expirará en 24 horas';
+  String get sendPasswordTip3 =>
+      '• El código caduca en 1 hora y solo se puede usar una vez';
 
   @override
   String get sendPasswordTip4 =>
       '• Si no recibes el email, puedes enviarlo de nuevo';
+
+  @override
+  String get sendPasswordHaveCodeButton => 'Ya tengo un código';
+
+  @override
+  String get sendPasswordRequestCodeButton => 'Pedir un código';
+
+  @override
+  String get sendPasswordCodeLabel => 'Código recibido';
+
+  @override
+  String get sendPasswordCodeHint => 'Pega el código del correo';
+
+  @override
+  String get sendPasswordCodeRequired =>
+      'Por favor ingresa el código del correo';
+
+  @override
+  String get sendPasswordCodeInvalid =>
+      'El código no es válido o ha caducado. Pide uno nuevo.';
+
+  @override
+  String get sendPasswordResetSuccess =>
+      'Contraseña cambiada. Ya puedes iniciar sesión.';
 
   @override
   String get sendPasswordTitle => 'Recuperar Contraseña';

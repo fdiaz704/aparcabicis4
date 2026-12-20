@@ -204,6 +204,45 @@ void main() {
       expect(adapter.requests.single.body, {'email': 'ana@b.com'});
     });
 
+    test('resetPassword envía el código sin espacios y la contraseña nueva, '
+        'sin sesión', () async {
+      final adapter = StubAdapter((_) => const StubResponse(200));
+      final repository = ApiAuthRepository(
+        stubbedClient(adapter, tokens),
+        tokens,
+        citySlug: 'demo',
+      );
+
+      await repository.resetPassword(
+        token: '  abc123\n',
+        newPassword: 'Nueva-Clave9!',
+      );
+
+      expect(adapter.requests.single.path, '$_prefix/auth/reset-password');
+      expect(adapter.requests.single.body, {
+        'token': 'abc123',
+        'newPassword': 'Nueva-Clave9!',
+      });
+      expect(adapter.requests.single.authorization, isNull);
+    });
+
+    test('resetPassword con un código caducado falla con INVALID_CREDENTIALS',
+        () async {
+      final adapter = StubAdapter(
+        (_) => StubResponse.error(422, 'INVALID_CREDENTIALS'),
+      );
+      final repository = ApiAuthRepository(
+        stubbedClient(adapter, tokens),
+        tokens,
+        citySlug: 'demo',
+      );
+
+      await expectLater(
+        repository.resetPassword(token: 'viejo', newPassword: 'Nueva-Clave9!'),
+        _throwsCode(RepositoryErrorCodes.invalidCredentials),
+      );
+    });
+
     test('logout revoca la sesión en el servidor y borra los tokens', () async {
       final adapter = StubAdapter((_) => const StubResponse(204));
       final repository = ApiAuthRepository(

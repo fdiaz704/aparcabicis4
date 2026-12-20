@@ -1434,7 +1434,7 @@
   "@sendPasswordCancelButton": {
     "description": "Botón cancelar en recuperar contraseña"
   },
-  "sendPasswordConfirmationMessage": "Hemos enviado las instrucciones para restablecer tu contraseña a:",
+  "sendPasswordConfirmationMessage": "Hemos enviado un código para restablecer tu contraseña a:",
   "@sendPasswordConfirmationMessage": {
     "description": "Mensaje de confirmación de envío"
   },
@@ -1458,7 +1458,7 @@
   "@sendPasswordError": {
     "description": "SnackBar de error al enviar email de recuperación"
   },
-  "sendPasswordInstructions": "Ingresa tu email y te enviaremos instrucciones para restablecer tu contraseña.",
+  "sendPasswordInstructions": "Ingresa tu email y te enviaremos un código para restablecer tu contraseña.",
   "@sendPasswordInstructions": {
     "description": "Instrucciones del formulario de recuperar contraseña"
   },
@@ -1482,13 +1482,41 @@
   "@sendPasswordTip2": {
     "description": "Instrucción adicional 2"
   },
-  "sendPasswordTip3": "• El enlace expirará en 24 horas",
+  "sendPasswordTip3": "• El código caduca en 1 hora y solo se puede usar una vez",
   "@sendPasswordTip3": {
     "description": "Instrucción adicional 3"
   },
   "sendPasswordTip4": "• Si no recibes el email, puedes enviarlo de nuevo",
   "@sendPasswordTip4": {
     "description": "Instrucción adicional 4"
+  },
+  "sendPasswordHaveCodeButton": "Ya tengo un código",
+  "@sendPasswordHaveCodeButton": {
+    "description": "Botón para pasar a introducir un código ya recibido"
+  },
+  "sendPasswordRequestCodeButton": "Pedir un código",
+  "@sendPasswordRequestCodeButton": {
+    "description": "Botón para volver a pedir el correo de recuperación"
+  },
+  "sendPasswordCodeLabel": "Código recibido",
+  "@sendPasswordCodeLabel": {
+    "description": "Etiqueta del campo del código de recuperación"
+  },
+  "sendPasswordCodeHint": "Pega el código del correo",
+  "@sendPasswordCodeHint": {
+    "description": "Placeholder del campo del código de recuperación"
+  },
+  "sendPasswordCodeRequired": "Por favor ingresa el código del correo",
+  "@sendPasswordCodeRequired": {
+    "description": "Validación: código de recuperación vacío"
+  },
+  "sendPasswordCodeInvalid": "El código no es válido o ha caducado. Pide uno nuevo.",
+  "@sendPasswordCodeInvalid": {
+    "description": "Error: el servidor rechaza el código de recuperación"
+  },
+  "sendPasswordResetSuccess": "Contraseña cambiada. Ya puedes iniciar sesión.",
+  "@sendPasswordResetSuccess": {
+    "description": "SnackBar de éxito al fijar la contraseña con el código"
   },
   "sendPasswordTitle": "Recuperar Contraseña",
   "@sendPasswordTitle": {

@@ -2033,7 +2033,7 @@ abstract class AppLocalizations {
   /// Mensaje de confirmación de envío
   ///
   /// In es, this message translates to:
-  /// **'Hemos enviado las instrucciones para restablecer tu contraseña a:'**
+  /// **'Hemos enviado un código para restablecer tu contraseña a:'**
   String get sendPasswordConfirmationMessage;
 
   /// Placeholder del campo email en recuperar contraseña
@@ -2069,7 +2069,7 @@ abstract class AppLocalizations {
   /// Instrucciones del formulario de recuperar contraseña
   ///
   /// In es, this message translates to:
-  /// **'Ingresa tu email y te enviaremos instrucciones para restablecer tu contraseña.'**
+  /// **'Ingresa tu email y te enviaremos un código para restablecer tu contraseña.'**
   String get sendPasswordInstructions;
 
   /// Botón para reenviar el email de recuperación
@@ -2105,7 +2105,7 @@ abstract class AppLocalizations {
   /// Instrucción adicional 3
   ///
   /// In es, this message translates to:
-  /// **'• El enlace expirará en 24 horas'**
+  /// **'• El código caduca en 1 hora y solo se puede usar una vez'**
   String get sendPasswordTip3;
 
   /// Instrucción adicional 4
@@ -2113,6 +2113,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'• Si no recibes el email, puedes enviarlo de nuevo'**
   String get sendPasswordTip4;
+
+  /// Botón para pasar a introducir un código ya recibido
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tengo un código'**
+  String get sendPasswordHaveCodeButton;
+
+  /// Botón para volver a pedir el correo de recuperación
+  ///
+  /// In es, this message translates to:
+  /// **'Pedir un código'**
+  String get sendPasswordRequestCodeButton;
+
+  /// Etiqueta del campo del código de recuperación
+  ///
+  /// In es, this message translates to:
+  /// **'Código recibido'**
+  String get sendPasswordCodeLabel;
+
+  /// Placeholder del campo del código de recuperación
+  ///
+  /// In es, this message translates to:
+  /// **'Pega el código del correo'**
+  String get sendPasswordCodeHint;
+
+  /// Validación: código de recuperación vacío
+  ///
+  /// In es, this message translates to:
+  /// **'Por favor ingresa el código del correo'**
+  String get sendPasswordCodeRequired;
+
+  /// Error: el servidor rechaza el código de recuperación
+  ///
+  /// In es, this message translates to:
+  /// **'El código no es válido o ha caducado. Pide uno nuevo.'**
+  String get sendPasswordCodeInvalid;
+
+  /// SnackBar de éxito al fijar la contraseña con el código
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña cambiada. Ya puedes iniciar sesión.'**
+  String get sendPasswordResetSuccess;
 
   /// Título de la pantalla recuperar contraseña
   ///

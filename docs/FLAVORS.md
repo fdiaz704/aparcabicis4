@@ -118,6 +118,13 @@ vale con el driver nativo.
 API_BASE_URL=http://127.0.0.1:8080 flutter test test/integration/account_screens_test.dart
 ```
 
+`test/integration/password_reset_test.dart` hace lo mismo con la entrada de un
+titular al que se ha dado acceso sin contraseña (driver legacy, registro
+cerrado): login → Recuperar contraseña → código del correo y contraseña nueva
+→ login → pantalla principal con los aparcamientos que sirve la API. Necesita
+`API_BASE_URL`, `API_RESET_EMAIL` y `API_RESET_CODE` (el código del correo, de
+un solo uso); sin las tres se salta.
+
 Cada pasada completa hace a propósito 7 inicios de sesión fallidos, y la API
 admite 20 por IP cada 15 minutos: a la tercera pasada seguida responde
 `TOO_MANY_ATTEMPTS`. En local se arregla esperando o vaciando la tabla:

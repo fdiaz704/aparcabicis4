@@ -362,6 +362,21 @@ class AuthProvider with ChangeNotifier {
     });
   }
 
+  /// Fija la contraseña con el código del correo de recuperación (RF-1.5).
+  /// No abre sesión: el usuario entra después con la contraseña nueva.
+  Future<Map<String, dynamic>> resetPassword({
+    required String token,
+    required String newPassword,
+  }) {
+    return _run(() async {
+      await _authRepository.resetPassword(
+        token: token,
+        newPassword: newPassword,
+      );
+      return 'Contraseña cambiada exitosamente';
+    });
+  }
+
   /// Ejecuta una operación del repositorio y la traduce al contrato
   /// `{success, message, code}` que consumen las pantallas.
   Future<Map<String, dynamic>> _run(Future<String> Function() action) async {

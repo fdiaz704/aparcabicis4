@@ -1110,7 +1110,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get sendPasswordConfirmationMessage =>
-      'Hem enviat les instruccions per a restablir la contrasenya a:';
+      'Hem enviat un codi per a restablir la contrasenya a:';
 
   @override
   String get sendPasswordEmailHint => 'exemple@correu.com';
@@ -1130,7 +1130,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get sendPasswordInstructions =>
-      'Introdueix el teu correu i t\'enviarem instruccions per a restablir la contrasenya.';
+      'Introdueix el teu correu i t\'enviarem un codi per a restablir la contrasenya.';
 
   @override
   String get sendPasswordSendAgainButton => 'Tornar a enviar';
@@ -1149,11 +1149,35 @@ class AppLocalizationsCa extends AppLocalizations {
       '• Si no trobes el correu, revisa la carpeta de correu brossa';
 
   @override
-  String get sendPasswordTip3 => '• L\'enllaç caducarà en 24 hores';
+  String get sendPasswordTip3 =>
+      '• El codi caduca en 1 hora i només es pot utilitzar una vegada';
 
   @override
   String get sendPasswordTip4 =>
       '• Si no reps el correu, pots tornar a enviar-lo';
+
+  @override
+  String get sendPasswordHaveCodeButton => 'Ja tinc un codi';
+
+  @override
+  String get sendPasswordRequestCodeButton => 'Demanar un codi';
+
+  @override
+  String get sendPasswordCodeLabel => 'Codi rebut';
+
+  @override
+  String get sendPasswordCodeHint => 'Enganxa el codi del correu';
+
+  @override
+  String get sendPasswordCodeRequired => 'Introdueix el codi del correu';
+
+  @override
+  String get sendPasswordCodeInvalid =>
+      'El codi no és vàlid o ha caducat. Demana\'n un de nou.';
+
+  @override
+  String get sendPasswordResetSuccess =>
+      'Contrasenya canviada. Ja pots iniciar sessió.';
 
   @override
   String get sendPasswordTitle => 'Recuperar contrasenya';

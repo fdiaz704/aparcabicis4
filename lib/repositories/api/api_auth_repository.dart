@@ -82,6 +82,19 @@ class ApiAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> resetPassword({
+    required String token,
+    required String newPassword,
+  }) async {
+    // El código se pega desde el correo: llega con espacios o saltos de línea.
+    await _client.post(
+      '/auth/reset-password',
+      data: {'token': token.trim(), 'newPassword': newPassword},
+      authenticated: false,
+    );
+  }
+
+  @override
   Future<void> logout() => _client.revokeSession();
 
   @override
