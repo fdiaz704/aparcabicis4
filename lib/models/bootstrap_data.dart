@@ -31,6 +31,39 @@ class UserStats {
   }
 }
 
+/// Estado de la cuenta para operar, servido en `GET /bootstrap`.
+///
+/// `suspended` es una sanción vigente (p. ej. por dejar caducar una reserva sin
+/// abrir la puerta): el usuario no puede reservar hasta [suspendedUntil].
+class AccountState {
+  final bool isSuspended;
+
+  /// Fin de la sanción, o null si no tiene fecha de fin (o no hay sanción).
+  final DateTime? suspendedUntil;
+
+  const AccountState({this.isSuspended = false, this.suspendedUntil});
+
+  static const AccountState active = AccountState();
+
+  Map<String, dynamic> toJson() {
+    return {
+      'status': isSuspended ? 'suspended' : 'active',
+      'suspendedUntil': suspendedUntil?.toUtc().toIso8601String(),
+    };
+  }
+
+  /// Un backend que aún no sirve `account` equivale a una cuenta activa.
+  factory AccountState.fromJson(Map<String, dynamic>? json) {
+    if (json == null || json['status'] != 'suspended') return active;
+
+    final until = json['suspendedUntil'] as String?;
+    return AccountState(
+      isSuspended: true,
+      suspendedUntil: until == null ? null : DateTime.parse(until),
+    );
+  }
+}
+
 /// Respuesta completa de `GET /bootstrap` (specs/04-API.md, RF-B.1).
 ///
 /// Una sola llamada tras login o restauración de sesión: perfil, parámetros
@@ -43,11 +76,15 @@ class BootstrapData {
   /// Reserva en curso, o null si el usuario no tiene ninguna (RF-B.3).
   final Reservation? currentReservation;
 
+  /// Si la cuenta puede operar o tiene una sanción vigente.
+  final AccountState account;
+
   const BootstrapData({
     required this.user,
     required this.params,
     required this.stats,
     this.currentReservation,
+    this.account = AccountState.active,
   });
 
   /// Si hay uso en curso, la app navega directamente al uso activo y bloquea
@@ -60,6 +97,7 @@ class BootstrapData {
       'params': params.toJson(),
       'stats': stats.toJson(),
       'currentReservation': currentReservation?.toJson(),
+      'account': account.toJson(),
     };
   }
 
@@ -70,6 +108,7 @@ class BootstrapData {
       params: AppParams.fromJson(json['params'] as Map<String, dynamic>),
       stats: UserStats.fromJson(json['stats'] as Map<String, dynamic>),
       currentReservation: current == null ? null : Reservation.fromJson(current),
+      account: AccountState.fromJson(json['account'] as Map<String, dynamic>?),
     );
   }
 }

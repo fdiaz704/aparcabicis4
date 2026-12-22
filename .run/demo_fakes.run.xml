@@ -1,0 +1,9 @@
+<!-- .run/demo_fakes.run.xml -->
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="demo (fakes)" type="FlutterRunConfigurationType" factoryName="Flutter">
+    <option name="additionalArgs" value="--dart-define=CITY=demo" />
+    <option name="buildFlavor" value="demo" />
+    <option name="filePath" value="$PROJECT_DIR$/lib/main.dart" />
+    <method v="2" />
+  </configuration>
+</component>

@@ -6,6 +6,7 @@ import '../models/parking.dart';
 import '../providers/parkings_provider.dart';
 import '../providers/reservations_provider.dart';
 import '../repositories/repository_exception.dart';
+import '../utils/api_error_messages.dart';
 import '../utils/constants.dart';
 import '../utils/helpers.dart';
 import '../utils/platform_icons.dart';
@@ -210,7 +211,8 @@ class ParkingCard extends StatelessWidget {
       RepositoryErrorCodes.parkingFull => context.l10n.parkingCardNoSpotsAvailable,
       RepositoryErrorCodes.reservationConflict =>
         context.l10n.parkingCardAlreadyReserved,
-      _ => context.l10n.parkingCardReservationError,
+      _ => apiErrorMessage(context, code) ??
+          context.l10n.parkingCardReservationError,
     };
   }
 

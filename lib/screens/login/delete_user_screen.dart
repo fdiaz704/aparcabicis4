@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 
 import 'package:aparcabicis4/l10n/l10n.dart';
 import '../../providers/auth_provider.dart';
+import '../../repositories/repository_exception.dart';
+import '../../utils/api_error_messages.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 import '../../utils/platform_icons.dart';
@@ -46,6 +48,7 @@ class _DeleteUserScreenState extends State<DeleteUserScreen> {
     try {
       if (!mounted) return;
       final authProvider = context.read<AuthProvider>();
+      final hadSession = authProvider.isLoggedIn;
       final result = await authProvider.deleteUser(
         email: _emailController.text.trim(),
         password: _passwordController.text,
@@ -57,9 +60,26 @@ class _DeleteUserScreenState extends State<DeleteUserScreen> {
         if (result['success']) {
           AppHelpers.showSuccessSnackBar(context, result['message']);
           await Future.delayed(const Duration(milliseconds: 1500));
-          NavigationService.pop();
+          if (hadSession && !authProvider.isLoggedIn) {
+            // La cuenta borrada era la de la sesión abierta: no hay pantalla
+            // a la que volver.
+            NavigationService.pushNamedAndClearStack(AppRoutes.login);
+          } else {
+            NavigationService.pop();
+          }
         } else {
-          AppHelpers.showErrorSnackBar(context, result['message']);
+          final code = result['code'] as String?;
+          AppHelpers.showErrorSnackBar(
+            context,
+            apiErrorMessage(context, code) ??
+                switch (code) {
+                  RepositoryErrorCodes.invalidCredentials =>
+                    context.l10n.deleteUserInvalidCredentials,
+                  RepositoryErrorCodes.reservationConflict =>
+                    context.l10n.deleteUserActiveReservation,
+                  _ => result['message'] as String,
+                },
+          );
         }
       }
     } catch (e) {

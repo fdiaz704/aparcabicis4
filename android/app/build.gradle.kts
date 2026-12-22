@@ -21,18 +21,36 @@ val mapsApiKey: String = run {
         ?: ""
 }
 
+// Sin clave (o con el texto de ejemplo) la app compila y funciona, pero el mapa
+// sale en blanco y nada lo dice hasta abrirlo en un dispositivo. Se avisa aquí;
+// no se falla para que los tests y la CI puedan compilar sin clave.
+// Se comprueba la forma (las claves de Google son "AIza" + 35 caracteres) y no
+// una lista de textos de ejemplo: el caso real fue un PASTE_YOUR_ROTATED_KEY_HERE.
+if (!Regex("^AIza[0-9A-Za-z_-]{35}$").matches(mapsApiKey.trim())) {
+    logger.error(
+        "AVISO: MAPS_API_KEY no tiene forma de clave de Google en " +
+            "android/secrets.properties (falta o conserva un texto de ejemplo). " +
+            "El mapa de Google saldrá en blanco."
+    )
+}
+
 android {
     namespace = "com.r3recymed.aparcabicis"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+    buildFeatures {
+        // AGP 9 lo desactiva por defecto; los flavors aportan @string/app_name
+        // mediante resValue.
+        resValues = true
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
+    compileOptions {
+        // flutter_local_notifications usa APIs de java.time: hacen falta las
+        // librerías desugaradas para que funcione en Android antiguos.
+        isCoreLibraryDesugaringEnabled = true
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
 
     defaultConfig {
@@ -78,6 +96,17 @@ android {
     }
 }
 
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
+
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // Requerido por flutter_local_notifications (core library desugaring).
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

@@ -3,31 +3,38 @@ import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
 import 'dart:io';
 
-// Config (flavors)
+// Config (flavors y entorno)
+import 'config/app_environment.dart';
 import 'config/app_flavor.dart';
 import 'config/city_config.dart';
+import 'config/debug_params.dart';
 
 // Localización (i18n es/ca)
 import 'l10n/app_localizations.dart';
 
 // Services
 import 'services/biometric_service.dart';
+import 'services/diagnostics_log.dart';
+import 'services/local_notifications_service.dart';
 import 'services/storage_service.dart';
 import 'services/navigation_service.dart';
+import 'services/reservation_expiry_coordinator.dart';
+import 'services/version_check_service.dart';
 
 // Providers
 import 'providers/auth_provider.dart';
 import 'providers/parkings_provider.dart';
+import 'providers/preferences_provider.dart';
 import 'providers/reservations_provider.dart';
 import 'providers/session_provider.dart';
 
-// Repositorios (fase 1: implementaciones fake; la API real llega en fase 4)
-import 'repositories/fake/fake_access_repository.dart';
-import 'repositories/fake/fake_auth_repository.dart';
+// Repositorios: fake con ENV=dev, API real con ENV=staging|prod
+import 'repositories/app_repositories.dart';
 import 'repositories/fake/fake_backend.dart';
-import 'repositories/fake/fake_config_repository.dart';
-import 'repositories/fake/fake_parkings_repository.dart';
-import 'repositories/fake/fake_reservations_repository.dart';
+
+// Widgets
+import 'widgets/app_lock_gate.dart';
+import 'widgets/notifications_sync.dart';
 
 // Utils
 import 'utils/constants.dart';
@@ -56,6 +63,7 @@ void main() async {
   
   // Initialize platform-specific performance optimizations
   PlatformPerformance.initialize();
+  DiagLog.startFrameCounter();
   
   // Apply initial system overlay
   AdaptiveTheme.applySystemOverlay();
@@ -63,45 +71,88 @@ void main() async {
   // Resolve the active city flavor (--dart-define=CITY=<slug>, default: demo).
   final cityConfig = resolveCityConfig();
 
-  runApp(AparcabicisApp(cityConfig: cityConfig));
+  runApp(
+    AparcabicisApp(
+      cityConfig: cityConfig,
+      repositories: resolveRepositories(cityConfig, resolveEnvironment()),
+    ),
+  );
+}
+
+/// Fuente de datos según el entorno (`--dart-define=ENV=`): los fakes en `dev`
+/// y la API real en `staging` y `prod`. Devuelve null para los fakes, que
+/// [AparcabicisApp] monta por defecto.
+AppRepositories? resolveRepositories(
+  CityConfig city,
+  AppEnvironment environment,
+) {
+  if (environment == AppEnvironment.dev) return null;
+
+  return AppRepositories.api(
+    baseUrl: resolveApiBaseUrl(city, environment),
+    citySlug: city.cityId,
+  );
 }
 
 class AparcabicisApp extends StatelessWidget {
   const AparcabicisApp._({
     required this.cityConfig,
-    required this.backend,
+    required this.repositories,
     this.biometricAuthenticator,
+    this.versionCheckService,
     super.key,
   });
 
   /// Construye la app para la ciudad del flavor (o la indicada, en tests).
   ///
-  /// En fase 1 la app trabaja contra el backend simulado ([FakeBackend]); en
-  /// fase 4 se sustituirán los `Fake*Repository` por los `Api*Repository`.
+  /// Sin [repositories], la app trabaja contra el backend simulado: el
+  /// [backend] indicado (tests) o uno nuevo con la semilla de la ciudad.
   factory AparcabicisApp({
     Key? key,
     CityConfig? cityConfig,
     FakeBackend? backend,
+    AppRepositories? repositories,
     BiometricAuthenticator? biometricAuthenticator,
+    VersionCheckService? versionCheckService,
   }) {
     final city = cityConfig ?? resolveCityConfig();
     return AparcabicisApp._(
       key: key,
       cityConfig: city,
-      backend: backend ?? FakeBackend(seedParkings: city.seedParkings),
+      repositories: repositories ??
+          AppRepositories.fake(
+            backend ??
+                FakeBackend(
+                  seedParkings: city.seedParkings,
+                  // Con --dart-define=FAST_TIMES=true (solo en debug) el
+                  // backend simulado sirve tiempos cortos, para ver saltar
+                  // los avisos.
+                  params: resolveFakeParams(),
+                ),
+          ),
       biometricAuthenticator: biometricAuthenticator,
+      versionCheckService: versionCheckService,
     );
   }
 
   /// Configuración de la ciudad activa (flavor).
   final CityConfig cityConfig;
 
-  /// Backend simulado compartido por todos los repositorios fake.
-  final FakeBackend backend;
+  /// Repositorios de la fuente de datos activa (fakes o API).
+  final AppRepositories repositories;
 
   /// Biometría. En producción se resuelve sola (local_auth); en tests se
   /// inyecta una falsa, porque el emulador no tiene huella registrada.
   final BiometricAuthenticator? biometricAuthenticator;
+
+  /// Comprobación de versión. En producción lee la versión instalada con
+  /// package_info_plus; en tests se inyecta, porque no hay canal de plataforma
+  /// que responda.
+  final VersionCheckService? versionCheckService;
+
+  /// Avisos locales de reserva y uso (RF-3.3, RF-4.4).
+  static final LocalNotificationsService notifications =
+      LocalNotificationsService();
 
   @override
   Widget build(BuildContext context) {
@@ -109,52 +160,100 @@ class AparcabicisApp extends StatelessWidget {
       providers: [
         Provider<CityConfig>.value(value: cityConfig),
         ChangeNotifierProvider(
-          create: (_) => AuthProvider(
-            authRepository: FakeAuthRepository(backend),
-            biometricAuthenticator: biometricAuthenticator,
-          ),
+          create: (_) {
+            final auth = AuthProvider(
+              authRepository: repositories.auth,
+              biometricAuthenticator: biometricAuthenticator,
+            );
+            // Si el servidor da la sesión por terminada (refresh token
+            // revocado o caducado), la app vuelve al login.
+            repositories.apiClient?.onSessionExpired = () {
+              if (auth.handleSessionExpired()) {
+                NavigationService.pushNamedAndClearStack(AppRoutes.login);
+              }
+            };
+            return auth;
+          },
         ),
         ChangeNotifierProvider(
           create: (_) => ParkingsProvider(
-            parkingsRepository: FakeParkingsRepository(backend),
+            parkingsRepository: repositories.parkings,
           ),
         ),
-        ChangeNotifierProvider(
-          create: (_) => ReservationsProvider(
-            reservationsRepository: FakeReservationsRepository(backend),
-            accessRepository: FakeAccessRepository(backend),
-          ),
-        ),
+        // Antes que las reservas: su aviso de caducidad lo consulta.
         ChangeNotifierProvider(
           create: (_) => SessionProvider(
-            configRepository: FakeConfigRepository(backend),
+            configRepository: repositories.config,
           ),
         ),
+        ChangeNotifierProvider(
+          create: (context) {
+            final reservations = ReservationsProvider(
+              reservationsRepository: repositories.reservations,
+              accessRepository: repositories.access,
+            );
+            // Reserva caducada sin abrir: si el servidor ha suspendido la
+            // cuenta, se cierra la sesión y se vuelve al login con el motivo.
+            reservations.onReservationExpired = (_) => ReservationExpiryCoordinator(
+                  auth: context.read<AuthProvider>(),
+                  session: context.read<SessionProvider>(),
+                ).onReservationExpired();
+            return reservations;
+          },
+        ),
+        // Ajustes: idioma, tema y avisos (RF-6). Cambian la app en caliente.
+        ChangeNotifierProvider(
+          create: (_) => PreferencesProvider(
+            preferencesRepository: repositories.preferences,
+          ),
+        ),
+        // Comprobación de versión en el arranque (RF-A.2): POST /check_version.
+        Provider<VersionCheckService>(
+          create: (_) =>
+              versionCheckService ??
+              VersionCheckService(configRepository: repositories.config),
+        ),
       ],
-      child: Platform.isIOS ? _buildCupertinoApp() : _buildMaterialApp(),
+      // El idioma y el tema se leen aquí arriba: cambiarlos en Ajustes
+      // reconstruye la app entera, sin reiniciar.
+      child: Consumer<PreferencesProvider>(
+        builder: (context, preferences, _) => Platform.isIOS
+            ? _buildCupertinoApp(preferences)
+            : _buildMaterialApp(preferences),
+      ),
     );
   }
 
-  Widget _buildCupertinoApp() {
+  Widget _buildCupertinoApp(PreferencesProvider preferences) {
     return CupertinoApp(
+      locale: preferences.locale,
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       navigatorKey: NavigationService.navigatorKey,
-      
+      navigatorObservers: [DiagNavigatorObserver()],
+
+      // Bloqueo biométrico: exige huella al volver del segundo plano (RF-1.6).
+      builder: (context, child) => AppLockGate(
+        child: NotificationsSync(
+          notifications: notifications,
+          child: child ?? const SizedBox.shrink(),
+        ),
+      ),
+
       // Localization
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      
+      supportedLocales: cityConfig.supportedLocales,
+
       // Cupertino Theme
-      theme: AdaptiveTheme.getCupertinoTheme(),
-      
+      theme: AdaptiveTheme.getCupertinoTheme(
+        brightness: AdaptiveTheme.cupertinoBrightnessFor(preferences.themeMode),
+      ),
+
       // Routes
       initialRoute: '/',
+      onGenerateRoute: instantRoute,
       routes: {
         '/': (context) => const SplashScreen(),
-        AppRoutes.login: (context) => const LoginScreen(),
-        AppRoutes.main: (context) => const MainScreen(),
-        AppRoutes.activeReservation: (context) => const ActiveReservationScreen(),
         AppRoutes.history: (context) => const HistoryScreen(),
         AppRoutes.profile: (context) => const ProfileScreen(),
         AppRoutes.settings: (context) => const SettingsScreen(),
@@ -167,27 +266,36 @@ class AparcabicisApp extends StatelessWidget {
     );
   }
 
-  Widget _buildMaterialApp() {
+  Widget _buildMaterialApp(PreferencesProvider preferences) {
     return MaterialApp(
+      locale: preferences.locale,
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       navigatorKey: NavigationService.navigatorKey,
-      
+      navigatorObservers: [DiagNavigatorObserver()],
+
+      // Bloqueo biométrico: exige huella al volver del segundo plano (RF-1.6).
+      builder: (context, child) => AppLockGate(
+        child: NotificationsSync(
+          notifications: notifications,
+          child: child ?? const SizedBox.shrink(),
+        ),
+      ),
+
       // Localization
       localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      
+      supportedLocales: cityConfig.supportedLocales,
+
       // Material Theme
       theme: AdaptiveTheme.getMaterialTheme(),
       darkTheme: AdaptiveTheme.getMaterialTheme(isDark: true),
-      
+      themeMode: preferences.themeMode,
+
       // Routes
       initialRoute: '/',
+      onGenerateRoute: instantRoute,
       routes: {
         '/': (context) => const SplashScreen(),
-        AppRoutes.login: (context) => const LoginScreen(),
-        AppRoutes.main: (context) => const MainScreen(),
-        AppRoutes.activeReservation: (context) => const ActiveReservationScreen(),
         AppRoutes.history: (context) => const HistoryScreen(),
         AppRoutes.profile: (context) => const ProfileScreen(),
         AppRoutes.settings: (context) => const SettingsScreen(),
@@ -199,4 +307,32 @@ class AparcabicisApp extends StatelessWidget {
       },
     );
   }
+}
+
+/// Rutas de las tres pantallas entre las que la app salta vaciando la pila:
+/// login, lista y reserva.
+///
+/// Entran sin animación. Lista y reserva llevan un mapa nativo de Google, y
+/// animar la entrada de una pantalla mientras sale otra con mapa (o dos mapas
+/// a la vez) se ve en Android como parpadeo. Las demás pantallas siguen en
+/// `routes`, con la transición de la plataforma.
+Route<dynamic>? instantRoute(RouteSettings settings) {
+  final Widget screen;
+  switch (settings.name) {
+    case AppRoutes.login:
+      screen = const LoginScreen();
+    case AppRoutes.main:
+      screen = const MainScreen();
+    case AppRoutes.activeReservation:
+      screen = const ActiveReservationScreen();
+    default:
+      return null;
+  }
+
+  return PageRouteBuilder<void>(
+    settings: settings,
+    pageBuilder: (_, _, _) => screen,
+    transitionDuration: Duration.zero,
+    reverseTransitionDuration: Duration.zero,
+  );
 }
