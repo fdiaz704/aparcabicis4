@@ -50,10 +50,13 @@ este dispositivo" y en el borrado de cuenta. Desactivar la biometría en Ajustes
     "overstayIntervalMin": 30
   },
   "stats": { "totalUses": 12, "totalMinutes": 940, "favoriteParkingId": "…" },
-  "currentReservation": { "id":"…", "status":"active", "expiresAt":"…", "maxUntil":"…" }
+  "currentReservation": { "id":"…", "status":"active", "expiresAt":"…", "maxUntil":"…" },
+  "account": { "status": "active", "suspendedUntil": null }
 }
 ```
 `currentReservation: null` si no hay uso en curso. Si existe, la app navega al uso activo y bloquea nuevas reservas (además el backend responde 409).
+
+`account.status` es `active` o `suspended` (sanción vigente: no puede reservar, `403 ACCOUNT_SUSPENDED`); `suspendedUntil` es el fin de la sanción en ISO-8601 UTC, o `null` si no tiene fecha o no hay sanción. Un backend sin sanciones responde siempre `active`. Donde dejar caducar una reserva sin abrir sanciona (Palma), la app lo sabe por aquí: tras confirmar la caducidad vuelve a pedir `/bootstrap` y, si la cuenta quedó `suspended`, cierra la sesión y vuelve al login con el motivo.
 
 ## Usuario (autenticado)
 | Método | Ruta | Notas |

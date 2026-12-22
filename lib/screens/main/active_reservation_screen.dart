@@ -29,8 +29,14 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
       builder: (context, reservationsProvider, child) {
         // If no active reservation, navigate back to main
         if (!reservationsProvider.hasActiveReservation) {
+          // Solo si esta pantalla sigue siendo la visible: si la app ya ha
+          // llevado al usuario al login (reserva caducada con sanción), no hay
+          // que devolverlo a la lista.
+          final route = ModalRoute.of(context);
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            NavigationService.pushNamedAndClearStack(AppRoutes.main);
+            if (route?.isCurrent ?? true) {
+              NavigationService.pushNamedAndClearStack(AppRoutes.main);
+            }
           });
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),

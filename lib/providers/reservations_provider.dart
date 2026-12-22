@@ -28,9 +28,20 @@ class ReservationsProvider with ChangeNotifier {
   final ReservationsRepository _reservationsRepository;
   final AccessRepository _accessRepository;
 
+  /// Cada cuánto se pregunta al servidor por una reserva cuya cuenta atrás ya
+  /// llegó a cero, hasta que confirma que ha caducado.
+  static const Duration expiryPollInterval = Duration(seconds: 5);
+
+  /// Se llama cuando el servidor confirma que la reserva caducó sin abrirse,
+  /// antes de retirarla de la pantalla. Devuelve true si ya ha llevado al
+  /// usuario a otra pantalla (p. ej. al login, si la cuenta quedó suspendida).
+  Future<bool> Function(Reservation expired)? onReservationExpired;
+
   Reservation? _current;
   List<Reservation> _history = [];
   Timer? _ticker;
+  DateTime? _lastExpiryPoll;
+  bool _confirmingExpiry = false;
 
   Reservation? get activeReservation => _current;
   bool get hasActiveReservation => _current != null;
@@ -197,24 +208,86 @@ class ReservationsProvider with ChangeNotifier {
 
   void _restartTicker() {
     _stopTicker();
+    _lastExpiryPoll = null;
     if (_current == null) return;
 
-    _ticker = Timer.periodic(const Duration(seconds: 1), (_) async {
-      // Si venció la ventana de llegada, el servidor ya la habrá expirado:
-      // resincronizamos en lugar de decidirlo localmente (RF-3.4).
+    _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
+      // Si venció la ventana de llegada no se decide aquí: se le pregunta al
+      // servidor, que es quien la caduca (RF-3.4).
       if (_current?.status == ReservationStatus.pending &&
           reservationTimeLeft <= 0) {
-        await syncCurrent();
-        await refreshHistory();
+        unawaited(_confirmExpiry());
         return;
       }
       notifyListeners();
     });
   }
 
+  /// Pregunta al servidor por la reserva cuya cuenta atrás llegó a cero.
+  ///
+  /// El servidor puede tardar en caducarla: se insiste cada
+  /// [expiryPollInterval], no en cada tic del reloj.
+  Future<void> _confirmExpiry() async {
+    final expired = _current;
+    if (expired == null || _confirmingExpiry) return;
+
+    final now = DateTime.now();
+    final last = _lastExpiryPoll;
+    if (last != null && now.difference(last) < expiryPollInterval) return;
+
+    _lastExpiryPoll = now;
+    _confirmingExpiry = true;
+    try {
+      final fresh = await _reservationsRepository.getCurrentReservation();
+
+      if (fresh != null) {
+        // Sigue viva en el servidor (aún no la ha caducado, o se abrió por
+        // otro canal): manda lo que diga.
+        _current = fresh;
+        notifyListeners();
+        return;
+      }
+
+      _stopTicker();
+      // Antes de retirarla: si quien escucha se lleva al usuario al login, la
+      // pantalla de reserva no debe adelantarse y mandarlo a la lista.
+      var sessionClosed = false;
+      try {
+        sessionClosed = await onReservationExpired?.call(expired) ?? false;
+      } catch (e) {
+        debugPrint('Reservation expired handler error: $e');
+      }
+
+      if (sessionClosed) {
+        // Ya no hay sesión con la que pedir el historial.
+        clear();
+        return;
+      }
+
+      _current = null;
+      _lastExpiryPoll = null;
+      await refreshHistory();
+      notifyListeners();
+    } catch (e) {
+      // Sin red no se sabe nada: se reintenta en la siguiente vuelta.
+      debugPrint('Confirm expiry error: $e');
+    } finally {
+      _confirmingExpiry = false;
+    }
+  }
+
   void _stopTicker() {
     _ticker?.cancel();
     _ticker = null;
+  }
+
+  /// Olvida la reserva y el historial del usuario que cierra sesión.
+  void clear() {
+    _stopTicker();
+    _current = null;
+    _history = [];
+    _lastExpiryPoll = null;
+    notifyListeners();
   }
 
   // --- Formato ----------------------------------------------------------

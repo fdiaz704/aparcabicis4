@@ -1,0 +1,144 @@
+// test/reservation_expiry_flow_test.dart
+import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:aparcabicis4/config/cities/demo.dart';
+import 'package:aparcabicis4/main.dart';
+import 'package:aparcabicis4/models/user.dart';
+import 'package:aparcabicis4/providers/auth_provider.dart';
+import 'package:aparcabicis4/providers/reservations_provider.dart';
+import 'package:aparcabicis4/repositories/fake/fake_backend.dart';
+import 'package:aparcabicis4/screens/login/login_screen.dart';
+import 'package:aparcabicis4/screens/main/active_reservation_screen.dart';
+import 'package:aparcabicis4/screens/main/main_screen.dart';
+import 'package:aparcabicis4/services/storage_service.dart';
+import 'package:aparcabicis4/utils/constants.dart';
+
+import 'support/version_check_doubles.dart';
+
+/// Ventana de llegada ya vencida: la reserva se crea con el reloj del servidor
+/// atrasado esto, así que al volver a la hora real lleva un minuto caducada.
+const Duration kPastWindow = Duration(minutes: 31);
+
+/// El reloj de la pantalla va a 1 tic por segundo: hay que dejarle dar uno.
+const Duration kOneTick = Duration(milliseconds: 1500);
+
+void main() {
+  late DateTime Function() serverClock;
+
+  setUp(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    SharedPreferences.setMockInitialValues({
+      AppConstants.prefKeyRememberMe: 'true',
+      AppConstants.prefKeyEmail: 'a@b.com',
+    });
+    FlutterSecureStorage.setMockInitialValues({
+      'session_token': 'token',
+      'refresh_token': 'refresh',
+    });
+    await StorageService.initialize();
+    serverClock = DateTime.now;
+
+    // Los mapas son vistas nativas de Google Maps: en tests no hay plataforma
+    // que las cree ni que responda a su canal, así que se simulan.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .allMessagesHandler = (channel, handler, message) async {
+      const codec = StandardMethodCodec();
+      if (channel == SystemChannels.platform_views.name) {
+        final call = codec.decodeMethodCall(message);
+        return codec.encodeSuccessEnvelope(call.method == 'create' ? 1 : null);
+      }
+      if (channel.startsWith('plugins.flutter.io/google_maps')) {
+        return codec.encodeSuccessEnvelope(null);
+      }
+      return handler?.call(message);
+    };
+    addTearDown(() => TestDefaultBinaryMessengerBinding
+        .instance.defaultBinaryMessenger.allMessagesHandler = null);
+  });
+
+  /// Arranca la app con sesión guardada, reserva una plaza y deja la reserva
+  /// ya vencida en el servidor. Devuelve el provider de reservas.
+  Future<ReservationsProvider> givenAnExpiredReservation(
+    WidgetTester tester, {
+    required Duration? expirySanction,
+  }) async {
+    final backend = FakeBackend(
+      seedParkings: demoCity.seedParkings,
+      latency: Duration.zero,
+      expirySanction: expirySanction,
+      clock: () => serverClock(),
+    )..currentUser = const User(email: 'a@b.com');
+
+    await tester.pumpWidget(AparcabicisApp(
+      cityConfig: demoCity,
+      backend: backend,
+      versionCheckService: upToDateVersionCheck(backend),
+    ));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    expect(find.byType(MainScreen), findsOneWidget);
+
+    final reservations =
+        tester.element(find.byType(MainScreen)).read<ReservationsProvider>();
+
+    serverClock = () => DateTime.now().subtract(kPastWindow);
+    await tester.runAsync(
+      () => reservations.createReservation(demoCity.seedParkings.first),
+    );
+    serverClock = DateTime.now;
+    await tester.pumpAndSettle();
+    expect(find.byType(ActiveReservationScreen), findsOneWidget);
+
+    return reservations;
+  }
+
+  testWidgets(
+      'al caducar la reserva con sanción, la app cierra la sesión y vuelve al '
+      'login diciendo hasta cuándo queda inactiva la cuenta', (tester) async {
+    final reservations = await givenAnExpiredReservation(
+      tester,
+      expirySanction: const Duration(hours: 48),
+    );
+
+    await tester.runAsync(() => Future<void>.delayed(kOneTick));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.byType(MainScreen), findsNothing);
+    expect(find.text('Reserva caducada'), findsOneWidget);
+    expect(find.textContaining('Tu cuenta queda inactiva hasta el '), findsOneWidget);
+
+    final auth = tester.element(find.byType(LoginScreen)).read<AuthProvider>();
+    expect(auth.isLoggedIn, isFalse);
+    expect(reservations.hasActiveReservation, isFalse);
+
+    await tester.tap(find.text('Entendido'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reserva caducada'), findsNothing);
+    expect(find.byType(LoginScreen), findsOneWidget);
+  });
+
+  testWidgets(
+      'si el servidor no sanciona al caducar, la app vuelve a la lista con la '
+      'sesión abierta', (tester) async {
+    final reservations = await givenAnExpiredReservation(
+      tester,
+      expirySanction: null,
+    );
+
+    await tester.runAsync(() => Future<void>.delayed(kOneTick));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MainScreen), findsOneWidget);
+    expect(find.byType(LoginScreen), findsNothing);
+    expect(find.text('Reserva caducada'), findsNothing);
+
+    final auth = tester.element(find.byType(MainScreen)).read<AuthProvider>();
+    expect(auth.isLoggedIn, isTrue);
+    expect(reservations.hasActiveReservation, isFalse);
+  });
+}

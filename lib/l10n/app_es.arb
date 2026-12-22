@@ -1801,5 +1801,26 @@
   "deleteUserActiveReservation": "Finaliza o cancela tu reserva antes de eliminar la cuenta",
   "@deleteUserActiveReservation": {
     "description": "Baja de la cuenta con una reserva en curso (RESERVATION_CONFLICT)"
+  },
+  "loginNoticeReservationExpiredTitle": "Reserva caducada",
+  "@loginNoticeReservationExpiredTitle": {
+    "description": "Título del aviso en el login cuando la app cerró la sesión porque la reserva caducó sin abrir la puerta"
+  },
+  "loginNoticeReservationExpiredUntil": "Tu reserva ha caducado porque no se abrió la puerta a tiempo. Tu cuenta queda inactiva hasta el {date}.",
+  "@loginNoticeReservationExpiredUntil": {
+    "description": "Aviso en el login: reserva caducada y cuenta suspendida hasta una fecha y hora ya formateadas",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "loginNoticeReservationExpired": "Tu reserva ha caducado porque no se abrió la puerta a tiempo. Tu cuenta ha quedado inactiva.",
+  "@loginNoticeReservationExpired": {
+    "description": "Aviso en el login: reserva caducada y cuenta suspendida sin fecha de fin conocida"
+  },
+  "loginNoticeAccept": "Entendido",
+  "@loginNoticeAccept": {
+    "description": "Botón que cierra el aviso del login"
   }
 }

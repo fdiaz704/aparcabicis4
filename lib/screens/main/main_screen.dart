@@ -75,8 +75,11 @@ class _MainScreenState extends State<MainScreen>
       builder: (context, reservationsProvider, child) {
         // If there's an active reservation, navigate to active reservation screen
         if (reservationsProvider.hasActiveReservation) {
+          final route = ModalRoute.of(context);
           WidgetsBinding.instance.addPostFrameCallback((_) {
-            NavigationService.pushNamedAndClearStack(AppRoutes.activeReservation);
+            if (route?.isCurrent ?? true) {
+              NavigationService.pushNamedAndClearStack(AppRoutes.activeReservation);
+            }
           });
         }
 

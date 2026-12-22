@@ -2557,6 +2557,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Finaliza o cancela tu reserva antes de eliminar la cuenta'**
   String get deleteUserActiveReservation;
+
+  /// Título del aviso en el login cuando la app cerró la sesión porque la reserva caducó sin abrir la puerta
+  ///
+  /// In es, this message translates to:
+  /// **'Reserva caducada'**
+  String get loginNoticeReservationExpiredTitle;
+
+  /// Aviso en el login: reserva caducada y cuenta suspendida hasta una fecha y hora ya formateadas
+  ///
+  /// In es, this message translates to:
+  /// **'Tu reserva ha caducado porque no se abrió la puerta a tiempo. Tu cuenta queda inactiva hasta el {date}.'**
+  String loginNoticeReservationExpiredUntil(String date);
+
+  /// Aviso en el login: reserva caducada y cuenta suspendida sin fecha de fin conocida
+  ///
+  /// In es, this message translates to:
+  /// **'Tu reserva ha caducado porque no se abrió la puerta a tiempo. Tu cuenta ha quedado inactiva.'**
+  String get loginNoticeReservationExpired;
+
+  /// Botón que cierra el aviso del login
+  ///
+  /// In es, this message translates to:
+  /// **'Entendido'**
+  String get loginNoticeAccept;
 }
 
 class _AppLocalizationsDelegate

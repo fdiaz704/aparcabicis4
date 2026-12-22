@@ -24,6 +24,7 @@ class FakeBackend {
     required List<Parking> seedParkings,
     this.params = AppParams.defaults,
     this.latency = const Duration(milliseconds: 300),
+    this.expirySanction,
     DateTime Function()? clock,
   })  : _parkings = List<Parking>.from(seedParkings),
         _clock = clock ?? DateTime.now;
@@ -33,6 +34,18 @@ class FakeBackend {
 
   /// Latencia simulada de red.
   final Duration latency;
+
+  /// Tiempo que la cuenta queda suspendida al caducar una reserva sin abrir,
+  /// como hace el sistema de Palma. Null (por defecto): caducar no sanciona.
+  final Duration? expirySanction;
+
+  DateTime? _suspendedUntil;
+
+  /// Fin de la sanción vigente, o null si la cuenta puede operar.
+  DateTime? get accountSuspendedUntil {
+    final until = _suspendedUntil;
+    return until != null && _clock().isBefore(until) ? until : null;
+  }
 
   /// Reloj del "servidor". Inyectable para poder probar el vencimiento de la
   /// ventana de llegada sin esperar en tiempo real.
@@ -168,6 +181,8 @@ class FakeBackend {
       final expired = current.copyWith(status: ReservationStatus.expired);
       _history.insert(0, expired);
       _currentReservation = null;
+      final sanction = expirySanction;
+      if (sanction != null) _suspendedUntil = _clock().add(sanction);
       await _persistHistory();
       await _persistCurrent();
     }
@@ -182,6 +197,13 @@ class FakeBackend {
   Future<Reservation> createReservation(String parkingId) async {
     await _network();
     await _expireIfDue();
+
+    if (accountSuspendedUntil != null) {
+      throw const RepositoryException(
+        RepositoryErrorCodes.accountSuspended,
+        'Tu cuenta está suspendida.',
+      );
+    }
 
     if (_currentReservation != null) {
       throw const RepositoryException(

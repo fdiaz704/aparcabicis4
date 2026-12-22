@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 
 import 'package:aparcabicis4/l10n/l10n.dart';
+import '../../models/login_notice.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/parkings_provider.dart';
 import '../../providers/reservations_provider.dart';
@@ -36,9 +37,38 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _loadSavedCredentials();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _showNoticeIfAny();
+      if (mounted) _loadSavedCredentials();
     });
+  }
+
+  /// Si la app cerró la sesión por su cuenta, dice por qué antes de nada.
+  Future<void> _showNoticeIfAny() async {
+    final notice = ModalRoute.of(context)?.settings.arguments;
+    if (notice is! LoginNotice) return;
+
+    final until = notice.suspendedUntil;
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(dialogContext.l10n.loginNoticeReservationExpiredTitle),
+        content: Text(
+          until == null
+              ? dialogContext.l10n.loginNoticeReservationExpired
+              : dialogContext.l10n.loginNoticeReservationExpiredUntil(
+                  AppHelpers.formatDateTime(until.toLocal()),
+                ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(dialogContext.l10n.loginNoticeAccept),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _loadSavedCredentials() async {

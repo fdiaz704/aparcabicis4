@@ -17,6 +17,7 @@ import 'services/biometric_service.dart';
 import 'services/local_notifications_service.dart';
 import 'services/storage_service.dart';
 import 'services/navigation_service.dart';
+import 'services/reservation_expiry_coordinator.dart';
 import 'services/version_check_service.dart';
 
 // Providers
@@ -177,16 +178,26 @@ class AparcabicisApp extends StatelessWidget {
             parkingsRepository: repositories.parkings,
           ),
         ),
-        ChangeNotifierProvider(
-          create: (_) => ReservationsProvider(
-            reservationsRepository: repositories.reservations,
-            accessRepository: repositories.access,
-          ),
-        ),
+        // Antes que las reservas: su aviso de caducidad lo consulta.
         ChangeNotifierProvider(
           create: (_) => SessionProvider(
             configRepository: repositories.config,
           ),
+        ),
+        ChangeNotifierProvider(
+          create: (context) {
+            final reservations = ReservationsProvider(
+              reservationsRepository: repositories.reservations,
+              accessRepository: repositories.access,
+            );
+            // Reserva caducada sin abrir: si el servidor ha suspendido la
+            // cuenta, se cierra la sesión y se vuelve al login con el motivo.
+            reservations.onReservationExpired = (_) => ReservationExpiryCoordinator(
+                  auth: context.read<AuthProvider>(),
+                  session: context.read<SessionProvider>(),
+                ).onReservationExpired();
+            return reservations;
+          },
         ),
         // Ajustes: idioma, tema y avisos (RF-6). Cambian la app en caliente.
         ChangeNotifierProvider(

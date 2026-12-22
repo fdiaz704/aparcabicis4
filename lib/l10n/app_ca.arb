@@ -409,5 +409,9 @@
   "errorWeakPassword": "La contrasenya ha de tindre almenys 8 caràcters, una majúscula, un número i un caràcter especial",
   "changePasswordInvalidCredentials": "El correu o la contrasenya actual no són correctes",
   "deleteUserInvalidCredentials": "El correu o la contrasenya no són correctes",
-  "deleteUserActiveReservation": "Finalitza o cancel·la la teua reserva abans d'eliminar el compte"
+  "deleteUserActiveReservation": "Finalitza o cancel·la la teua reserva abans d'eliminar el compte",
+  "loginNoticeReservationExpiredTitle": "Reserva caducada",
+  "loginNoticeReservationExpiredUntil": "La teua reserva ha caducat perquè no es va obrir la porta a temps. El teu compte queda inactiu fins al {date}.",
+  "loginNoticeReservationExpired": "La teua reserva ha caducat perquè no es va obrir la porta a temps. El teu compte ha quedat inactiu.",
+  "loginNoticeAccept": "Entés"
 }

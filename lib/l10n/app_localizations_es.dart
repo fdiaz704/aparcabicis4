@@ -1401,4 +1401,19 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get deleteUserActiveReservation =>
       'Finaliza o cancela tu reserva antes de eliminar la cuenta';
+
+  @override
+  String get loginNoticeReservationExpiredTitle => 'Reserva caducada';
+
+  @override
+  String loginNoticeReservationExpiredUntil(String date) {
+    return 'Tu reserva ha caducado porque no se abrió la puerta a tiempo. Tu cuenta queda inactiva hasta el $date.';
+  }
+
+  @override
+  String get loginNoticeReservationExpired =>
+      'Tu reserva ha caducado porque no se abrió la puerta a tiempo. Tu cuenta ha quedado inactiva.';
+
+  @override
+  String get loginNoticeAccept => 'Entendido';
 }
