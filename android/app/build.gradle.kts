@@ -24,10 +24,13 @@ val mapsApiKey: String = run {
 // Sin clave (o con el texto de ejemplo) la app compila y funciona, pero el mapa
 // sale en blanco y nada lo dice hasta abrirlo en un dispositivo. Se avisa aquí;
 // no se falla para que los tests y la CI puedan compilar sin clave.
-if (mapsApiKey.isBlank() || mapsApiKey.trim() == "YOUR_KEY_HERE") {
+// Se comprueba la forma (las claves de Google son "AIza" + 35 caracteres) y no
+// una lista de textos de ejemplo: el caso real fue un PASTE_YOUR_ROTATED_KEY_HERE.
+if (!Regex("^AIza[0-9A-Za-z_-]{35}$").matches(mapsApiKey.trim())) {
     logger.error(
-        "AVISO: MAPS_API_KEY no está definida en android/secrets.properties " +
-            "(o conserva el texto de ejemplo). El mapa de Google saldrá en blanco."
+        "AVISO: MAPS_API_KEY no tiene forma de clave de Google en " +
+            "android/secrets.properties (falta o conserva un texto de ejemplo). " +
+            "El mapa de Google saldrá en blanco."
     )
 }
 
