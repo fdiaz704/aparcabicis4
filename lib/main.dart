@@ -248,10 +248,9 @@ class AparcabicisApp extends StatelessWidget {
 
       // Routes
       initialRoute: '/',
-      onGenerateRoute: mapScreenRoute,
+      onGenerateRoute: instantRoute,
       routes: {
         '/': (context) => const SplashScreen(),
-        AppRoutes.login: (context) => const LoginScreen(),
         AppRoutes.history: (context) => const HistoryScreen(),
         AppRoutes.profile: (context) => const ProfileScreen(),
         AppRoutes.settings: (context) => const SettingsScreen(),
@@ -290,10 +289,9 @@ class AparcabicisApp extends StatelessWidget {
 
       // Routes
       initialRoute: '/',
-      onGenerateRoute: mapScreenRoute,
+      onGenerateRoute: instantRoute,
       routes: {
         '/': (context) => const SplashScreen(),
-        AppRoutes.login: (context) => const LoginScreen(),
         AppRoutes.history: (context) => const HistoryScreen(),
         AppRoutes.profile: (context) => const ProfileScreen(),
         AppRoutes.settings: (context) => const SettingsScreen(),
@@ -307,14 +305,18 @@ class AparcabicisApp extends StatelessWidget {
   }
 }
 
-/// Rutas de las dos pantallas con mapa nativo de Google (lista y reserva).
+/// Rutas de las tres pantallas entre las que la app salta vaciando la pila:
+/// login, lista y reserva.
 ///
-/// Entran sin animación: animar la entrada de una mientras sale la otra obliga
-/// a mover dos mapas nativos a la vez, y en Android eso se ve como parpadeo.
-/// Las demás pantallas siguen en `routes`, con la transición de la plataforma.
-Route<dynamic>? mapScreenRoute(RouteSettings settings) {
+/// Entran sin animación. Lista y reserva llevan un mapa nativo de Google, y
+/// animar la entrada de una pantalla mientras sale otra con mapa (o dos mapas
+/// a la vez) se ve en Android como parpadeo. Las demás pantallas siguen en
+/// `routes`, con la transición de la plataforma.
+Route<dynamic>? instantRoute(RouteSettings settings) {
   final Widget screen;
   switch (settings.name) {
+    case AppRoutes.login:
+      screen = const LoginScreen();
     case AppRoutes.main:
       screen = const MainScreen();
     case AppRoutes.activeReservation:

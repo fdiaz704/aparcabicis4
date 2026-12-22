@@ -182,8 +182,9 @@ void main() {
   });
 
   testWidgets(
-      'si el servidor no sanciona al caducar, la app vuelve a la lista con la '
-      'sesión abierta', (tester) async {
+      'CASO REPORTADO: al caducar la reserva SIEMPRE se vuelve al login, '
+      'también si el servidor no sanciona; el aviso no habla de sanción',
+      (tester) async {
     final reservations = await givenAnExpiredReservation(
       tester,
       expirySanction: null,
@@ -192,12 +193,45 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(kOneTick));
     await tester.pumpAndSettle();
 
-    expect(find.byType(MainScreen), findsOneWidget);
-    expect(find.byType(LoginScreen), findsNothing);
-    expect(find.text('Reserva caducada'), findsNothing);
+    expect(find.byType(LoginScreen), findsOneWidget);
+    expect(find.byType(MainScreen), findsNothing);
+    expect(find.text('Reserva caducada'), findsOneWidget);
+    expect(
+      find.text('Tu reserva ha caducado porque no se abrió la puerta a tiempo.'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('inactiva'), findsNothing);
 
-    final auth = tester.element(find.byType(MainScreen)).read<AuthProvider>();
-    expect(auth.isLoggedIn, isTrue);
+    final auth = tester.element(find.byType(LoginScreen)).read<AuthProvider>();
+    expect(auth.isLoggedIn, isFalse);
     expect(reservations.hasActiveReservation, isFalse);
+  });
+
+  testWidgets(
+      'al caducar se pasa al login de un fotograma al siguiente: la lista de '
+      'estaciones no llega a verse y no hay animación', (tester) async {
+    await givenAnExpiredReservation(
+      tester,
+      expirySanction: const Duration(hours: 48),
+    );
+
+    var sawLogin = false;
+    for (var frame = 0; frame < 150 && !sawLogin; frame++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(Duration.zero);
+
+      expect(find.byType(MainScreen), findsNothing,
+          reason: 'la lista no debe verse al caducar (fotograma $frame)');
+      sawLogin = find.byType(LoginScreen).evaluate().isNotEmpty;
+    }
+
+    expect(sawLogin, isTrue);
+    expect(find.byType(ActiveReservationScreen), findsNothing,
+        reason: 'sin animación no queda la reserva saliendo detrás del login');
+
+    await tester.pumpAndSettle();
+    expect(find.text('Reserva caducada'), findsOneWidget);
   });
 }

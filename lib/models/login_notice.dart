@@ -5,9 +5,15 @@
 ///
 /// Viaja como argumento de la ruta de login.
 class LoginNotice {
-  /// La reserva caducó sin abrir la puerta y la cuenta quedó suspendida.
-  const LoginNotice.reservationExpired({this.suspendedUntil});
+  /// La reserva caducó sin abrir la puerta.
+  const LoginNotice.reservationExpired({
+    this.accountSuspended = false,
+    this.suspendedUntil,
+  });
 
-  /// Fin de la sanción, o null si el servidor no da fecha.
+  /// El servidor ha suspendido la cuenta por esa caducidad.
+  final bool accountSuspended;
+
+  /// Fin de la sanción, o null si el servidor no da fecha o no hay sanción.
   final DateTime? suspendedUntil;
 }

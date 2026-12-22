@@ -6,11 +6,10 @@ import '../utils/constants.dart';
 import 'navigation_service.dart';
 
 /// Qué hace la app cuando el servidor confirma que una reserva caducó sin
-/// abrirse.
+/// abrirse: cerrar la sesión y volver al login diciendo por qué.
 ///
-/// Quien decide si eso sanciona es el servidor: aquí solo se le pregunta
-/// (`GET /bootstrap`) cómo ha quedado la cuenta. Si quedó suspendida, se cierra
-/// la sesión y se vuelve al login con el motivo.
+/// Quien decide si eso además sanciona es el servidor: aquí solo se le pregunta
+/// (`GET /bootstrap`) cómo ha quedado la cuenta, para decirlo en el aviso.
 class ReservationExpiryCoordinator {
   ReservationExpiryCoordinator({
     required AuthProvider auth,
@@ -24,16 +23,21 @@ class ReservationExpiryCoordinator {
   final SessionProvider _session;
   final void Function(LoginNotice notice) _goToLogin;
 
-  /// Devuelve true si ha cerrado la sesión y llevado al usuario al login.
+  /// Cierra la sesión y lleva al login. Devuelve true: el usuario ya no está
+  /// en la pantalla de la reserva.
   Future<bool> onReservationExpired() async {
+    // Si el bootstrap falla (sin red) se vuelve al login igualmente, sin
+    // afirmar nada sobre la cuenta.
     final account = (await _session.load())?.account;
-    if (account == null || !account.isSuspended) return false;
 
     // Sin diálogo de huella automático: tiene que poder leer el aviso.
     await _auth.logout(offerBiometricRelogin: false);
     _session.clear();
     _goToLogin(
-      LoginNotice.reservationExpired(suspendedUntil: account.suspendedUntil),
+      LoginNotice.reservationExpired(
+        accountSuspended: account?.isSuspended ?? false,
+        suspendedUntil: account?.suspendedUntil,
+      ),
     );
     return true;
   }

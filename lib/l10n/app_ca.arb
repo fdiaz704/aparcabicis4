@@ -413,5 +413,6 @@
   "loginNoticeReservationExpiredTitle": "Reserva caducada",
   "loginNoticeReservationExpiredUntil": "La teua reserva ha caducat perquè no es va obrir la porta a temps. El teu compte queda inactiu fins al {date}.",
   "loginNoticeReservationExpired": "La teua reserva ha caducat perquè no es va obrir la porta a temps. El teu compte ha quedat inactiu.",
+  "loginNoticeReservationExpiredPlain": "La teua reserva ha caducat perquè no es va obrir la porta a temps.",
   "loginNoticeAccept": "Entés"
 }

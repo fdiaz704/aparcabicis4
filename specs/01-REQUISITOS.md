@@ -56,7 +56,7 @@ Prioridad: **M** = imprescindible v1 · **S** = deseable v1 · **C** = futuro.
 | RF-3.1 | Crear reserva ⇒ cuenta atrás visual sincronizada con `expiresAt` del servidor | M |
 | RF-3.2 | Una sola reserva/uso activo por usuario (backend 409 + UI) | M |
 | RF-3.3 | Aviso a **10 min** y a **5 min** del vencimiento: notificación local + banner in-app ("tu reserva vence en X min") | M |
-| RF-3.4 | Al vencer: notificación local "tu reserva ha vencido", la app confirma la liberación contra la API (el backend ya la expira por job; la app sincroniza con `GET /reservations/current`) y navega a la pantalla del mapa. Si el backend ha suspendido la cuenta por esa caducidad (`account.status = suspended` en `/bootstrap`), la app cierra la sesión y vuelve al login con un aviso que dice hasta cuándo | M |
+| RF-3.4 | Al vencer: notificación local "tu reserva ha vencido", la app confirma la liberación contra la API (el backend ya la expira por job; la app sincroniza con `GET /reservations/current`) cierra la sesión y vuelve al login con el aviso «Reserva caducada». Si el backend ha suspendido la cuenta por esa caducidad (`account.status = suspended` en `/bootstrap`), el aviso dice hasta cuándo. La app contrasta la reserva con la API cada 15 s, no solo al llegar a cero | M |
 | RF-3.5 | Cancelación manual antes del check-in | M |
 | RF-3.6 | Estados: `pending` → `active` (check-in) → `completed` / `cancelled` / `expired` | M |
 

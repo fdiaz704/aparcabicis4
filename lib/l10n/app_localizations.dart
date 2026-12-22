@@ -2576,6 +2576,12 @@ abstract class AppLocalizations {
   /// **'Tu reserva ha caducado porque no se abrió la puerta a tiempo. Tu cuenta ha quedado inactiva.'**
   String get loginNoticeReservationExpired;
 
+  /// Aviso en el login: reserva caducada, sin sanción sobre la cuenta (o sin poder saberlo)
+  ///
+  /// In es, this message translates to:
+  /// **'Tu reserva ha caducado porque no se abrió la puerta a tiempo.'**
+  String get loginNoticeReservationExpiredPlain;
+
   /// Botón que cierra el aviso del login
   ///
   /// In es, this message translates to:

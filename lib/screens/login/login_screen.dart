@@ -55,11 +55,13 @@ class _LoginScreenState extends State<LoginScreen> {
       builder: (dialogContext) => AlertDialog(
         title: Text(dialogContext.l10n.loginNoticeReservationExpiredTitle),
         content: Text(
-          until == null
-              ? dialogContext.l10n.loginNoticeReservationExpired
-              : dialogContext.l10n.loginNoticeReservationExpiredUntil(
-                  AppHelpers.formatDateTime(until.toLocal()),
-                ),
+          !notice.accountSuspended
+              ? dialogContext.l10n.loginNoticeReservationExpiredPlain
+              : until == null
+                  ? dialogContext.l10n.loginNoticeReservationExpired
+                  : dialogContext.l10n.loginNoticeReservationExpiredUntil(
+                      AppHelpers.formatDateTime(until.toLocal()),
+                    ),
         ),
         actions: [
           TextButton(

@@ -1819,6 +1819,10 @@
   "@loginNoticeReservationExpired": {
     "description": "Aviso en el login: reserva caducada y cuenta suspendida sin fecha de fin conocida"
   },
+  "loginNoticeReservationExpiredPlain": "Tu reserva ha caducado porque no se abrió la puerta a tiempo.",
+  "@loginNoticeReservationExpiredPlain": {
+    "description": "Aviso en el login: reserva caducada, sin sanción sobre la cuenta (o sin poder saberlo)"
+  },
   "loginNoticeAccept": "Entendido",
   "@loginNoticeAccept": {
     "description": "Botón que cierra el aviso del login"

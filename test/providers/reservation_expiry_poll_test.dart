@@ -197,6 +197,31 @@ void main() {
       expect(fast.reservationHistory.first.status, ReservationStatus.expired);
     });
 
+    test(
+        'si otro canal cancela la reserva, desaparece sin avisar de caducidad',
+        () async {
+      final fast = providerSyncingEvery(fastSync);
+      var notified = 0;
+      fast.onReservationExpired = (_) async {
+        notified++;
+        return true;
+      };
+      expect(await fast.createReservation(parking), isNull);
+      final reservation = fast.activeReservation!;
+
+      // Cancelada por fuera de la app (web, soporte…).
+      await FakeReservationsRepository(backend)
+          .cancelReservation(reservation.id);
+      await Future<void>.delayed(const Duration(milliseconds: 2500));
+
+      expect(notified, 0);
+      expect(fast.hasActiveReservation, isFalse);
+      expect(
+        fast.reservationHistory.first.status,
+        ReservationStatus.cancelled,
+      );
+    });
+
     test('si el servidor cambia la hora de caducidad, la cuenta atrás la sigue',
         () async {
       final fast = providerSyncingEvery(fastSync);

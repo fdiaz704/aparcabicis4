@@ -40,9 +40,9 @@ class ReservationsProvider with ChangeNotifier {
 
   final Duration pendingSyncInterval;
 
-  /// Se llama cuando el servidor deja de tener la reserva sin abrir (caducó),
-  /// antes de retirarla de la pantalla. Devuelve true si ya ha llevado al
-  /// usuario a otra pantalla (p. ej. al login, si la cuenta quedó suspendida).
+  /// Se llama cuando el servidor ha caducado la reserva sin abrir, antes de
+  /// retirarla de la pantalla. Devuelve true si ya ha llevado al usuario a
+  /// otra pantalla (al login).
   Future<bool> Function(Reservation expired)? onReservationExpired;
 
   Reservation? _current;
@@ -105,9 +105,14 @@ class ReservationsProvider with ChangeNotifier {
   }
 
   Future<void> refreshHistory() async {
+    await _loadHistory();
+    notifyListeners();
+  }
+
+  /// Trae el historial sin avisar a la UI. Si falla se queda el que había.
+  Future<void> _loadHistory() async {
     try {
       _history = await _reservationsRepository.getHistory();
-      notifyListeners();
     } catch (e) {
       debugPrint('Refresh history error: $e');
     }
@@ -266,7 +271,21 @@ class ReservationsProvider with ChangeNotifier {
       }
 
       _stopTicker();
-      // Antes de retirarla: si quien escucha se lleva al usuario al login, la
+
+      // El servidor ya no la tiene. El historial dice cómo acabó: si no fue
+      // por caducidad (la canceló o la usó otro canal) no hay nada que avisar.
+      await _loadHistory();
+      final ended = _history.where((r) => r.id == expired.id).firstOrNull;
+      final hasExpired = ended == null
+          ? countdownOver
+          : ended.status == ReservationStatus.expired;
+      if (!hasExpired) {
+        _current = null;
+        notifyListeners();
+        return;
+      }
+
+      // Antes de retirarla: quien escucha se lleva al usuario al login, y la
       // pantalla de reserva no debe adelantarse y mandarlo a la lista.
       var sessionClosed = false;
       try {
@@ -283,7 +302,6 @@ class ReservationsProvider with ChangeNotifier {
 
       _current = null;
       _lastExpiryPoll = null;
-      await refreshHistory();
       notifyListeners();
     } catch (e) {
       // Sin red no se sabe nada: se reintenta en la siguiente vuelta.

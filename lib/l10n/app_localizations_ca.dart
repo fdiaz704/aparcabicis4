@@ -1421,5 +1421,9 @@ class AppLocalizationsCa extends AppLocalizations {
       'La teua reserva ha caducat perquè no es va obrir la porta a temps. El teu compte ha quedat inactiu.';
 
   @override
+  String get loginNoticeReservationExpiredPlain =>
+      'La teua reserva ha caducat perquè no es va obrir la porta a temps.';
+
+  @override
   String get loginNoticeAccept => 'Entés';
 }
