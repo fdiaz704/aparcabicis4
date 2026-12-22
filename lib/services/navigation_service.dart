@@ -27,12 +27,32 @@ class NavigationService {
     return navigatorKey.currentState!.pop<T>(result);
   }
 
+  /// Deja [routeName] como única pantalla.
+  ///
+  /// Si ya es la pantalla visible no hace nada. Varias partes de la app piden
+  /// la misma pantalla ante el mismo cambio de estado (la pantalla de reserva
+  /// al quedarse sin reserva, y quien la canceló); sin esta guarda cada
+  /// petición apila otra copia y otra transición sobre la anterior, y la
+  /// pantalla se ve temblar.
   static Future<T?> pushNamedAndClearStack<T extends Object?>(String routeName, {Object? arguments}) {
+    if (_topRouteName() == routeName) return Future<T?>.value();
+
     return navigatorKey.currentState!.pushNamedAndRemoveUntil<T>(
       routeName,
       (route) => false,
       arguments: arguments,
     );
+  }
+
+  /// Nombre de la ruta que está arriba de la pila. `popUntil` con un predicado
+  /// que acepta la primera ruta no desapila nada: solo la deja ver.
+  static String? _topRouteName() {
+    String? name;
+    navigatorKey.currentState!.popUntil((route) {
+      name = route.settings.name;
+      return true;
+    });
+    return name;
   }
 
   static bool canPop() {
