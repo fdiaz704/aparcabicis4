@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../l10n/l10n.dart';
 import '../providers/auth_provider.dart';
+import '../services/diagnostics_log.dart';
 import '../services/navigation_service.dart';
 import '../utils/constants.dart';
 
@@ -52,6 +53,7 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    DiagLog.log('ciclo ${state.name}');
     switch (state) {
       case AppLifecycleState.paused:
       case AppLifecycleState.hidden:
@@ -86,6 +88,7 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
     final away = _now().difference(backgroundedAt);
     if (away < grace) return;
 
+    DiagLog.log('bloqueo: pide huella');
     setState(() => _locked = true);
     _promptUnlock();
   }
@@ -98,6 +101,7 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
     final unlocked =
         await authProvider.unlockWithBiometrics(context.l10n.biometricPromptReason);
 
+    DiagLog.log('bloqueo: huella ${unlocked ? 'aceptada' : 'rechazada'}');
     if (!mounted) return;
     setState(() {
       _authenticating = false;

@@ -11,6 +11,7 @@ import '../../providers/parkings_provider.dart';
 import '../../utils/api_error_messages.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
+import '../../services/diagnostics_log.dart';
 import '../../services/navigation_service.dart';
 
 class ActiveReservationScreen extends StatefulWidget {
@@ -33,6 +34,18 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
   bool _userIsLeaving = false;
 
   @override
+  void initState() {
+    super.initState();
+    DiagLog.log('reserva: se crea');
+  }
+
+  @override
+  void dispose() {
+    DiagLog.log('reserva: se destruye');
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Consumer<ReservationsProvider>(
       builder: (context, reservationsProvider, child) {
@@ -45,6 +58,7 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
             final route = ModalRoute.of(context);
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (route?.isCurrent ?? true) {
+                DiagLog.log('reserva: ya no hay reserva, va a la lista');
                 NavigationService.pushNamedAndClearStack(AppRoutes.main);
               }
             });
@@ -547,7 +561,9 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
     // La liberación de la plaza la hace el backend al cancelar; la lista pide
     // la disponibilidad nueva al entrar.
     _userIsLeaving = true;
+    DiagLog.log('reserva: pulsa cancelar');
     final cancelled = await reservationsProvider.cancelReservation();
+    DiagLog.log('reserva: cancelar ${cancelled ? 'hecho' : 'fallo ${reservationsProvider.lastErrorCode}'}, montada=$mounted');
 
     if (!mounted) return;
 

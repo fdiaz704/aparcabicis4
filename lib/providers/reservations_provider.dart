@@ -8,6 +8,7 @@ import '../models/reservation.dart';
 import '../repositories/access_repository.dart';
 import '../repositories/repository_exception.dart';
 import '../repositories/reservations_repository.dart';
+import '../services/diagnostics_log.dart';
 
 /// Estado visible de la reserva en curso, para la UI.
 enum ReservationState { reserved, inUse }
@@ -97,6 +98,7 @@ class ReservationsProvider with ChangeNotifier {
   Future<void> syncCurrent() async {
     try {
       _current = await _reservationsRepository.getCurrentReservation();
+      DiagLog.log('reservas: sincroniza -> ${_current?.status.name ?? 'ninguna'}');
       _restartTicker();
       notifyListeners();
     } catch (e) {
@@ -123,6 +125,7 @@ class ReservationsProvider with ChangeNotifier {
   Future<String?> createReservation(Parking parking) async {
     try {
       _current = await _reservationsRepository.createReservation(parking.id);
+      DiagLog.log('reservas: creada');
       _restartTicker();
       notifyListeners();
       return null;
@@ -263,6 +266,7 @@ class ReservationsProvider with ChangeNotifier {
       // Mientras se esperaba la respuesta el usuario canceló o abrió la
       // puerta: esa operación ya dejó el estado bueno y esta foto es vieja.
       if (!identical(_current, expired)) return;
+      DiagLog.log('reservas: el servidor dice ${fresh?.status.name ?? 'ninguna'} (cuenta a cero: $countdownOver)');
 
       if (fresh != null) {
         _current = fresh;
@@ -279,6 +283,7 @@ class ReservationsProvider with ChangeNotifier {
       final hasExpired = ended == null
           ? countdownOver
           : ended.status == ReservationStatus.expired;
+      DiagLog.log('reservas: terminada en el servidor, caducada=$hasExpired');
       if (!hasExpired) {
         _current = null;
         notifyListeners();
@@ -318,6 +323,7 @@ class ReservationsProvider with ChangeNotifier {
 
   /// Olvida la reserva y el historial del usuario que cierra sesión.
   void clear() {
+    DiagLog.log('reservas: se vacia (cierre de sesion)');
     _stopTicker();
     _current = null;
     _history = [];

@@ -7,6 +7,7 @@ import '../../providers/parkings_provider.dart';
 import '../../providers/reservations_provider.dart';
 import '../../utils/constants.dart';
 import '../../utils/platform_icons.dart';
+import '../../services/diagnostics_log.dart';
 import '../../services/navigation_service.dart';
 import 'parkings_list.dart';
 import 'parkings_map.dart';
@@ -30,6 +31,7 @@ class _MainScreenState extends State<MainScreen>
   @override
   void initState() {
     super.initState();
+    DiagLog.log('lista: se crea');
     _tabController = TabController(length: 2, vsync: this);
 
     // Disponibilidad al día mientras se mira el mapa o la lista: se pide al
@@ -56,6 +58,7 @@ class _MainScreenState extends State<MainScreen>
 
   @override
   void dispose() {
+    DiagLog.log('lista: se destruye');
     WidgetsBinding.instance.removeObserver(this);
     _parkingsProvider.stopPolling();
     _tabController.dispose();
@@ -78,6 +81,7 @@ class _MainScreenState extends State<MainScreen>
           final route = ModalRoute.of(context);
           WidgetsBinding.instance.addPostFrameCallback((_) {
             if (route?.isCurrent ?? true) {
+              DiagLog.log('lista: hay reserva, va a la pantalla de reserva');
               NavigationService.pushNamedAndClearStack(AppRoutes.activeReservation);
             }
           });

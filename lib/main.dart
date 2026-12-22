@@ -14,6 +14,7 @@ import 'l10n/app_localizations.dart';
 
 // Services
 import 'services/biometric_service.dart';
+import 'services/diagnostics_log.dart';
 import 'services/local_notifications_service.dart';
 import 'services/storage_service.dart';
 import 'services/navigation_service.dart';
@@ -62,6 +63,7 @@ void main() async {
   
   // Initialize platform-specific performance optimizations
   PlatformPerformance.initialize();
+  DiagLog.startFrameCounter();
   
   // Apply initial system overlay
   AdaptiveTheme.applySystemOverlay();
@@ -228,6 +230,7 @@ class AparcabicisApp extends StatelessWidget {
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       navigatorKey: NavigationService.navigatorKey,
+      navigatorObservers: [DiagNavigatorObserver()],
 
       // Bloqueo biométrico: exige huella al volver del segundo plano (RF-1.6).
       builder: (context, child) => AppLockGate(
@@ -269,6 +272,7 @@ class AparcabicisApp extends StatelessWidget {
       title: AppConstants.appName,
       debugShowCheckedModeBanner: false,
       navigatorKey: NavigationService.navigatorKey,
+      navigatorObservers: [DiagNavigatorObserver()],
 
       // Bloqueo biométrico: exige huella al volver del segundo plano (RF-1.6).
       builder: (context, child) => AppLockGate(
