@@ -248,11 +248,10 @@ class AparcabicisApp extends StatelessWidget {
 
       // Routes
       initialRoute: '/',
+      onGenerateRoute: mapScreenRoute,
       routes: {
         '/': (context) => const SplashScreen(),
         AppRoutes.login: (context) => const LoginScreen(),
-        AppRoutes.main: (context) => const MainScreen(),
-        AppRoutes.activeReservation: (context) => const ActiveReservationScreen(),
         AppRoutes.history: (context) => const HistoryScreen(),
         AppRoutes.profile: (context) => const ProfileScreen(),
         AppRoutes.settings: (context) => const SettingsScreen(),
@@ -291,11 +290,10 @@ class AparcabicisApp extends StatelessWidget {
 
       // Routes
       initialRoute: '/',
+      onGenerateRoute: mapScreenRoute,
       routes: {
         '/': (context) => const SplashScreen(),
         AppRoutes.login: (context) => const LoginScreen(),
-        AppRoutes.main: (context) => const MainScreen(),
-        AppRoutes.activeReservation: (context) => const ActiveReservationScreen(),
         AppRoutes.history: (context) => const HistoryScreen(),
         AppRoutes.profile: (context) => const ProfileScreen(),
         AppRoutes.settings: (context) => const SettingsScreen(),
@@ -307,4 +305,28 @@ class AparcabicisApp extends StatelessWidget {
       },
     );
   }
+}
+
+/// Rutas de las dos pantallas con mapa nativo de Google (lista y reserva).
+///
+/// Entran sin animación: animar la entrada de una mientras sale la otra obliga
+/// a mover dos mapas nativos a la vez, y en Android eso se ve como parpadeo.
+/// Las demás pantallas siguen en `routes`, con la transición de la plataforma.
+Route<dynamic>? mapScreenRoute(RouteSettings settings) {
+  final Widget screen;
+  switch (settings.name) {
+    case AppRoutes.main:
+      screen = const MainScreen();
+    case AppRoutes.activeReservation:
+      screen = const ActiveReservationScreen();
+    default:
+      return null;
+  }
+
+  return PageRouteBuilder<void>(
+    settings: settings,
+    pageBuilder: (_, _, _) => screen,
+    transitionDuration: Duration.zero,
+    reverseTransitionDuration: Duration.zero,
+  );
 }

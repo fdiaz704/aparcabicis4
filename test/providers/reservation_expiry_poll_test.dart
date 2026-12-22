@@ -1,4 +1,6 @@
 // test/providers/reservation_expiry_poll_test.dart
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -26,11 +28,17 @@ class _CountingReservations implements ReservationsRepository {
 
   bool offline = false;
 
+  /// Si no es null, la respuesta a la consulta se retiene hasta completarlo:
+  /// simula una respuesta que llega tarde.
+  Completer<void>? holdAnswer;
+
   @override
   Future<Reservation?> getCurrentReservation() async {
     currentCalls++;
     if (offline) throw Exception('sin red');
-    return stillAlive ?? await _inner.getCurrentReservation();
+    final answer = stillAlive ?? await _inner.getCurrentReservation();
+    await holdAnswer?.future;
+    return answer;
   }
 
   @override
@@ -57,6 +65,20 @@ void main() {
   late DateTime Function() serverClock;
   late _CountingReservations repository;
   late ReservationsProvider provider;
+  late FakeBackend backend;
+
+  /// Para probar el seguimiento del servidor sin esperar los 15 s reales.
+  const fastSync = Duration(seconds: 1);
+
+  ReservationsProvider providerSyncingEvery(Duration interval) {
+    final fast = ReservationsProvider(
+      reservationsRepository: repository,
+      accessRepository: FakeAccessRepository(backend),
+      pendingSyncInterval: interval,
+    );
+    addTearDown(fast.dispose);
+    return fast;
+  }
 
   final parking = demoCity.seedParkings.first;
 
@@ -66,7 +88,7 @@ void main() {
     await StorageService.initialize();
 
     serverClock = DateTime.now;
-    final backend = FakeBackend(
+    backend = FakeBackend(
       seedParkings: demoCity.seedParkings,
       latency: Duration.zero,
       clock: () => serverClock(),
@@ -150,6 +172,83 @@ void main() {
 
     expect(provider.hasActiveReservation, isFalse);
     expect(provider.reservationHistory, isEmpty);
+  });
+
+  group('con la cuenta atrás todavía corriendo', () {
+    test(
+        'CASO REPORTADO: el servidor caduca la reserva antes de que la cuenta '
+        'atrás de la app llegue a cero, y la app se entera sola', () async {
+      final fast = providerSyncingEvery(fastSync);
+      final expired = <Reservation>[];
+      fast.onReservationExpired = (reservation) async {
+        expired.add(reservation);
+        return false;
+      };
+      expect(await fast.createReservation(parking), isNull);
+      final reservation = fast.activeReservation!;
+      expect(fast.reservationTimeLeft, greaterThan(25 * 60));
+
+      // El servidor da la reserva por vencida; a la app le quedan 29 minutos.
+      serverClock = () => DateTime.now().add(kPastWindow);
+      await Future<void>.delayed(const Duration(milliseconds: 2500));
+
+      expect(expired.map((r) => r.id), [reservation.id]);
+      expect(fast.hasActiveReservation, isFalse);
+      expect(fast.reservationHistory.first.status, ReservationStatus.expired);
+    });
+
+    test('si el servidor cambia la hora de caducidad, la cuenta atrás la sigue',
+        () async {
+      final fast = providerSyncingEvery(fastSync);
+      expect(await fast.createReservation(parking), isNull);
+      final shortened = fast.activeReservation!.copyWith(
+        expiresAt: DateTime.now().add(const Duration(minutes: 3)),
+      );
+      repository.stillAlive = shortened;
+
+      await Future<void>.delayed(const Duration(milliseconds: 2500));
+
+      expect(fast.activeReservation!.expiresAt, shortened.expiresAt);
+      expect(fast.reservationTimeLeft, lessThanOrEqualTo(3 * 60));
+    });
+
+    test('recién reservada no se pregunta al servidor en cada tic', () async {
+      expect(await provider.createReservation(parking), isNull);
+      repository.currentCalls = 0;
+
+      await Future<void>.delayed(const Duration(milliseconds: 3600));
+
+      expect(
+        ReservationsProvider.defaultPendingSyncInterval,
+        greaterThan(const Duration(milliseconds: 3600)),
+      );
+      expect(repository.currentCalls, 0);
+    });
+
+    test(
+        'una respuesta del servidor que llega después de cancelar no '
+        'resucita la reserva ni avisa de caducidad', () async {
+      final fast = providerSyncingEvery(fastSync);
+      var notified = 0;
+      fast.onReservationExpired = (_) async {
+        notified++;
+        return false;
+      };
+      expect(await fast.createReservation(parking), isNull);
+      repository.currentCalls = 0;
+
+      // La consulta sale con la reserva viva y su respuesta se queda en el aire.
+      repository.holdAnswer = Completer<void>();
+      while (repository.currentCalls == 0) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+      expect(await fast.cancelReservation(), isTrue);
+      repository.holdAnswer!.complete();
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+
+      expect(fast.hasActiveReservation, isFalse);
+      expect(notified, 0);
+    });
   });
 
   group('estado de la cuenta en el arranque de sesión', () {

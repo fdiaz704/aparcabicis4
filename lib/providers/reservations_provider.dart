@@ -22,6 +22,7 @@ class ReservationsProvider with ChangeNotifier {
   ReservationsProvider({
     required ReservationsRepository reservationsRepository,
     required AccessRepository accessRepository,
+    this.pendingSyncInterval = defaultPendingSyncInterval,
   })  : _reservationsRepository = reservationsRepository,
         _accessRepository = accessRepository;
 
@@ -32,7 +33,14 @@ class ReservationsProvider with ChangeNotifier {
   /// llegó a cero, hasta que confirma que ha caducado.
   static const Duration expiryPollInterval = Duration(seconds: 5);
 
-  /// Se llama cuando el servidor confirma que la reserva caducó sin abrirse,
+  /// Cada cuánto se contrasta con el servidor una reserva sin abrir mientras
+  /// su cuenta atrás sigue corriendo: puede caducarla, cancelarla o cambiarle
+  /// la hora sin que la app haya hecho nada.
+  static const Duration defaultPendingSyncInterval = Duration(seconds: 15);
+
+  final Duration pendingSyncInterval;
+
+  /// Se llama cuando el servidor deja de tener la reserva sin abrir (caducó),
   /// antes de retirarla de la pantalla. Devuelve true si ya ha llevado al
   /// usuario a otra pantalla (p. ej. al login, si la cuenta quedó suspendida).
   Future<bool> Function(Reservation expired)? onReservationExpired;
@@ -41,7 +49,8 @@ class ReservationsProvider with ChangeNotifier {
   List<Reservation> _history = [];
   Timer? _ticker;
   DateTime? _lastExpiryPoll;
-  bool _confirmingExpiry = false;
+  DateTime? _lastPendingSync;
+  bool _askingServer = false;
 
   Reservation? get activeReservation => _current;
   bool get hasActiveReservation => _current != null;
@@ -209,40 +218,48 @@ class ReservationsProvider with ChangeNotifier {
   void _restartTicker() {
     _stopTicker();
     _lastExpiryPoll = null;
+    // Lo que hay en pantalla acaba de llegar del servidor.
+    _lastPendingSync = DateTime.now();
     if (_current == null) return;
 
     _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
-      // Si venció la ventana de llegada no se decide aquí: se le pregunta al
-      // servidor, que es quien la caduca (RF-3.4).
-      if (_current?.status == ReservationStatus.pending &&
-          reservationTimeLeft <= 0) {
-        unawaited(_confirmExpiry());
-        return;
+      if (_current?.status == ReservationStatus.pending) {
+        // La reserva la gobierna el servidor (RF-3.4): la cuenta atrás es solo
+        // lo que se ve. Con la cuenta a cero se le pregunta enseguida y a
+        // menudo; antes, cada [pendingSyncInterval].
+        final countdownOver = reservationTimeLeft <= 0;
+        unawaited(_followServer(countdownOver: countdownOver));
+        if (countdownOver) return;
       }
       notifyListeners();
     });
   }
 
-  /// Pregunta al servidor por la reserva cuya cuenta atrás llegó a cero.
+  /// Contrasta con el servidor la reserva sin abrir que hay en pantalla.
   ///
-  /// El servidor puede tardar en caducarla: se insiste cada
-  /// [expiryPollInterval], no en cada tic del reloj.
-  Future<void> _confirmExpiry() async {
+  /// Si el servidor ya no la tiene, avisa a [onReservationExpired] y la retira;
+  /// si la tiene distinta (otra hora de caducidad, o abierta por otro canal),
+  /// manda la del servidor.
+  Future<void> _followServer({required bool countdownOver}) async {
     final expired = _current;
-    if (expired == null || _confirmingExpiry) return;
+    if (expired == null || _askingServer) return;
 
     final now = DateTime.now();
-    final last = _lastExpiryPoll;
-    if (last != null && now.difference(last) < expiryPollInterval) return;
+    final last = countdownOver ? _lastExpiryPoll : _lastPendingSync;
+    final interval = countdownOver ? expiryPollInterval : pendingSyncInterval;
+    if (last != null && now.difference(last) < interval) return;
 
-    _lastExpiryPoll = now;
-    _confirmingExpiry = true;
+    _lastPendingSync = now;
+    if (countdownOver) _lastExpiryPoll = now;
+    _askingServer = true;
     try {
       final fresh = await _reservationsRepository.getCurrentReservation();
 
+      // Mientras se esperaba la respuesta el usuario canceló o abrió la
+      // puerta: esa operación ya dejó el estado bueno y esta foto es vieja.
+      if (!identical(_current, expired)) return;
+
       if (fresh != null) {
-        // Sigue viva en el servidor (aún no la ha caducado, o se abrió por
-        // otro canal): manda lo que diga.
         _current = fresh;
         notifyListeners();
         return;
@@ -270,9 +287,9 @@ class ReservationsProvider with ChangeNotifier {
       notifyListeners();
     } catch (e) {
       // Sin red no se sabe nada: se reintenta en la siguiente vuelta.
-      debugPrint('Confirm expiry error: $e');
+      debugPrint('Follow server error: $e');
     } finally {
-      _confirmingExpiry = false;
+      _askingServer = false;
     }
   }
 

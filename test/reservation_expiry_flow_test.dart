@@ -123,6 +123,65 @@ void main() {
   });
 
   testWidgets(
+      'CASO REPORTADO (parpadeo): al cancelar la reserva se pasa a la lista de '
+      'un fotograma al siguiente, sin pantalla en blanco ni animación',
+      (tester) async {
+    final backend = FakeBackend(
+      seedParkings: demoCity.seedParkings,
+      latency: Duration.zero,
+    )..currentUser = const User(email: 'a@b.com');
+    await tester.pumpWidget(AparcabicisApp(
+      cityConfig: demoCity,
+      backend: backend,
+      versionCheckService: upToDateVersionCheck(backend),
+    ));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pumpAndSettle();
+    final reservations =
+        tester.element(find.byType(MainScreen)).read<ReservationsProvider>();
+    await tester.runAsync(
+      () => reservations.createReservation(demoCity.seedParkings.first),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(ActiveReservationScreen), findsOneWidget);
+
+    final cancel = find.text('Cancelar reserva');
+    await tester.ensureVisible(cancel);
+    await tester.tap(cancel);
+
+    // Se avanza fotograma a fotograma SIN dejar pasar tiempo: una transición
+    // animada no podría terminar, y una pantalla intermedia se vería aquí.
+    var sawList = false;
+    for (var frame = 0; frame < 20 && !sawList; frame++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await tester.pump(Duration.zero);
+
+      sawList = find.byType(MainScreen).evaluate().isNotEmpty;
+      if (!sawList) {
+        expect(
+          find.text('Cancelar reserva'),
+          findsOneWidget,
+          reason: 'hasta que entra la lista se sigue viendo la reserva '
+              '(fotograma $frame)',
+        );
+      }
+    }
+
+    expect(sawList, isTrue);
+    expect(
+      find.byType(ActiveReservationScreen),
+      findsNothing,
+      reason: 'sin animación no queda una pantalla saliendo detrás de la otra',
+    );
+    expect(find.text('Reserva cancelada'), findsOneWidget);
+
+    // Para que los temporizadores del aviso no queden vivos al acabar.
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+  });
+
+  testWidgets(
       'si el servidor no sanciona al caducar, la app vuelve a la lista con la '
       'sesión abierta', (tester) async {
     final reservations = await givenAnExpiredReservation(

@@ -23,24 +23,36 @@ class ActiveReservationScreen extends StatefulWidget {
 class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
   bool _showFinishModal = false;
 
+  /// Lo último que se pintó con reserva. Al quedarse sin ella la pantalla está
+  /// saliendo: se deja esto tal cual hasta que entra la siguiente, en vez de
+  /// vaciarla, que se veía como un parpadeo en blanco.
+  Widget? _lastContent;
+
+  /// El usuario ha pulsado cancelar o finalizar: quien navega al terminar es
+  /// esa acción (después de dar su mensaje), no el build.
+  bool _userIsLeaving = false;
+
   @override
   Widget build(BuildContext context) {
     return Consumer<ReservationsProvider>(
       builder: (context, reservationsProvider, child) {
         // If no active reservation, navigate back to main
         if (!reservationsProvider.hasActiveReservation) {
-          // Solo si esta pantalla sigue siendo la visible: si la app ya ha
-          // llevado al usuario al login (reserva caducada con sanción), no hay
-          // que devolverlo a la lista.
-          final route = ModalRoute.of(context);
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (route?.isCurrent ?? true) {
-              NavigationService.pushNamedAndClearStack(AppRoutes.main);
-            }
-          });
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
+          if (!_userIsLeaving) {
+            // Solo si esta pantalla sigue siendo la visible: si la app ya ha
+            // llevado al usuario al login (reserva caducada con sanción), no
+            // hay que devolverlo a la lista.
+            final route = ModalRoute.of(context);
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (route?.isCurrent ?? true) {
+                NavigationService.pushNamedAndClearStack(AppRoutes.main);
+              }
+            });
+          }
+          return _lastContent ??
+              const Scaffold(
+                body: Center(child: CircularProgressIndicator()),
+              );
         }
 
         // La reserva la sirve el backend; el aparcamiento (coordenadas, plazas)
@@ -57,7 +69,7 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
         final isReserved = reservationsProvider.reservationState == ReservationState.reserved;
         final isInUse = reservationsProvider.reservationState == ReservationState.inUse;
 
-        return Scaffold(
+        return _lastContent = Scaffold(
           body: Stack(
             children: [
               // Main Content
@@ -532,10 +544,10 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
   Future<void> _handleCancelReservation(
     ReservationsProvider reservationsProvider,
   ) async {
-    // La liberación de la plaza la hace el backend al cancelar.
-    final parkingsProvider = context.read<ParkingsProvider>();
+    // La liberación de la plaza la hace el backend al cancelar; la lista pide
+    // la disponibilidad nueva al entrar.
+    _userIsLeaving = true;
     final cancelled = await reservationsProvider.cancelReservation();
-    await parkingsProvider.refresh();
 
     if (!mounted) return;
 
@@ -543,6 +555,9 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
       AppHelpers.showInfoSnackBar(context, context.l10n.activeReservationCancelled);
       NavigationService.pushNamedAndClearStack(AppRoutes.main);
     } else {
+      // Sigue en esta pantalla; si el servidor ya no tenía la reserva, el build
+      // vuelve a ser quien lleva a la lista.
+      setState(() => _userIsLeaving = false);
       AppHelpers.showErrorSnackBar(
         context,
         apiErrorMessage(context, reservationsProvider.lastErrorCode) ??
@@ -576,10 +591,9 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
     });
 
     final reservationsProvider = context.read<ReservationsProvider>();
-    final parkingsProvider = context.read<ParkingsProvider>();
 
+    _userIsLeaving = true;
     final finished = await reservationsProvider.finishUsage();
-    await parkingsProvider.refresh();
 
     if (!mounted) return;
 
@@ -587,6 +601,7 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
       AppHelpers.showSuccessSnackBar(context, context.l10n.activeUsageFinishedSuccess);
       NavigationService.pushNamedAndClearStack(AppRoutes.main);
     } else {
+      setState(() => _userIsLeaving = false);
       // Con la puerta abierta el servidor no deja finalizar: se dice el motivo,
       // que el usuario puede arreglar, en vez de un error genérico.
       AppHelpers.showErrorSnackBar(
