@@ -5,8 +5,10 @@
 //
 //   dart run tool/maps_key_from_project.dart
 //   dart run tool/maps_key_from_project.dart "C:\ruta\al\otro\proyecto"
+//   dart run tool/maps_key_from_project.dart "C:\ruta\al\otro\proyecto\lib\main.dart"
 //
-// Sin argumento pregunta la carpeta (se puede arrastrar a la terminal).
+// Admite una carpeta o un fichero concreto. Sin argumento lo pregunta (se
+// puede arrastrar a la terminal).
 //
 // Códigos de salida: 0 copiada o ya estaba · 1 error · 2 no hay ninguna clave
 // en esa carpeta · 3 hay varias y no se puede elegir sola.
@@ -57,9 +59,32 @@ class KeyLookupException implements Exception {
   final String message;
 }
 
-/// Busca claves de Google en [root]. No lee carpetas generadas ni binarios.
-List<FoundKey> findKeys(Directory root) {
+/// Busca claves de Google en [root], que es una carpeta o un fichero concreto.
+/// En una carpeta no lee las subcarpetas generadas ni los ficheros de Firebase;
+/// un fichero dado expresamente se lee siempre.
+List<FoundKey> findKeys(FileSystemEntity root) {
   final found = <FoundKey>[];
+
+  void scan(File file) {
+    final String text;
+    try {
+      if (file.lengthSync() > kMaxFileBytes) return;
+      // latin1 no falla nunca: sirve para buscar texto ASCII en cualquier fichero.
+      text = latin1.decode(file.readAsBytesSync());
+    } on FileSystemException {
+      return; // fichero sin permiso de lectura: se trata como si no tuviera clave
+    }
+
+    for (final match in kGoogleKey.allMatches(text)) {
+      final from = match.start - kMarkerWindow < 0 ? 0 : match.start - kMarkerWindow;
+      final to = match.end + kMarkerWindow > text.length ? text.length : match.end + kMarkerWindow;
+      found.add(FoundKey(
+        match.group(0)!,
+        file.path,
+        isMaps: kMapsMarker.hasMatch(text.substring(from, to)),
+      ));
+    }
+  }
 
   void visit(Directory dir) {
     final List<FileSystemEntity> entries;
@@ -75,37 +100,22 @@ List<FoundKey> findKeys(Directory root) {
         if (!kSkippedDirs.contains(name)) visit(entry);
         continue;
       }
-      if (entry is! File || kFirebaseFiles.contains(name)) continue;
-
-      final String text;
-      try {
-        if (entry.lengthSync() > kMaxFileBytes) continue;
-        // latin1 no falla nunca: sirve para buscar texto ASCII en cualquier fichero.
-        text = latin1.decode(entry.readAsBytesSync());
-      } on FileSystemException {
-        continue;
-      }
-
-      for (final match in kGoogleKey.allMatches(text)) {
-        final from = match.start - kMarkerWindow < 0 ? 0 : match.start - kMarkerWindow;
-        final to = match.end + kMarkerWindow > text.length ? text.length : match.end + kMarkerWindow;
-        found.add(FoundKey(
-          match.group(0)!,
-          entry.path,
-          isMaps: kMapsMarker.hasMatch(text.substring(from, to)),
-        ));
-      }
+      if (entry is File && !kFirebaseFiles.contains(name)) scan(entry);
     }
   }
 
-  visit(root);
+  if (root is File) {
+    scan(root);
+  } else if (root is Directory) {
+    visit(root);
+  }
   return found;
 }
 
 /// Elige la clave de Maps entre las encontradas, o explica por qué no puede.
 FoundKey chooseKey(List<FoundKey> found) {
   if (found.isEmpty) {
-    throw KeyLookupException(2, 'No hay ninguna clave de Google en esa carpeta.');
+    throw KeyLookupException(2, 'No hay ninguna clave de Google en esa ruta.');
   }
 
   final marked = found.where((k) => k.isMaps).toList();
@@ -119,7 +129,7 @@ FoundKey chooseKey(List<FoundKey> found) {
     3,
     'Hay ${distinct.length} claves distintas y no se puede saber cuál es la de '
     'Maps. Están en:\n${files.map((f) => '  $f').join('\n')}\n'
-    'Repite el comando dando la subcarpeta que contiene solo la buena.',
+    'Repite el comando dando el fichero que contiene la buena.',
   );
 }
 
@@ -162,14 +172,18 @@ int run(List<String> args) {
 
   String? raw = args.isNotEmpty ? args.join(' ') : null;
   if (raw == null) {
-    stdout.write('Carpeta del otro proyecto (arrástrala aquí y pulsa Intro): ');
+    stdout.write('Carpeta o fichero del otro proyecto (arrástralo aquí y pulsa Intro): ');
     raw = stdin.readLineSync();
   }
 
   final path = cleanPath(raw ?? '');
-  final root = Directory(path);
-  if (path.isEmpty || !root.existsSync()) {
-    stderr.writeln('La carpeta no existe: "$path"');
+  final FileSystemEntity root;
+  if (path.isNotEmpty && FileSystemEntity.isFileSync(path)) {
+    root = File(path);
+  } else if (path.isNotEmpty && FileSystemEntity.isDirectorySync(path)) {
+    root = Directory(path);
+  } else {
+    stderr.writeln('No existe esa carpeta ni ese fichero: "$path"');
     return 1;
   }
 

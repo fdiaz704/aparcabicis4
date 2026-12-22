@@ -41,6 +41,23 @@ void main() {
     expect(chooseKey(findKeys(root)).value, fakeKey('m'));
   });
 
+  test('dado un fichero concreto solo mira ese, aunque la clave no lleve marca de Maps', () {
+    write('android/secrets.properties', 'MAPS_API_KEY=${fakeKey('m')}\n');
+    final main = write('lib/main.dart', "const apiKey = '${fakeKey('d')}';\n");
+
+    final chosen = chooseKey(findKeys(main));
+
+    expect(chosen.value, fakeKey('d'));
+    expect(chosen.file, main.path);
+  });
+
+  test('una clave sin marca en main.dart se elige si es la única de la carpeta', () {
+    write('lib/main.dart', "const apiKey = '${fakeKey('d')}';\n");
+    write('lib/firebase_options.dart', "apiKey: '${fakeKey('f')}'");
+
+    expect(chooseKey(findKeys(root)).value, fakeKey('d'));
+  });
+
   test('no entra en carpetas generadas', () {
     write('build/app/intermediates/AndroidManifest.xml', 'geo.API_KEY ${fakeKey('b')}');
 

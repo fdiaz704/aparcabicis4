@@ -64,7 +64,7 @@ cp android/secrets.properties.example android/secrets.properties
 `manifestPlaceholders` (`${MAPS_API_KEY}`).
 
 Si la clave ya está en otro proyecto de tu equipo, este comando la copia a
-`android/secrets.properties` sin mostrarla (pregunta la carpeta del otro proyecto):
+`android/secrets.properties` sin mostrarla (pregunta la carpeta del otro proyecto, o el fichero que la contiene):
 
 ```bash
 dart run tool/maps_key_from_project.dart
