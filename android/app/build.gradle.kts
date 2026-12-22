@@ -21,6 +21,16 @@ val mapsApiKey: String = run {
         ?: ""
 }
 
+// Sin clave (o con el texto de ejemplo) la app compila y funciona, pero el mapa
+// sale en blanco y nada lo dice hasta abrirlo en un dispositivo. Se avisa aquí;
+// no se falla para que los tests y la CI puedan compilar sin clave.
+if (mapsApiKey.isBlank() || mapsApiKey.trim() == "YOUR_KEY_HERE") {
+    logger.error(
+        "AVISO: MAPS_API_KEY no está definida en android/secrets.properties " +
+            "(o conserva el texto de ejemplo). El mapa de Google saldrá en blanco."
+    )
+}
+
 android {
     namespace = "com.r3recymed.aparcabicis"
     compileSdk = flutter.compileSdkVersion
