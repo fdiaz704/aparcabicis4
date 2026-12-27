@@ -102,46 +102,62 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
                   ),
                 ),
                 child: SafeArea(
-                  child: Column(
-                    children: [
-                      // Header Map
-                      _buildHeaderMap(parking, isReserved, isInUse),
-                      
-                      // Content
-                      Expanded(
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.all(AppSpacing.lg),
-                          child: Column(
-                            children: [
-                              // Parking Info
-                              _buildParkingInfo(parking),
-                              
-                              const SizedBox(height: AppSpacing.xl),
-                              
-                              // Timer Section
-                              if (isReserved)
-                                _buildReservationTimer(reservationsProvider)
-                              else if (isInUse)
-                                _buildUsageTimer(reservationsProvider),
-                              
-                              const SizedBox(height: AppSpacing.xl),
-                              
-                              // Instructions
-                              _buildInstructions(isReserved, isInUse),
-                              
-                              const SizedBox(height: AppSpacing.xl),
-                              
-                              // Action Buttons
-                              _buildActionButtons(
-                                reservationsProvider,
-                                isReserved,
-                                isInUse,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      // Los botones van fijos al pie para que «Abrir puerta» y
+                      // «Cancelar reserva» se vean siempre: dentro del scroll
+                      // quedaban fuera de la vista en pantallas pequeñas o con
+                      // la letra grande. Con muy poca altura (móvil apaisado)
+                      // no caben fijos junto al mapa y vuelven al scroll.
+                      final pinActions = constraints.maxHeight >=
+                          AppDimensions.minHeightForPinnedActions;
+                      final actions = _buildActionButtons(
+                        reservationsProvider,
+                        isReserved,
+                        isInUse,
+                      );
+
+                      return Column(
+                        children: [
+                          // Header Map
+                          _buildHeaderMap(parking, isReserved, isInUse),
+
+                          // Content
+                          Expanded(
+                            child: SingleChildScrollView(
+                              padding: const EdgeInsets.all(AppSpacing.lg),
+                              child: Column(
+                                children: [
+                                  // Parking Info
+                                  _buildParkingInfo(parking),
+
+                                  const SizedBox(height: AppSpacing.xl),
+
+                                  // Timer Section
+                                  if (isReserved)
+                                    _buildReservationTimer(reservationsProvider)
+                                  else if (isInUse)
+                                    _buildUsageTimer(reservationsProvider),
+
+                                  const SizedBox(height: AppSpacing.xl),
+
+                                  // Instructions
+                                  _buildInstructions(isReserved, isInUse),
+
+                                  if (!pinActions) ...[
+                                    const SizedBox(height: AppSpacing.xl),
+                                    actions,
+                                  ],
+                                ],
                               ),
-                            ],
+                            ),
                           ),
-                        ),
-                      ),
-                    ],
+
+                          // Action Buttons
+                          if (pinActions) _buildPinnedActions(actions),
+                        ],
+                      );
+                    },
                   ),
                 ),
               ),
@@ -283,12 +299,19 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
               children: [
                 const Icon(LucideIcons.clock, color: AppColors.primary),
                 const SizedBox(width: AppSpacing.sm),
-                Text(
-                  reservationsProvider.formatTime(timeLeft),
-                  style: const TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
+                // Con la letra del sistema muy grande el contador no cabe
+                // en una línea: se encoge en vez de desbordar la tarjeta.
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      reservationsProvider.formatTime(timeLeft),
+                      style: const TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -333,12 +356,19 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
               children: [
                 const Icon(LucideIcons.clock, color: AppColors.primary),
                 const SizedBox(width: AppSpacing.sm),
-                Text(
-                  reservationsProvider.formatTime(usageTime),
-                  style: const TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
+                // Con la letra del sistema muy grande el contador no cabe
+                // en una línea: se encoge en vez de desbordar la tarjeta.
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      reservationsProvider.formatTime(usageTime),
+                      style: const TextStyle(
+                        fontSize: 32,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -396,6 +426,25 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  /// Pie fijo con los botones de acción, separado del contenido que se
+  /// desplaza por debajo.
+  Widget _buildPinnedActions(Widget actions) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.md,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        border: Border(top: BorderSide(color: Colors.grey[300]!)),
+      ),
+      child: actions,
     );
   }
 

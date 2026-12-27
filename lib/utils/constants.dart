@@ -136,6 +136,9 @@ class AppDimensions {
   static const double appBarHeight = 56.0;
   static const double bottomNavHeight = 60.0;
   static const double mapHeight = 192.0;
+  // Altura mínima de la pantalla de reserva para dejar sus botones fijos al
+  // pie: por debajo (móvil apaisado) no caben junto al mapa.
+  static const double minHeightForPinnedActions = 520.0;
 }
 
 // Route Names
