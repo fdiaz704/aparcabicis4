@@ -142,6 +142,66 @@ void main() {
     });
   });
 
+  group('El aviso de puerta no disponible', () {
+    /// La reserva sigue en pantalla, sin aviso, y «Abrir puerta» se puede
+    /// volver a pulsar.
+    void expectBackOnReservation(AppLocalizations l10n, List<Uri> opened) {
+      expect(find.text(l10n.activeDoorUnavailable), findsNothing);
+      expect(find.byType(ActiveReservationScreen), findsOneWidget);
+      expect(find.text(l10n.activeOpenDoor).hitTestable(), findsOneWidget);
+      expect(reservations.hasActiveReservation, isTrue);
+      expect(opened, isEmpty, reason: 'no se debe llamar a soporte');
+    }
+
+    late List<Uri> opened;
+
+    setUp(() {
+      opened = [];
+      AppHelpers.urlOpener = (uri) async {
+        opened.add(uri);
+        return true;
+      };
+    });
+
+    testWidgets('se cierra al tocar fuera de él y vuelve a la reserva',
+        (tester) async {
+      final l10n = await pumpDoorUnavailable(tester);
+
+      // Una esquina de la pantalla, lejos del aviso.
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+
+      expectBackOnReservation(l10n, opened);
+    });
+
+    testWidgets('se cierra al tocar el propio aviso, fuera del botón',
+        (tester) async {
+      final l10n = await pumpDoorUnavailable(tester);
+
+      await tester.tap(find.text(l10n.activeDoorUnavailable));
+      await tester.pumpAndSettle();
+
+      expectBackOnReservation(l10n, opened);
+    });
+
+    testWidgets('tras cerrarlo se puede volver a intentar abrir la puerta',
+        (tester) async {
+      final l10n = await pumpDoorUnavailable(tester);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(l10n.activeOpenDoor));
+      await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await tester.pumpAndSettle();
+
+      // La puerta simulada sigue sin responder: el reintento se ha hecho y
+      // vuelve a salir el aviso.
+      expect(find.text(l10n.activeDoorUnavailable), findsOneWidget);
+      expect(opened, isEmpty);
+    });
+  });
+
   group('«Llamar a soporte» en el aviso de puerta no disponible', () {
     testWidgets('abre el marcador con el teléfono de la ciudad',
         (tester) async {

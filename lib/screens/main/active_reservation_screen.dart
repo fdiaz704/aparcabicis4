@@ -95,11 +95,34 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
         final isReserved = reservationsProvider.reservationState == ReservationState.reserved;
         final isInUse = reservationsProvider.reservationState == ReservationState.inUse;
 
-        return _lastContent = Scaffold(
-          body: Stack(
-            children: [
-              // Main Content
-              Container(
+        // Los botones van fijos al pie para que «Abrir puerta» y «Cancelar
+        // reserva» se vean siempre: dentro del scroll quedaban fuera de la
+        // vista en pantallas pequeñas o con la letra grande. Con muy poca
+        // altura (móvil apaisado) no caben fijos junto al mapa y vuelven al
+        // scroll.
+        final media = MediaQuery.of(context);
+        final pinActions = media.size.height - media.padding.vertical >=
+            AppDimensions.minHeightForPinnedActions;
+        final actions = _buildActionButtons(
+          reservationsProvider,
+          isReserved,
+          isInUse,
+        );
+        // Aparcamiento, tiempo y aviso.
+        final blocks = [
+          _buildParkingInfo(parking),
+          if (isReserved)
+            _buildReservationTimer(reservationsProvider)
+          else if (isInUse)
+            _buildUsageTimer(reservationsProvider),
+          _buildInstructions(isReserved, isInUse),
+        ];
+
+        return _lastContent = Stack(
+          fit: StackFit.expand,
+          children: [
+            Scaffold(
+              body: Container(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
@@ -108,63 +131,41 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
                   ),
                 ),
                 child: SafeArea(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      // Los botones van fijos al pie para que «Abrir puerta» y
-                      // «Cancelar reserva» se vean siempre: dentro del scroll
-                      // quedaban fuera de la vista en pantallas pequeñas o con
-                      // la letra grande. Con muy poca altura (móvil apaisado)
-                      // no caben fijos junto al mapa y vuelven al scroll.
-                      final pinActions = constraints.maxHeight >=
-                          AppDimensions.minHeightForPinnedActions;
-                      final actions = _buildActionButtons(
-                        reservationsProvider,
-                        isReserved,
-                        isInUse,
-                      );
-                      // Aparcamiento, tiempo y aviso.
-                      final blocks = [
-                        _buildParkingInfo(parking),
-                        if (isReserved)
-                          _buildReservationTimer(reservationsProvider)
-                        else if (isInUse)
-                          _buildUsageTimer(reservationsProvider),
-                        _buildInstructions(isReserved, isInUse),
-                      ];
+                  child: Column(
+                    children: [
+                      // Header Map
+                      _buildHeaderMap(parking, isReserved, isInUse),
 
-                      return Column(
-                        children: [
-                          // Header Map
-                          _buildHeaderMap(parking, isReserved, isInUse),
-
-                          // Content
-                          Expanded(
-                            child: pinActions
-                                ? _buildFittedContent(blocks)
-                                : SingleChildScrollView(
-                                    padding:
-                                        const EdgeInsets.all(AppSpacing.md),
-                                    child: Column(
-                                      spacing: AppSpacing.md,
-                                      children: [...blocks, actions],
-                                    ),
-                                  ),
-                          ),
-
-                          // Action Buttons
-                          if (pinActions) _buildPinnedActions(actions),
-                        ],
-                      );
-                    },
+                      // Content
+                      Expanded(
+                        child: pinActions
+                            ? _buildFittedContent(blocks)
+                            : SingleChildScrollView(
+                                padding: const EdgeInsets.all(AppSpacing.md),
+                                child: Column(
+                                  spacing: AppSpacing.md,
+                                  children: [...blocks, actions],
+                                ),
+                              ),
+                      ),
+                    ],
                   ),
                 ),
               ),
-              
-              // Finish Modal
-              if (_showFinishModal)
-                _buildFinishModal(),
-            ],
-          ),
+              // Los botones van en el pie del Scaffold y no en el cuerpo: así
+              // los avisos inferiores salen por encima de ellos y no tapan
+              // «Abrir puerta», que hay que poder volver a pulsar.
+              bottomNavigationBar:
+                  pinActions ? _buildPinnedActions(actions) : null,
+            ),
+
+            // Finish Modal: por encima de todo, botones incluidos.
+            if (_showFinishModal)
+              Material(
+                type: MaterialType.transparency,
+                child: _buildFinishModal(),
+              ),
+          ],
         );
       },
     );
@@ -464,17 +465,20 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
   Widget _buildPinnedActions(Widget actions) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.lg,
-        AppSpacing.md,
-        AppSpacing.lg,
-        AppSpacing.md,
-      ),
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border(top: BorderSide(color: Colors.grey[300]!)),
       ),
-      child: actions,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.lg,
+            vertical: AppSpacing.md,
+          ),
+          child: actions,
+        ),
+      ),
     );
   }
 
@@ -484,6 +488,8 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
     bool isInUse,
   ) {
     return Column(
+      // En el pie del Scaffold la altura disponible es toda la pantalla.
+      mainAxisSize: MainAxisSize.min,
       children: [
         // Open Door Button
         SizedBox(
@@ -608,6 +614,8 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
   /// Abre la puerta (RF-4.2). Sobre una reserva `pending` esto provoca el
   /// check-in en el servidor (pending → active, RF-4.3).
   Future<void> _handleOpenDoor(ReservationsProvider reservationsProvider) async {
+    // Un reintento retira el aviso inferior que quedara del intento anterior.
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
     final result = await reservationsProvider.openDoor();
     if (!mounted) return;
 
@@ -626,18 +634,59 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
       return;
     }
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(context.l10n.activeDoorUnavailable),
-        backgroundColor: AppColors.error,
-        duration: const Duration(seconds: 8),
-        action: SnackBarAction(
-          label: context.l10n.settingsCallSupport,
-          textColor: Colors.white,
-          onPressed: _callSupport,
+    _showDoorUnavailableNotice();
+  }
+
+  /// Aviso de puerta no disponible. Tocar en cualquier sitio que no sea
+  /// «Llamar a soporte», dentro o fuera del aviso, lo cierra y devuelve a la
+  /// reserva tal como estaba, para volver a intentar la apertura.
+  Future<void> _showDoorUnavailableNotice() async {
+    final callSupport = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => Navigator.of(dialogContext).pop(false),
+        child: Center(
+          child: Card(
+            margin: const EdgeInsets.all(AppSpacing.xl),
+            child: Padding(
+              padding: const EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(
+                    Icons.error_outline,
+                    color: AppColors.error,
+                    size: AppSpacing.xxl,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    dialogContext.l10n.activeDoorUnavailable,
+                    style: AppTextStyles.body,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: AppSpacing.lg),
+                  ElevatedButton.icon(
+                    onPressed: () => Navigator.of(dialogContext).pop(true),
+                    icon: const Icon(Icons.phone),
+                    label: Text(dialogContext.l10n.settingsCallSupport),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Text(
+                    dialogContext.l10n.activeTapToContinue,
+                    style: AppTextStyles.bodySmall
+                        .copyWith(color: Colors.grey[600]),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );
+
+    if (callSupport == true && mounted) await _callSupport();
   }
 
   /// Abre el marcador con el teléfono de soporte de la ciudad. Si el móvil no
