@@ -19,6 +19,12 @@ import '../../services/navigation_service.dart';
 /// que poder leer el número y marcarlo a mano.
 const Duration _manualDialMessageDuration = Duration(seconds: 15);
 
+/// Líneas que ocupan como mucho el nombre y la dirección del aparcamiento. Lo
+/// que no quepa se corta con puntos suspensivos: sin este tope, una dirección
+/// muy larga obligaría a encoger demasiado el resto de la pantalla.
+const int _parkingNameMaxLines = 2;
+const int _parkingAddressMaxLines = 3;
+
 class ActiveReservationScreen extends StatefulWidget {
   const ActiveReservationScreen({super.key});
 
@@ -116,6 +122,15 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
                         isReserved,
                         isInUse,
                       );
+                      // Aparcamiento, tiempo y aviso.
+                      final blocks = [
+                        _buildParkingInfo(parking),
+                        if (isReserved)
+                          _buildReservationTimer(reservationsProvider)
+                        else if (isInUse)
+                          _buildUsageTimer(reservationsProvider),
+                        _buildInstructions(isReserved, isInUse),
+                      ];
 
                       return Column(
                         children: [
@@ -124,33 +139,16 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
 
                           // Content
                           Expanded(
-                            child: SingleChildScrollView(
-                              padding: const EdgeInsets.all(AppSpacing.lg),
-                              child: Column(
-                                children: [
-                                  // Parking Info
-                                  _buildParkingInfo(parking),
-
-                                  const SizedBox(height: AppSpacing.xl),
-
-                                  // Timer Section
-                                  if (isReserved)
-                                    _buildReservationTimer(reservationsProvider)
-                                  else if (isInUse)
-                                    _buildUsageTimer(reservationsProvider),
-
-                                  const SizedBox(height: AppSpacing.xl),
-
-                                  // Instructions
-                                  _buildInstructions(isReserved, isInUse),
-
-                                  if (!pinActions) ...[
-                                    const SizedBox(height: AppSpacing.xl),
-                                    actions,
-                                  ],
-                                ],
-                              ),
-                            ),
+                            child: pinActions
+                                ? _buildFittedContent(blocks)
+                                : SingleChildScrollView(
+                                    padding:
+                                        const EdgeInsets.all(AppSpacing.md),
+                                    child: Column(
+                                      spacing: AppSpacing.md,
+                                      children: [...blocks, actions],
+                                    ),
+                                  ),
                           ),
 
                           // Action Buttons
@@ -169,6 +167,34 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
           ),
         );
       },
+    );
+  }
+
+  /// Contenido central ajustado al hueco que queda entre el mapa y los
+  /// botones: se ve entero, sin desplazar. Si sobra altura se reparte entre
+  /// los bloques; si falta (pantalla pequeña, letra grande, dirección larga)
+  /// se encoge todo en proporción en vez de quedar algo fuera de la vista.
+  Widget _buildFittedContent(List<Widget> blocks) {
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: LayoutBuilder(
+        builder: (context, constraints) => FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: constraints.maxWidth,
+              maxWidth: constraints.maxWidth,
+              minHeight: constraints.maxHeight,
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              spacing: AppSpacing.md,
+              children: blocks,
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -258,6 +284,8 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
             Text(
               parking.name,
               style: AppTextStyles.heading2,
+              maxLines: _parkingNameMaxLines,
+              overflow: TextOverflow.ellipsis,
             ),
             const SizedBox(height: AppSpacing.sm),
             Row(
@@ -268,6 +296,8 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
                   child: Text(
                     parking.address,
                     style: AppTextStyles.bodySmall.copyWith(color: Colors.grey[600]),
+                    maxLines: _parkingAddressMaxLines,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -284,14 +314,14 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
     
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           children: [
             Text(
               context.l10n.activeReservationTimeLeft,
               style: AppTextStyles.heading3,
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
             
             // Timer Display
             Row(
@@ -317,7 +347,7 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
               ],
             ),
             
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
             
             // Progress Bar
             LinearProgressIndicator(
@@ -341,14 +371,14 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
     
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.lg),
+        padding: const EdgeInsets.all(AppSpacing.md),
         child: Column(
           children: [
             Text(
               context.l10n.activeUsageTime,
               style: AppTextStyles.heading3,
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
             
             // Timer Display
             Row(
@@ -381,7 +411,7 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
               style: AppTextStyles.bodySmall.copyWith(color: Colors.grey[600]),
             ),
             
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
             
             // Progress Bar
             LinearProgressIndicator(

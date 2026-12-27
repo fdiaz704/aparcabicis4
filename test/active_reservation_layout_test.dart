@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:aparcabicis4/config/cities/demo.dart';
 import 'package:aparcabicis4/config/city_config.dart';
 import 'package:aparcabicis4/l10n/app_localizations.dart';
+import 'package:aparcabicis4/models/parking.dart';
 import 'package:aparcabicis4/providers/parkings_provider.dart';
 import 'package:aparcabicis4/providers/reservations_provider.dart';
 import 'package:aparcabicis4/repositories/fake/fake_access_repository.dart';
@@ -26,12 +27,21 @@ const double _statusBar = 28;
 const double _navigationBar = 48;
 const double _largeTextScale = 1.3;
 
+// Aparcamiento con nombre y dirección mucho más largos que los de hoy.
+const Parking _longAddressParking = Parking(
+  id: 'largo',
+  name: 'Aparcabicis Estació Intermodal Plaça d\'Espanya',
+  address: 'Plaça d\'Espanya, s/n, junto a la entrada principal de la Estació '
+      'Intermodal, frente al Parc de les Estacions, 07002 Palma, Illes Balears',
+  availableSpots: 3,
+  totalSpots: 10,
+  lat: 39.5764,
+  lng: 2.6540,
+);
+
 void main() {
-  late FakeBackend backend;
   late ReservationsProvider reservations;
   late ParkingsProvider parkings;
-
-  final parking = demoCity.seedParkings.first;
 
   setUp(() async {
     TestWidgetsFlutterBinding.ensureInitialized();
@@ -55,8 +65,20 @@ void main() {
     addTearDown(() => TestDefaultBinaryMessengerBinding
         .instance.defaultBinaryMessenger.allMessagesHandler = null);
 
-    backend = FakeBackend(
-      seedParkings: demoCity.seedParkings,
+  });
+
+  /// Pinta la pantalla de reserva de [parking] (recién reservada, o ya en uso
+  /// con [inUse]) en una pantalla de [size] dp y devuelve los textos de la app.
+  Future<AppLocalizations> pumpReservationScreen(
+    WidgetTester tester, {
+    required Size size,
+    double textScale = 1.0,
+    Parking? parking,
+    bool inUse = false,
+  }) async {
+    final reserved = parking ?? demoCity.seedParkings.first;
+    final backend = FakeBackend(
+      seedParkings: parking == null ? demoCity.seedParkings : [parking],
       latency: Duration.zero,
     );
     reservations = ReservationsProvider(
@@ -66,15 +88,7 @@ void main() {
     parkings = ParkingsProvider(
       parkingsRepository: FakeParkingsRepository(backend),
     );
-  });
 
-  /// Pinta la pantalla de reserva (recién reservada) en una pantalla de
-  /// [size] dp y devuelve los textos de la app.
-  Future<AppLocalizations> pumpReservationScreen(
-    WidgetTester tester, {
-    required Size size,
-    double textScale = 1.0,
-  }) async {
     tester.view.devicePixelRatio = 1.0;
     tester.view.physicalSize = size;
     tester.view.padding =
@@ -87,7 +101,8 @@ void main() {
 
     await tester.runAsync(() async {
       await parkings.refresh();
-      await reservations.createReservation(parking);
+      await reservations.createReservation(reserved);
+      if (inUse) await reservations.openDoor();
     });
 
     await tester.pumpWidget(
@@ -123,6 +138,82 @@ void main() {
         size.width,
         size.height - _navigationBar,
       );
+
+  /// Comprueba que cada texto de [labels] se ve entero en el hueco central:
+  /// bajo la barra de estado y por encima del botón «Abrir puerta».
+  void expectInsideCentralArea(
+    WidgetTester tester,
+    Size size,
+    List<String> labels,
+  ) {
+    final actionsTop =
+        tester.getRect(find.bySubtype<ElevatedButton>()).top;
+    final central = Rect.fromLTRB(0, _statusBar, size.width, actionsTop);
+    for (final label in labels) {
+      final rect = tester.getRect(find.text(label));
+      expect(
+        central.contains(rect.topLeft) && central.contains(rect.bottomRight),
+        isTrue,
+        reason: '«$label» queda en $rect, fuera de $central',
+      );
+    }
+  }
+
+  testWidgets(
+      'el aparcamiento, el tiempo y el aviso caben en el hueco central sin '
+      'desplazar', (tester) async {
+    final l10n = await pumpReservationScreen(tester, size: _smallPhone);
+
+    expect(find.byType(Scrollable), findsNothing);
+    expectInsideCentralArea(tester, _smallPhone, [
+      demoCity.seedParkings.first.name,
+      demoCity.seedParkings.first.address,
+      l10n.activeReservationTimeLeft,
+      l10n.activeInstructionsReserved,
+    ]);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'siguen cabiendo con un nombre y una dirección largos y la letra '
+      'grande', (tester) async {
+    final l10n = await pumpReservationScreen(
+      tester,
+      size: _smallPhone,
+      textScale: _largeTextScale,
+      parking: _longAddressParking,
+    );
+
+    expect(find.byType(Scrollable), findsNothing);
+    expectInsideCentralArea(tester, _smallPhone, [
+      _longAddressParking.name,
+      _longAddressParking.address,
+      l10n.activeReservationTimeLeft,
+      l10n.activeInstructionsReserved,
+    ]);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('con la plaza en uso también cabe todo y se ve «Finalizar uso»',
+      (tester) async {
+    final l10n = await pumpReservationScreen(
+      tester,
+      size: _smallPhone,
+      parking: _longAddressParking,
+      inUse: true,
+    );
+
+    expect(find.byType(Scrollable), findsNothing);
+    expectInsideCentralArea(tester, _smallPhone, [
+      _longAddressParking.name,
+      _longAddressParking.address,
+      l10n.activeUsageTime,
+      l10n.activeInstructionsInUse,
+    ]);
+    final finish = tester.getRect(find.text(l10n.activeFinishUsage));
+    expect(visibleArea(_smallPhone).contains(finish.bottomRight), isTrue);
+    expect(tester.takeException(), isNull);
+  });
 
   for (final textScale in [1.0, _largeTextScale]) {
     testWidgets(
