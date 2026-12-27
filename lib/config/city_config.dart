@@ -67,6 +67,11 @@ class CityConfig {
   /// URL de política de privacidad.
   final String privacyUrl;
 
+  /// Teléfono de soporte en formato internacional, sin el esquema `tel:`
+  /// (p. ej. `+34600000000`). Se marca en el modo degradado (RF-4.7) y se
+  /// muestra tal cual al usuario si el marcador no se puede abrir.
+  final String supportPhone;
+
   /// Idiomas soportados por la ciudad (RF-0.2).
   final List<Locale> supportedLocales;
 
@@ -85,6 +90,7 @@ class CityConfig {
     required this.storeIds,
     required this.termsUrl,
     required this.privacyUrl,
+    required this.supportPhone,
     required this.supportedLocales,
     this.seedParkings = const [],
   });

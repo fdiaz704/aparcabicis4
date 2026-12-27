@@ -14,9 +14,6 @@ class AppConstants {
   static const int maxUsageTimeSeconds = 50400; // 840 * 60
   static const int warningTimeSeconds = 300; // 5 minutes
   
-  // Support
-  static const String supportPhone = 'tel:+34900000000';
-  
   // SharedPreferences Keys
   static const String prefKeyEmail = 'bikeParking_email';
   static const String prefKeyRememberMe = 'bikeParking_rememberMe';

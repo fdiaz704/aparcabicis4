@@ -76,9 +76,11 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
-        <!-- Query for phone call intents -->
+        <!-- Marcador del teléfono (soporte). url_launcher resuelve los enlaces
+             `tel:` con ACTION_VIEW; sin esta consulta, en Android 11+ no ve
+             ninguna app que los atienda. -->
         <intent>
-            <action android:name="android.intent.action.CALL" />
+            <action android:name="android.intent.action.VIEW" />
             <data android:scheme="tel" />
         </intent>
     </queries>

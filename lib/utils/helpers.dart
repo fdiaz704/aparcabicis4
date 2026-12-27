@@ -178,18 +178,26 @@ class AppHelpers {
     );
   }
 
-  // Launch phone call
-  static Future<void> launchPhoneCall(String phoneNumber) async {
-    final Uri phoneUri = Uri.parse(phoneNumber);
+  /// Abre una URI fuera de la app. Es `launchUrl` salvo en los tests, que lo
+  /// sustituyen porque no hay plataforma que atienda al plugin.
+  @visibleForTesting
+  static Future<bool> Function(Uri uri) urlOpener = launchUrl;
+
+  /// Abre el marcador del teléfono con [phoneNumber] (sin el esquema `tel:`).
+  /// Devuelve `false` si el sistema no ha podido abrirlo, en vez de lanzar,
+  /// para que quien llama enseñe el número y el usuario lo marque a mano.
+  ///
+  /// No se pregunta antes con `canLaunchUrl`: en Android 11+ responde `false`
+  /// si el manifiesto no declara la consulta exacta en `<queries>`, aunque el
+  /// marcador exista, y la llamada se perdía sin intentarla.
+  static Future<bool> launchPhoneCall(String phoneNumber) async {
+    final phoneUri = Uri(scheme: 'tel', path: phoneNumber);
     try {
-      if (await canLaunchUrl(phoneUri)) {
-        await launchUrl(phoneUri);
-      } else {
-        throw 'No se puede realizar la llamada';
-      }
-    } catch (e) {
+      return await urlOpener(phoneUri);
+    } on Exception catch (e) {
+      // url_launcher lanza PlatformException si ninguna app atiende `tel:`.
       debugPrint('Error launching phone call: $e');
-      throw 'Error al intentar realizar la llamada';
+      return false;
     }
   }
 

@@ -24,6 +24,8 @@ const CityConfig demoCity = CityConfig(
   ),
   termsUrl: 'https://aparcabicis4.example/demo/terminos',
   privacyUrl: 'https://aparcabicis4.example/demo/privacidad',
+  // Número de relleno: el real lo tiene que dar el cliente.
+  supportPhone: '+34900000000',
   supportedLocales: [Locale('es'), Locale('ca')],
   seedParkings: _demoSeedParkings,
 );

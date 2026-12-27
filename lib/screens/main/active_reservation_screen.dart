@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:lucide_flutter/lucide_flutter.dart';
 
 import 'package:aparcabicis4/l10n/l10n.dart';
+import '../../config/city_config.dart';
 import '../../models/access_result.dart';
 import '../../models/parking.dart';
 import '../../providers/reservations_provider.dart';
@@ -13,6 +14,10 @@ import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 import '../../services/diagnostics_log.dart';
 import '../../services/navigation_service.dart';
+
+/// Tiempo en pantalla del aviso con el teléfono de soporte: el usuario tiene
+/// que poder leer el número y marcarlo a mano.
+const Duration _manualDialMessageDuration = Duration(seconds: 15);
 
 class ActiveReservationScreen extends StatefulWidget {
   const ActiveReservationScreen({super.key});
@@ -550,9 +555,24 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
         action: SnackBarAction(
           label: context.l10n.settingsCallSupport,
           textColor: Colors.white,
-          onPressed: () => AppHelpers.launchPhoneCall(AppConstants.supportPhone),
+          onPressed: _callSupport,
         ),
       ),
+    );
+  }
+
+  /// Abre el marcador con el teléfono de soporte de la ciudad. Si el móvil no
+  /// puede abrirlo, deja el número a la vista para marcarlo a mano.
+  Future<void> _callSupport() async {
+    final phone = context.read<CityConfig>().supportPhone;
+    final opened = await AppHelpers.launchPhoneCall(phone);
+    if (opened || !mounted) return;
+
+    AppHelpers.showSnackBar(
+      context,
+      context.l10n.settingsCallSupportError(phone),
+      backgroundColor: AppColors.error,
+      duration: _manualDialMessageDuration,
     );
   }
 

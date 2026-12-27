@@ -25,5 +25,7 @@ const CityConfig palmaCity = CityConfig(
   ),
   termsUrl: 'https://aparcabicis4.example/palma/terminos',
   privacyUrl: 'https://aparcabicis4.example/palma/privacidad',
+  // Número de relleno: el real lo tiene que dar el cliente.
+  supportPhone: '+34900000000',
   supportedLocales: [Locale('es'), Locale('ca')],
 );
