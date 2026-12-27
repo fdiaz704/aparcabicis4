@@ -76,6 +76,7 @@ class _MainScreenState extends State<MainScreen>
   Widget build(BuildContext context) {
     return Consumer<ReservationsProvider>(
       builder: (context, reservationsProvider, child) {
+        DiagLog.count('principal.build');
         // If there's an active reservation, navigate to active reservation screen
         if (reservationsProvider.hasActiveReservation) {
           final route = ModalRoute.of(context);

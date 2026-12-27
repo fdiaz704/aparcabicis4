@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../models/parking.dart';
 import '../repositories/parkings_repository.dart';
+import '../services/diagnostics_log.dart';
 import '../services/location_service.dart';
 
 /// Aparcamientos, favoritos, filtros y orden.
@@ -126,8 +127,10 @@ class ParkingsProvider with ChangeNotifier {
     try {
       _parkings = await _parkingsRepository.getParkings();
       _favoriteParkings = await _parkingsRepository.getFavoriteIds();
+      DiagLog.log('estaciones: refresco (${_parkings.length})');
       notifyListeners();
     } catch (e) {
+      DiagLog.log('estaciones: refresco fallido');
       debugPrint('Refresh parkings error: $e');
     }
   }

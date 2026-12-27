@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:async';
 import 'dart:io';
+import '../services/diagnostics_log.dart';
 import 'platform_widgets.dart';
 
 class AppHelpers {
@@ -68,6 +69,7 @@ class AppHelpers {
       _showIOSBanner(context, message, backgroundColor, duration);
     } else {
       // Use Android SnackBar
+      DiagLog.log('aviso inferior: se muestra');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(message),

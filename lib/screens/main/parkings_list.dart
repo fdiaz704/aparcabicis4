@@ -5,6 +5,7 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:aparcabicis4/l10n/l10n.dart';
 import '../../providers/parkings_provider.dart';
 import '../../providers/reservations_provider.dart';
+import '../../services/diagnostics_log.dart';
 import '../../utils/constants.dart';
 import '../../utils/platform_widgets.dart';
 import '../../widgets/parking_card.dart';
@@ -37,6 +38,7 @@ class _ParkingsListState extends State<ParkingsList> {
   Widget build(BuildContext context) {
     return Consumer2<ParkingsProvider, ReservationsProvider>(
       builder: (context, parkingsProvider, reservationsProvider, child) {
+        DiagLog.count('lista.build');
 
         final filteredParkings = parkingsProvider.getFilteredParkings();
         final activeFilterCount = parkingsProvider.getActiveFilterCount();

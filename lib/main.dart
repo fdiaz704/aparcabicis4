@@ -64,6 +64,7 @@ void main() async {
   // Initialize platform-specific performance optimizations
   PlatformPerformance.initialize();
   DiagLog.startFrameCounter();
+  DiagLog.startProbes();
   
   // Apply initial system overlay
   AdaptiveTheme.applySystemOverlay();

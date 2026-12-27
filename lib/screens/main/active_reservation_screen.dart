@@ -49,6 +49,7 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
   Widget build(BuildContext context) {
     return Consumer<ReservationsProvider>(
       builder: (context, reservationsProvider, child) {
+        DiagLog.count('reserva.build');
         // If no active reservation, navigate back to main
         if (!reservationsProvider.hasActiveReservation) {
           if (!_userIsLeaving) {
