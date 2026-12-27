@@ -13,6 +13,7 @@ import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 import '../../utils/platform_widgets.dart';
 import '../../utils/platform_icons.dart';
+import '../../services/diagnostics_log.dart';
 import '../../services/navigation_service.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -116,8 +117,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
         future: _packageInfo,
         builder: (context, snapshot) {
           final info = snapshot.data;
-          final version =
-              info == null ? '—' : '${info.version} (${info.buildNumber})';
+          final build = DiagLog.buildCommit.isEmpty
+              ? ''
+              : ' · ${DiagLog.buildCommit}';
+          final version = info == null
+              ? '—'
+              : '${info.version} (${info.buildNumber})$build';
           return _buildInfoTile(
             l10n.settingsVersion,
             version,

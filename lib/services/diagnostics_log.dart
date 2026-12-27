@@ -20,6 +20,15 @@ class DiagLog {
   /// Cada cuánto se anota el número de fotogramas dibujados.
   static const Duration frameReportInterval = Duration(seconds: 2);
 
+  /// Commit del que salió esta compilación (`--dart-define=BUILD_COMMIT=`).
+  /// El número de versión lo pone el empaquetado de Android y puede cambiar
+  /// aunque el código Dart del APK sea antiguo; esto viaja dentro del código.
+  static const String buildCommit = String.fromEnvironment('BUILD_COMMIT');
+
+  /// Texto que `tool/instalar_movil.ps1` busca dentro del APK y en el
+  /// registro del móvil para comprobar qué código se está ejecutando.
+  static const String buildMarker = 'build:$buildCommit';
+
   /// Los mensajes de error se recortan: basta para reconocer el fallo.
   static const int maxErrorLength = 300;
 
@@ -41,6 +50,7 @@ class DiagLog {
   static void startFrameCounter() {
     if (_frameTimer != null) return;
 
+    log('arranque $buildMarker');
     SchedulerBinding.instance.addPersistentFrameCallback((_) => _frames++);
     _frameTimer = Timer.periodic(frameReportInterval, (_) {
       if (_frames == 0 && _counters.isEmpty) return;
