@@ -59,9 +59,14 @@
   "@activeInstructionSpotAvailable": {
     "description": "Paso 3 de finalizacion"
   },
-  "activeInstructionsReserved": "Abre la puerta para comenzar a usar la plaza. Tienes 30 minutos para llegar.",
+  "activeInstructionsReserved": "Abre la puerta para comenzar a usar la plaza. Tienes {minutes} minutos para llegar.",
   "@activeInstructionsReserved": {
-    "description": "Instrucciones cuando la reserva esta activa"
+    "description": "Instrucciones cuando la reserva esta activa",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
   "activeMaxTime": "Tiempo máximo: {time}",
   "@activeMaxTime": {
@@ -410,9 +415,17 @@
   "@deleteUserWarning": {
     "description": "Aviso destacado en eliminar cuenta"
   },
-  "helpActiveContent": "Cuando tengas una reserva activa:\n\n• Estado \"Reservada\": Tienes 30 minutos para llegar\n• Estado \"En uso\": Puedes usar la plaza hasta 2 horas\n• Puedes abrir la puerta tantas veces como necesites\n• Finaliza tu uso cuando termines",
+  "helpActiveContent": "Cuando tengas una reserva activa:\n\n• Estado \"Reservada\": Tienes {minutes} minutos para llegar\n• Estado \"En uso\": Puedes usar la plaza hasta {maxUse}\n• Puedes abrir la puerta tantas veces como necesites\n• Finaliza tu uso cuando termines",
   "@helpActiveContent": {
-    "description": "Explicación del estado de reserva activa"
+    "description": "Explicación del estado de reserva activa",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "maxUse": {
+        "type": "String"
+      }
+    }
   },
   "helpActiveTitle": "Reserva activa",
   "@helpActiveTitle": {
@@ -486,9 +499,14 @@
   "@helpFaq10Question": {
     "description": "Pregunta FAQ 10"
   },
-  "helpFaq1Answer": "Ve a la sección de Aparcamientos, selecciona un aparcamiento disponible y presiona \"Reservar\". Tendrás 30 minutos para llegar y abrir la puerta.",
+  "helpFaq1Answer": "Ve a la sección de Aparcamientos, selecciona un aparcamiento disponible y presiona \"Reservar\". Tendrás {minutes} minutos para llegar y abrir la puerta.",
   "@helpFaq1Answer": {
-    "description": "Respuesta FAQ 1"
+    "description": "Respuesta FAQ 1",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
   "helpFaq1Question": "¿Cómo reservo una plaza?",
   "@helpFaq1Question": {
@@ -502,17 +520,27 @@
   "@helpFaq2Question": {
     "description": "Pregunta FAQ 2"
   },
-  "helpFaq3Answer": "Puedes usar una plaza por un máximo de 2 horas. El timer comenzará cuando abras la puerta por primera vez.",
+  "helpFaq3Answer": "Puedes usar una plaza por un máximo de {maxUse}. El timer comenzará cuando abras la puerta por primera vez.",
   "@helpFaq3Answer": {
-    "description": "Respuesta FAQ 3"
+    "description": "Respuesta FAQ 3",
+    "placeholders": {
+      "maxUse": {
+        "type": "String"
+      }
+    }
   },
   "helpFaq3Question": "¿Cuánto tiempo puedo usar una plaza?",
   "@helpFaq3Question": {
     "description": "Pregunta FAQ 3"
   },
-  "helpFaq4Answer": "Si no abres la puerta en 30 minutos, tu reserva se cancelará automáticamente y la plaza quedará disponible para otros usuarios.",
+  "helpFaq4Answer": "Si no abres la puerta en {minutes} minutos, tu reserva se cancelará automáticamente y la plaza quedará disponible para otros usuarios.",
   "@helpFaq4Answer": {
-    "description": "Respuesta FAQ 4"
+    "description": "Respuesta FAQ 4",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
   "helpFaq4Question": "¿Qué pasa si no llego a tiempo?",
   "@helpFaq4Question": {
@@ -606,9 +634,14 @@
   "@helpReportTitle": {
     "description": "Título de la acción de reportar problema"
   },
-  "helpReserveContent": "1. Ve a la sección \"Aparcamientos\"\n2. Selecciona un aparcamiento disponible\n3. Presiona \"Reservar\"\n4. Tienes 30 minutos para llegar\n5. Abre la puerta para comenzar a usar la plaza",
+  "helpReserveContent": "1. Ve a la sección \"Aparcamientos\"\n2. Selecciona un aparcamiento disponible\n3. Presiona \"Reservar\"\n4. Tienes {minutes} minutos para llegar\n5. Abre la puerta para comenzar a usar la plaza",
   "@helpReserveContent": {
-    "description": "Pasos para hacer una reserva"
+    "description": "Pasos para hacer una reserva",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
   "helpReserveTitle": "Cómo hacer una reserva",
   "@helpReserveTitle": {
@@ -1575,21 +1608,41 @@
   "@settingsFaq": {
     "description": "Título de la sección de preguntas frecuentes"
   },
-  "settingsFaqAnswer1": "Ve a la sección de Aparcamientos, selecciona un aparcamiento disponible y presiona \"Reservar\". Tendrás 30 minutos para llegar.",
+  "settingsFaqAnswer1": "Ve a la sección de Aparcamientos, selecciona un aparcamiento disponible y presiona \"Reservar\". Tendrás {minutes} minutos para llegar.",
   "@settingsFaqAnswer1": {
-    "description": "Respuesta FAQ 1"
+    "description": "Respuesta FAQ 1",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
-  "settingsFaqAnswer2": "Sí, puedes cancelar tu reserva desde la pantalla de reserva activa antes de 30 minutos desde el momento en que se efectuó la reserva.",
+  "settingsFaqAnswer2": "Sí, puedes cancelar tu reserva desde la pantalla de reserva activa antes de {minutes} minutos desde el momento en que se efectuó la reserva.",
   "@settingsFaqAnswer2": {
-    "description": "Respuesta FAQ 2"
+    "description": "Respuesta FAQ 2",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
-  "settingsFaqAnswer3": "Puedes usar una plaza por un máximo de 14 horas. Después de este tiempo, la plaza se liberará automáticamente.",
+  "settingsFaqAnswer3": "Puedes usar una plaza por un máximo de {maxUse}. Después de este tiempo, la plaza se liberará automáticamente.",
   "@settingsFaqAnswer3": {
-    "description": "Respuesta FAQ 3"
+    "description": "Respuesta FAQ 3",
+    "placeholders": {
+      "maxUse": {
+        "type": "String"
+      }
+    }
   },
-  "settingsFaqAnswer4": "Si no abres la puerta en 30 minutos, tu reserva se cancelará automáticamente y la plaza quedará disponible.",
+  "settingsFaqAnswer4": "Si no abres la puerta en {minutes} minutos, tu reserva se cancelará automáticamente y la plaza quedará disponible.",
   "@settingsFaqAnswer4": {
-    "description": "Respuesta FAQ 4"
+    "description": "Respuesta FAQ 4",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
   "settingsFaqAnswer5": "No, solo puedes tener una reserva activa a la vez. Debes finalizar tu uso actual antes de hacer una nueva reserva.",
   "@settingsFaqAnswer5": {
@@ -1818,5 +1871,85 @@
   "loginNoticeAccept": "Entendido",
   "@loginNoticeAccept": {
     "description": "Botón que cierra el aviso del login"
+  },
+  "parkingsLoadErrorTitle": "No se han podido cargar los aparcamientos",
+  "@parkingsLoadErrorTitle": {
+    "description": "Título cuando falla la carga de aparcamientos"
+  },
+  "parkingsLoadErrorSubtitle": "Comprueba tu conexión e inténtalo de nuevo.",
+  "@parkingsLoadErrorSubtitle": {
+    "description": "Subtítulo cuando falla la carga de aparcamientos"
+  },
+  "parkingsLoadErrorRetry": "Reintentar",
+  "@parkingsLoadErrorRetry": {
+    "description": "Botón para volver a cargar los aparcamientos"
+  },
+  "activeReservationOverTitle": "Reserva vencida",
+  "@activeReservationOverTitle": {
+    "description": "Título cuando la cuenta atrás de la reserva ha llegado a cero"
+  },
+  "activeReservationOverChecking": "Comprobando con el servidor…",
+  "@activeReservationOverChecking": {
+    "description": "Se está consultando al servidor si la reserva ha caducado"
+  },
+  "activeReservationOverOffline": "Sin conexión. Se volverá a comprobar en cuanto haya cobertura.",
+  "@activeReservationOverOffline": {
+    "description": "No se puede consultar al servidor si la reserva ha caducado"
+  },
+  "activeFinishConfirmTitle": "¿Finalizar el uso?",
+  "@activeFinishConfirmTitle": {
+    "description": "Título de la confirmación antes de finalizar el uso"
+  },
+  "activeFinishConfirmBody": "Se abrirá la puerta para que retires tu vehículo.",
+  "@activeFinishConfirmBody": {
+    "description": "Cuerpo de la confirmación antes de finalizar el uso"
+  },
+  "activeFinishKeepUsing": "Seguir usando",
+  "@activeFinishKeepUsing": {
+    "description": "Botón para no finalizar el uso"
+  },
+  "activeFinishVehicleRemoved": "He retirado mi vehículo",
+  "@activeFinishVehicleRemoved": {
+    "description": "Botón que confirma la retirada del vehículo y finaliza el uso"
+  },
+  "createUserSuccess": "Cuenta creada correctamente",
+  "@createUserSuccess": {
+    "description": "Aviso tras crear la cuenta"
+  },
+  "changePasswordSuccess": "Contraseña cambiada correctamente",
+  "@changePasswordSuccess": {
+    "description": "Aviso tras cambiar la contraseña"
+  },
+  "deleteUserSuccess": "Cuenta eliminada correctamente",
+  "@deleteUserSuccess": {
+    "description": "Aviso tras eliminar la cuenta"
+  },
+  "errorEmailTaken": "Ya existe una cuenta con ese correo",
+  "@errorEmailTaken": {
+    "description": "Error EMAIL_TAKEN"
+  },
+  "errorInvalidEmail": "El correo no es válido",
+  "@errorInvalidEmail": {
+    "description": "Error INVALID_EMAIL"
+  },
+  "errorPasswordMismatch": "Las contraseñas no coinciden",
+  "@errorPasswordMismatch": {
+    "description": "Error PASSWORD_MISMATCH"
+  },
+  "errorSamePassword": "La contraseña nueva debe ser distinta de la actual",
+  "@errorSamePassword": {
+    "description": "Error SAME_PASSWORD"
+  },
+  "errorRegistrationClosed": "El alta en este servicio no se hace desde la app",
+  "@errorRegistrationClosed": {
+    "description": "Error REGISTRATION_CLOSED"
+  },
+  "errorValidation": "Revisa los datos introducidos",
+  "@errorValidation": {
+    "description": "Error VALIDATION_ERROR"
+  },
+  "errorGeneric": "Ha ocurrido un error. Inténtalo de nuevo.",
+  "@errorGeneric": {
+    "description": "Error sin mensaje propio"
   }
 }

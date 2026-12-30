@@ -1,3 +1,5 @@
+import '../utils/json_read.dart';
+
 /// Parámetros del sistema servidos por el backend en `GET /bootstrap`
 /// (specs/04-API.md, RF-B.2).
 ///
@@ -50,13 +52,28 @@ class AppParams {
   }
 
   factory AppParams.fromJson(Map<String, dynamic> json) {
+    // Un parámetro que falte o llegue mal toma el valor acordado en la spec:
+    // es preferible a dejar la app sin arrancar por un dato accesorio.
+    int positive(String key, int fallback) {
+      try {
+        final value = JsonRead.intOrNull(json, key);
+        return value != null && value > 0 ? value : fallback;
+      } on FormatException {
+        return fallback;
+      }
+    }
+
     return AppParams(
-      reservationWindowMin: json['reservationWindowMin'] as int,
-      maxUseMin: json['maxUseMin'] as int,
+      reservationWindowMin:
+          positive('reservationWindowMin', defaults.reservationWindowMin),
+      maxUseMin: positive('maxUseMin', defaults.maxUseMin),
       reservationWarningsMin:
-          (json['reservationWarningsMin'] as List<dynamic>).cast<int>(),
-      useWarningsMin: (json['useWarningsMin'] as List<dynamic>).cast<int>(),
-      overstayIntervalMin: json['overstayIntervalMin'] as int,
+          JsonRead.intListOrNull(json, 'reservationWarningsMin') ??
+              defaults.reservationWarningsMin,
+      useWarningsMin: JsonRead.intListOrNull(json, 'useWarningsMin') ??
+          defaults.useWarningsMin,
+      overstayIntervalMin:
+          positive('overstayIntervalMin', defaults.overstayIntervalMin),
     );
   }
 }

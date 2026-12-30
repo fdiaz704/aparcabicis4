@@ -159,14 +159,17 @@ void main() {
     final auth =
         tester.element(find.byType(MainScreen)).read<AuthProvider>();
 
-    serverClock = () => DateTime.now().subtract(kPastWindow);
     await tester.runAsync(
       () => reservations.createReservation(demoCity.seedParkings.first),
     );
-    serverClock = DateTime.now;
     await tester.pump();
     await tester.pump();
     expect(find.byType(ActiveReservationScreen), findsOneWidget);
+
+    // El servidor la da por caducada mientras en la app la cuenta atrás sigue
+    // corriendo (un operador la acorta, o el sondeo aún no ha pasado). Con la
+    // cuenta a cero el botón ya no se puede pulsar.
+    serverClock = () => DateTime.now().add(kPastWindow);
 
     final cancel = find.text('Cancelar reserva');
     await tester.ensureVisible(cancel);

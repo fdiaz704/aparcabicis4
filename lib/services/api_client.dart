@@ -1,10 +1,12 @@
 // lib/services/api_client.dart
 
 import 'dart:async';
+import 'dart:io' show HttpDate, HttpException;
 
 import 'package:dio/dio.dart';
 
 import '../repositories/repository_exception.dart';
+import 'server_clock.dart';
 import 'token_store.dart';
 
 // --- Supuestos ---------------------------------------------------------------
@@ -32,8 +34,10 @@ class ApiClient {
     required String baseUrl,
     required TokenStore tokens,
     Dio? dio,
+    ServerClock? clock,
     this.onSessionExpired,
   })  : _tokens = tokens,
+        _clock = clock ?? ServerClock.instance,
         _dio = dio ?? Dio() {
     _dio.options
       ..baseUrl = baseUrl.endsWith('/')
@@ -51,6 +55,9 @@ class ApiClient {
 
   final Dio _dio;
   final TokenStore _tokens;
+
+  /// Se pone en hora con la cabecera `Date` de cada respuesta.
+  final ServerClock _clock;
 
   /// Se invoca cuando la sesión deja de ser recuperable (el refresh token ya
   /// no vale): la app debe volver al login. Los tokens ya se han borrado.
@@ -186,7 +193,8 @@ class ApiClient {
     String? token,
   }) async {
     try {
-      return await _dio.request<dynamic>(
+      final sentAt = DateTime.now();
+      final response = await _dio.request<dynamic>(
         path,
         data: data,
         queryParameters: query,
@@ -195,11 +203,27 @@ class ApiClient {
           headers: token == null ? null : {'Authorization': 'Bearer $token'},
         ),
       );
+      _observeServerTime(response, sentAt);
+      return response;
     } on DioException catch (e) {
       throw RepositoryException(
         RepositoryErrorCodes.networkError,
         _networkMessage(e),
       );
+    }
+  }
+
+  void _observeServerTime(Response<dynamic> response, DateTime sentAt) {
+    final header = response.headers.value('date');
+    if (header == null) return;
+    try {
+      _clock.observe(
+        serverDate: HttpDate.parse(header),
+        sentAt: sentAt,
+        receivedAt: DateTime.now(),
+      );
+    } on HttpException {
+      // Una fecha ilegible no dice nada: se conserva el desfase que hubiera.
     }
   }
 

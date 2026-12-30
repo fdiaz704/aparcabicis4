@@ -2,6 +2,7 @@
 
 import '../../models/parking.dart';
 import '../../services/api_client.dart';
+import '../../services/diagnostics_log.dart';
 import '../parkings_repository.dart';
 import '../repository_exception.dart';
 
@@ -26,7 +27,10 @@ class ApiParkingsRepository implements ParkingsRepository {
   Future<Parking?> getParking(String parkingId) async {
     try {
       final json = await _client.get('/parkings/${_segment(parkingId)}');
-      return Parking.fromJson(json as Map<String, dynamic>);
+      if (json is! Map<String, dynamic>) throw _unexpected;
+      return Parking.fromJson(json);
+    } on FormatException {
+      throw _unexpected;
     } on RepositoryException catch (e) {
       if (e.code == RepositoryErrorCodes.notFound) return null;
       rethrow;
@@ -49,16 +53,31 @@ class ApiParkingsRepository implements ParkingsRepository {
     }
   }
 
+  static const RepositoryException _unexpected = RepositoryException(
+    RepositoryErrorCodes.internalError,
+    'Respuesta inesperada del servidor.',
+  );
+
+  /// Un aparcamiento que no se entiende se descarta y se enseñan los demás.
+  /// Si no se entiende NINGUNO es un fallo, no una ciudad sin aparcamientos.
   static List<Parking> _parkingsFrom(dynamic json) {
-    if (json is! List) {
-      throw const RepositoryException(
-        RepositoryErrorCodes.internalError,
-        'Respuesta inesperada del servidor.',
-      );
+    if (json is! List) throw _unexpected;
+
+    final parkings = <Parking>[];
+    var discarded = 0;
+    for (final item in json) {
+      try {
+        if (item is! Map<String, dynamic>) {
+          throw const FormatException('El elemento no es un objeto');
+        }
+        parkings.add(Parking.fromJson(item));
+      } on FormatException catch (e) {
+        discarded++;
+        DiagLog.log('estaciones: elemento descartado (${e.message})');
+      }
     }
-    return [
-      for (final item in json) Parking.fromJson(item as Map<String, dynamic>),
-    ];
+    if (discarded > 0 && parkings.isEmpty) throw _unexpected;
+    return parkings;
   }
 
   /// Los ids viajan en la ruta: se codifican para que ninguno pueda cambiarla.

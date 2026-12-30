@@ -169,7 +169,7 @@ void main() {
       demoCity.seedParkings.first.name,
       demoCity.seedParkings.first.address,
       l10n.activeReservationTimeLeft,
-      l10n.activeInstructionsReserved,
+      l10n.activeInstructionsReserved(30),
     ]);
     expect(tester.takeException(), isNull);
   });
@@ -189,7 +189,7 @@ void main() {
       _longAddressParking.name,
       _longAddressParking.address,
       l10n.activeReservationTimeLeft,
-      l10n.activeInstructionsReserved,
+      l10n.activeInstructionsReserved(30),
     ]);
     expect(tester.takeException(), isNull);
   });

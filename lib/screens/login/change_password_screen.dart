@@ -44,17 +44,16 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
       if (mounted) {
         if (result['success']) {
-          AppHelpers.showSuccessSnackBar(context, result['message']);
+          AppHelpers.showSuccessSnackBar(context, context.l10n.changePasswordSuccess);
           await Future.delayed(const Duration(milliseconds: 1500));
           NavigationService.pop();
         } else {
           final code = result['code'] as String?;
           AppHelpers.showErrorSnackBar(
             context,
-            apiErrorMessage(context, code) ??
-                (code == RepositoryErrorCodes.invalidCredentials
-                    ? context.l10n.changePasswordInvalidCredentials
-                    : result['message'] as String),
+            code == RepositoryErrorCodes.invalidCredentials
+                ? context.l10n.changePasswordInvalidCredentials
+                : accountErrorMessage(context, code),
           );
         }
       }

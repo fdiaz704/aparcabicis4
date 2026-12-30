@@ -21,6 +21,7 @@ import '../../repositories/repository_exception.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 import '../../services/navigation_service.dart';
+import '../../widgets/parkings_load_error.dart';
 
 class ParkingsMap extends StatefulWidget {
   const ParkingsMap({super.key});
@@ -100,7 +101,12 @@ class _ParkingsMapState extends State<ParkingsMap> {
               polylines: _buildPolylines(),
               onTap: (_) => _closeSelectedParking(),
             ),
-            
+
+            // Un mapa sin marcadores porque la carga falló no debe parecer
+            // una ciudad sin aparcamientos.
+            if (parkingsProvider.loadFailed && parkingsProvider.parkings.isEmpty)
+              const Center(child: Card(child: ParkingsLoadError())),
+
             // Geolocation Button
             Positioned(
               top: AppSpacing.md,

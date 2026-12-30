@@ -99,7 +99,12 @@ class ProfileScreen extends StatelessWidget {
             const SizedBox(height: AppSpacing.sm),
 
             Text(
-              context.l10n.profileMemberSince(AppHelpers.formatDate(DateTime.now().subtract(const Duration(days: 30)))),
+              context.l10n.profileMemberSince(
+                AppHelpers.formatDate(
+                  DateTime.now().subtract(const Duration(days: 30)),
+                  locale: context.l10n.localeName,
+                ),
+              ),
               style: AppTextStyles.bodySmall.copyWith(color: Colors.grey[600]),
               textAlign: TextAlign.center,
             ),

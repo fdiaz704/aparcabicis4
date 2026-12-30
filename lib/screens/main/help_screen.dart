@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 
 import 'package:aparcabicis4/l10n/l10n.dart';
 import '../../config/city_config.dart';
+import '../../providers/session_provider.dart';
 import '../../utils/constants.dart';
+import '../../utils/helpers.dart';
 import '../../services/navigation_service.dart';
 import '../../utils/platform_icons.dart';
 
@@ -16,6 +18,13 @@ class HelpScreen extends StatefulWidget {
 }
 
 class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateMixin {
+  // Los tiempos de la ayuda son los que sirve el backend.
+  int get _windowMin =>
+      context.read<SessionProvider>().params.reservationWindowMin;
+  String get _maxUse => AppHelpers.formatMinutesCompact(
+        context.read<SessionProvider>().params.maxUseMin,
+      );
+
   late TabController _tabController;
 
   @override
@@ -76,7 +85,7 @@ class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateM
           // How to Reserve
           _buildTutorialSection(
             context.l10n.helpReserveTitle,
-            context.l10n.helpReserveContent,
+            context.l10n.helpReserveContent(_windowMin),
             Icons.list_alt,
             AppColors.info,
           ),
@@ -92,7 +101,7 @@ class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateM
           // Active Reservation
           _buildTutorialSection(
             context.l10n.helpActiveTitle,
-            context.l10n.helpActiveContent,
+            context.l10n.helpActiveContent(_windowMin, _maxUse),
             Icons.access_time,
             Colors.orange,
           ),
@@ -129,7 +138,7 @@ class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateM
     final faqs = [
       {
         'question': context.l10n.helpFaq1Question,
-        'answer': context.l10n.helpFaq1Answer,
+        'answer': context.l10n.helpFaq1Answer(_windowMin),
       },
       {
         'question': context.l10n.helpFaq2Question,
@@ -137,11 +146,11 @@ class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateM
       },
       {
         'question': context.l10n.helpFaq3Question,
-        'answer': context.l10n.helpFaq3Answer,
+        'answer': context.l10n.helpFaq3Answer(_maxUse),
       },
       {
         'question': context.l10n.helpFaq4Question,
-        'answer': context.l10n.helpFaq4Answer,
+        'answer': context.l10n.helpFaq4Answer(_windowMin),
       },
       {
         'question': context.l10n.helpFaq5Question,

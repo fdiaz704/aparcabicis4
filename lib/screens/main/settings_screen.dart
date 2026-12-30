@@ -9,6 +9,7 @@ import 'package:aparcabicis4/l10n/l10n.dart';
 import '../../config/city_config.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/preferences_provider.dart';
+import '../../providers/session_provider.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 import '../../utils/platform_widgets.dart';
@@ -339,22 +340,26 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Widget _buildFAQSheet() {
+    // Los tiempos son los que sirve el backend, no los de una versión de la app.
+    final params = context.read<SessionProvider>().params;
+    final windowMin = params.reservationWindowMin;
+    final maxUse = AppHelpers.formatMinutesCompact(params.maxUseMin);
     final faqs = [
       {
         'question': context.l10n.settingsFaqQuestion1,
-        'answer': context.l10n.settingsFaqAnswer1,
+        'answer': context.l10n.settingsFaqAnswer1(windowMin),
       },
       {
         'question': context.l10n.settingsFaqQuestion2,
-        'answer': context.l10n.settingsFaqAnswer2,
+        'answer': context.l10n.settingsFaqAnswer2(windowMin),
       },
       {
         'question': context.l10n.settingsFaqQuestion3,
-        'answer': context.l10n.settingsFaqAnswer3,
+        'answer': context.l10n.settingsFaqAnswer3(maxUse),
       },
       {
         'question': context.l10n.settingsFaqQuestion4,
-        'answer': context.l10n.settingsFaqAnswer4,
+        'answer': context.l10n.settingsFaqAnswer4(windowMin),
       },
       {
         'question': context.l10n.settingsFaqQuestion5,

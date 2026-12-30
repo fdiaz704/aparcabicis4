@@ -310,7 +310,6 @@ class AuthProvider with ChangeNotifier {
         password: password,
         confirmPassword: confirmPassword,
       );
-      return 'Usuario creado exitosamente';
     });
   }
 
@@ -327,7 +326,6 @@ class AuthProvider with ChangeNotifier {
         newPassword: newPassword,
         confirmNewPassword: confirmNewPassword,
       );
-      return 'Contraseña cambiada exitosamente';
     });
   }
 
@@ -341,8 +339,8 @@ class AuthProvider with ChangeNotifier {
       if (confirmationText.trim().toUpperCase() !=
           AppConstants.deleteConfirmationText) {
         throw const RepositoryException(
-          RepositoryErrorCodes.passwordMismatch,
-          'Debes escribir exactamente "ELIMINAR" para confirmar',
+          RepositoryErrorCodes.validationError,
+          'Texto de confirmación incorrecto',
         );
       }
       await _authRepository.deleteAccount(
@@ -351,14 +349,12 @@ class AuthProvider with ChangeNotifier {
         confirmPassword: confirmPassword,
       );
       await _dropLocalSessionOf(email);
-      return 'Cuenta eliminada exitosamente';
     });
   }
 
   Future<Map<String, dynamic>> sendPasswordResetEmail(String email) {
     return _run(() async {
       await _authRepository.forgotPassword(email);
-      return 'Email de recuperación enviado exitosamente';
     });
   }
 
@@ -373,21 +369,23 @@ class AuthProvider with ChangeNotifier {
         token: token,
         newPassword: newPassword,
       );
-      return 'Contraseña cambiada exitosamente';
     });
   }
 
   /// Ejecuta una operación del repositorio y la traduce al contrato
-  /// `{success, message, code}` que consumen las pantallas.
-  Future<Map<String, dynamic>> _run(Future<String> Function() action) async {
+  /// `{success, code}` que consumen las pantallas.
+  ///
+  /// No lleva texto: el mensaje lo pone la pantalla, en el idioma de la app, a
+  /// partir del código (`accountErrorMessage`).
+  Future<Map<String, dynamic>> _run(Future<void> Function() action) async {
     try {
-      final message = await action();
-      return {'success': true, 'message': message};
+      await action();
+      return {'success': true};
     } on RepositoryException catch (e) {
-      return {'success': false, 'message': e.message, 'code': e.code};
+      return {'success': false, 'code': e.code};
     } catch (e) {
       debugPrint('Auth operation error: $e');
-      return {'success': false, 'message': 'Error interno del servidor'};
+      return {'success': false, 'code': RepositoryErrorCodes.internalError};
     }
   }
 

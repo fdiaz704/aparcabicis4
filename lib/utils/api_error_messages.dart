@@ -12,6 +12,24 @@ import '../repositories/repository_exception.dart';
 ///
 /// La app enruta por el código, nunca por el `message` del servidor: ese texto
 /// no está traducido y puede cambiar.
+/// Texto para un fallo de las pantallas de cuenta (alta, cambio y borrado,
+/// recuperación). Siempre devuelve algo: lo que no tiene texto propio sale
+/// como error genérico, nunca con el mensaje sin traducir del servidor.
+String accountErrorMessage(BuildContext context, String? code) {
+  final l10n = context.l10n;
+  return apiErrorMessage(context, code) ??
+      switch (code) {
+        RepositoryErrorCodes.emailTaken => l10n.errorEmailTaken,
+        RepositoryErrorCodes.invalidEmail => l10n.errorInvalidEmail,
+        RepositoryErrorCodes.passwordMismatch => l10n.errorPasswordMismatch,
+        RepositoryErrorCodes.samePassword => l10n.errorSamePassword,
+        RepositoryErrorCodes.registrationClosed =>
+          l10n.errorRegistrationClosed,
+        RepositoryErrorCodes.validationError => l10n.errorValidation,
+        _ => l10n.errorGeneric,
+      };
+}
+
 String? apiErrorMessage(BuildContext context, String? code) {
   final l10n = context.l10n;
   return switch (code) {

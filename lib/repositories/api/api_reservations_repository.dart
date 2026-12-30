@@ -2,6 +2,7 @@
 
 import '../../models/reservation.dart';
 import '../../services/api_client.dart';
+import '../../services/diagnostics_log.dart';
 import '../repository_exception.dart';
 import '../reservations_repository.dart';
 
@@ -75,13 +76,24 @@ class ApiReservationsRepository implements ReservationsRepository {
 
       final items = json['items'] as List;
       for (final item in items) {
-        final reservation = _reservationFrom(item);
+        // Un uso que no se entiende (p. ej. un estado que esta versión no
+        // conoce) se descarta: no debe dejar al usuario sin el resto.
+        final Reservation reservation;
+        try {
+          if (item is! Map<String, dynamic>) {
+            throw const FormatException('El elemento no es un objeto');
+          }
+          reservation = Reservation.fromJson(item);
+        } on FormatException catch (e) {
+          DiagLog.log('historial: elemento descartado (${e.message})');
+          continue;
+        }
         // El historial son los usos terminados: la reserva en curso, que el
         // servidor también lista, tiene su propia pantalla.
         if (!reservation.isOngoing) history.add(reservation);
       }
 
-      final total = (json['total'] as int?) ?? 0;
+      final total = json['total'] is num ? (json['total'] as num).toInt() : 0;
       if (items.isEmpty || page * kHistoryPageSize >= total) break;
     }
 
@@ -89,11 +101,19 @@ class ApiReservationsRepository implements ReservationsRepository {
   }
 
   static Reservation _reservationFrom(dynamic json) {
-    if (json is Map<String, dynamic>) return Reservation.fromJson(json);
-    throw const RepositoryException(
+    const unexpected = RepositoryException(
       RepositoryErrorCodes.internalError,
       'Respuesta inesperada del servidor.',
     );
+    if (json is! Map<String, dynamic>) throw unexpected;
+    try {
+      return Reservation.fromJson(json);
+    } on FormatException catch (e) {
+      // No es "no hay reserva": es no saber. Quien llama lo trata como una
+      // consulta fallida y reintenta, sin retirar lo que hubiera en pantalla.
+      DiagLog.log('reservas: respuesta ilegible (${e.message})');
+      throw unexpected;
+    }
   }
 
   static String _segment(String id) => Uri.encodeComponent(id);

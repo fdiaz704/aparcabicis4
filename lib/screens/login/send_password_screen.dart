@@ -60,8 +60,7 @@ class _SendPasswordScreenState extends State<SendPasswordScreen> {
         } else {
           AppHelpers.showErrorSnackBar(
             context,
-            apiErrorMessage(context, result['code'] as String?) ??
-                result['message'] as String,
+            accountErrorMessage(context, result['code'] as String?),
           );
         }
       }
@@ -106,10 +105,9 @@ class _SendPasswordScreenState extends State<SendPasswordScreen> {
           final code = result['code'] as String?;
           AppHelpers.showErrorSnackBar(
             context,
-            apiErrorMessage(context, code) ??
-                (code == RepositoryErrorCodes.invalidCredentials
-                    ? context.l10n.sendPasswordCodeInvalid
-                    : result['message'] as String),
+            code == RepositoryErrorCodes.invalidCredentials
+                ? context.l10n.sendPasswordCodeInvalid
+                : accountErrorMessage(context, code),
           );
         }
       }

@@ -10,6 +10,7 @@ import '../repositories/repository_exception.dart';
 import '../repositories/reservations_repository.dart';
 import '../services/diagnostics_log.dart';
 import '../services/pending_reservation_store.dart';
+import '../services/server_clock.dart';
 
 /// Estado visible de la reserva en curso, para la UI.
 enum ReservationState { reserved, inUse }
@@ -27,9 +28,15 @@ class ReservationsProvider with ChangeNotifier {
     this.pendingSyncInterval = defaultPendingSyncInterval,
     this.resyncInterval = defaultResyncInterval,
     PendingReservationStore? pendingStore,
+    ServerClock? clock,
   })  : _reservationsRepository = reservationsRepository,
         _accessRepository = accessRepository,
-        _pendingStore = pendingStore ?? MemoryPendingReservationStore();
+        _pendingStore = pendingStore ?? MemoryPendingReservationStore(),
+        _clock = clock ?? ServerClock.instance;
+
+  /// Los vencimientos son del reloj del servidor: las cuentas atrás se
+  /// calculan con su hora, no con la del móvil, que puede ir mal.
+  final ServerClock _clock;
 
   final ReservationsRepository _reservationsRepository;
   final AccessRepository _accessRepository;
@@ -91,6 +98,18 @@ class ReservationsProvider with ChangeNotifier {
   /// Hay una petición de reserva en vuelo: los botones de reservar no deben
   /// lanzar otra (doble toque).
   bool get isCreatingReservation => _creating;
+
+  /// La cuenta atrás de la reserva sin abrir ha llegado a cero y se está
+  /// preguntando al servidor si ha caducado. Mientras tanto la reserva no se
+  /// puede usar: la pantalla lo dice y desactiva los botones.
+  bool get awaitingExpiryVerdict =>
+      _current?.status == ReservationStatus.pending &&
+      reservationTimeLeft <= 0;
+
+  /// La última consulta de [awaitingExpiryVerdict] no llegó al servidor.
+  bool get expiryCheckOffline => awaitingExpiryVerdict && _followFailed;
+  bool _followFailed = false;
+  bool _countdownOverShown = false;
   List<Reservation> get reservationHistory => _history;
 
   /// Estado para la UI: `pending` ⇒ reservada, `active` ⇒ en uso.
@@ -103,7 +122,7 @@ class ReservationsProvider with ChangeNotifier {
   int get reservationTimeLeft {
     final current = _current;
     if (current == null) return 0;
-    final left = current.expiresAt.difference(DateTime.now()).inSeconds;
+    final left = current.expiresAt.difference(_clock.now()).inSeconds;
     return left > 0 ? left : 0;
   }
 
@@ -111,7 +130,7 @@ class ReservationsProvider with ChangeNotifier {
   int get usageTime {
     final checkinAt = _current?.checkinAt;
     if (checkinAt == null) return 0;
-    final elapsed = DateTime.now().difference(checkinAt).inSeconds;
+    final elapsed = _clock.now().difference(checkinAt).inSeconds;
     return elapsed > 0 ? elapsed : 0;
   }
 
@@ -174,7 +193,7 @@ class ReservationsProvider with ChangeNotifier {
         seenPending,
         goneId,
         assumeExpired: seenPending != null &&
-            !seenPending.expiresAt.isAfter(DateTime.now()),
+            !seenPending.expiresAt.isAfter(_clock.now()),
       );
       if (sessionClosed) {
         clear();
@@ -209,6 +228,10 @@ class ReservationsProvider with ChangeNotifier {
         error.code == RepositoryErrorCodes.unauthenticated) {
       return;
     }
+    _scheduleResync();
+  }
+
+  void _scheduleResync() {
     _resyncTimer ??= Timer(resyncInterval, () {
       _resyncTimer = null;
       unawaited(syncCurrent());
@@ -278,6 +301,11 @@ class ReservationsProvider with ChangeNotifier {
     // anotación: se volverá a mirar en la siguiente sincronización.
     if (ended != null || hasExpired || historyLoaded) {
       await _forgetPending();
+    } else {
+      // No se sabe cómo acabó (el historial no ha llegado): se vuelve a
+      // preguntar enseguida, en vez de esperar al siguiente arranque. Si
+      // caducó, esa vuelta lleva al login con el aviso.
+      _scheduleResync();
     }
     if (!hasExpired) return false;
 
@@ -444,6 +472,8 @@ class ReservationsProvider with ChangeNotifier {
   void _restartTicker() {
     _stopTicker();
     _lastExpiryPoll = null;
+    _followFailed = false;
+    _countdownOverShown = false;
     // Lo que hay en pantalla acaba de llegar del servidor.
     _lastPendingSync = DateTime.now();
     if (_current == null) return;
@@ -455,7 +485,14 @@ class ReservationsProvider with ChangeNotifier {
         // menudo; antes, cada [pendingSyncInterval].
         final countdownOver = reservationTimeLeft <= 0;
         unawaited(_followServer(countdownOver: countdownOver));
-        if (countdownOver) return;
+        if (countdownOver) {
+          // Un solo repintado al llegar a cero, para pasar de la cuenta atrás
+          // a «reserva vencida, comprobando»; después no cambia nada visible.
+          if (_countdownOverShown) return;
+          _countdownOverShown = true;
+        } else {
+          _countdownOverShown = false;
+        }
       }
       notifyListeners();
     });
@@ -480,6 +517,7 @@ class ReservationsProvider with ChangeNotifier {
     _askingServer = true;
     try {
       final fresh = await _reservationsRepository.getCurrentReservation();
+      _followFailed = false;
 
       // Mientras se esperaba la respuesta el usuario canceló o abrió la
       // puerta: esa operación ya dejó el estado bueno y esta foto es vieja.
@@ -513,8 +551,13 @@ class ReservationsProvider with ChangeNotifier {
       _lastExpiryPoll = null;
       notifyListeners();
     } catch (e) {
-      // Sin red no se sabe nada: se reintenta en la siguiente vuelta.
+      // Sin red no se sabe nada: se reintenta en la siguiente vuelta. Con la
+      // cuenta a cero, la pantalla dice que no hay conexión.
       debugPrint('Follow server error: $e');
+      if (!_followFailed) {
+        _followFailed = true;
+        if (countdownOver && identical(_current, expired)) notifyListeners();
+      }
     } finally {
       _askingServer = false;
     }

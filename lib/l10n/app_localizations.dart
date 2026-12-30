@@ -191,8 +191,8 @@ abstract class AppLocalizations {
   /// Instrucciones cuando la reserva esta activa
   ///
   /// In es, this message translates to:
-  /// **'Abre la puerta para comenzar a usar la plaza. Tienes 30 minutos para llegar.'**
-  String get activeInstructionsReserved;
+  /// **'Abre la puerta para comenzar a usar la plaza. Tienes {minutes} minutos para llegar.'**
+  String activeInstructionsReserved(int minutes);
 
   /// Tiempo maximo de uso permitido, ya formateado
   ///
@@ -695,8 +695,8 @@ abstract class AppLocalizations {
   /// Explicación del estado de reserva activa
   ///
   /// In es, this message translates to:
-  /// **'Cuando tengas una reserva activa:\n\n• Estado \"Reservada\": Tienes 30 minutos para llegar\n• Estado \"En uso\": Puedes usar la plaza hasta 2 horas\n• Puedes abrir la puerta tantas veces como necesites\n• Finaliza tu uso cuando termines'**
-  String get helpActiveContent;
+  /// **'Cuando tengas una reserva activa:\n\n• Estado \"Reservada\": Tienes {minutes} minutos para llegar\n• Estado \"En uso\": Puedes usar la plaza hasta {maxUse}\n• Puedes abrir la puerta tantas veces como necesites\n• Finaliza tu uso cuando termines'**
+  String helpActiveContent(int minutes, String maxUse);
 
   /// Título de la sección de reserva activa
   ///
@@ -809,8 +809,8 @@ abstract class AppLocalizations {
   /// Respuesta FAQ 1
   ///
   /// In es, this message translates to:
-  /// **'Ve a la sección de Aparcamientos, selecciona un aparcamiento disponible y presiona \"Reservar\". Tendrás 30 minutos para llegar y abrir la puerta.'**
-  String get helpFaq1Answer;
+  /// **'Ve a la sección de Aparcamientos, selecciona un aparcamiento disponible y presiona \"Reservar\". Tendrás {minutes} minutos para llegar y abrir la puerta.'**
+  String helpFaq1Answer(int minutes);
 
   /// Pregunta FAQ 1
   ///
@@ -833,8 +833,8 @@ abstract class AppLocalizations {
   /// Respuesta FAQ 3
   ///
   /// In es, this message translates to:
-  /// **'Puedes usar una plaza por un máximo de 2 horas. El timer comenzará cuando abras la puerta por primera vez.'**
-  String get helpFaq3Answer;
+  /// **'Puedes usar una plaza por un máximo de {maxUse}. El timer comenzará cuando abras la puerta por primera vez.'**
+  String helpFaq3Answer(String maxUse);
 
   /// Pregunta FAQ 3
   ///
@@ -845,8 +845,8 @@ abstract class AppLocalizations {
   /// Respuesta FAQ 4
   ///
   /// In es, this message translates to:
-  /// **'Si no abres la puerta en 30 minutos, tu reserva se cancelará automáticamente y la plaza quedará disponible para otros usuarios.'**
-  String get helpFaq4Answer;
+  /// **'Si no abres la puerta en {minutes} minutos, tu reserva se cancelará automáticamente y la plaza quedará disponible para otros usuarios.'**
+  String helpFaq4Answer(int minutes);
 
   /// Pregunta FAQ 4
   ///
@@ -989,8 +989,8 @@ abstract class AppLocalizations {
   /// Pasos para hacer una reserva
   ///
   /// In es, this message translates to:
-  /// **'1. Ve a la sección \"Aparcamientos\"\n2. Selecciona un aparcamiento disponible\n3. Presiona \"Reservar\"\n4. Tienes 30 minutos para llegar\n5. Abre la puerta para comenzar a usar la plaza'**
-  String get helpReserveContent;
+  /// **'1. Ve a la sección \"Aparcamientos\"\n2. Selecciona un aparcamiento disponible\n3. Presiona \"Reservar\"\n4. Tienes {minutes} minutos para llegar\n5. Abre la puerta para comenzar a usar la plaza'**
+  String helpReserveContent(int minutes);
 
   /// Título de la sección de reserva
   ///
@@ -2237,26 +2237,26 @@ abstract class AppLocalizations {
   /// Respuesta FAQ 1
   ///
   /// In es, this message translates to:
-  /// **'Ve a la sección de Aparcamientos, selecciona un aparcamiento disponible y presiona \"Reservar\". Tendrás 30 minutos para llegar.'**
-  String get settingsFaqAnswer1;
+  /// **'Ve a la sección de Aparcamientos, selecciona un aparcamiento disponible y presiona \"Reservar\". Tendrás {minutes} minutos para llegar.'**
+  String settingsFaqAnswer1(int minutes);
 
   /// Respuesta FAQ 2
   ///
   /// In es, this message translates to:
-  /// **'Sí, puedes cancelar tu reserva desde la pantalla de reserva activa antes de 30 minutos desde el momento en que se efectuó la reserva.'**
-  String get settingsFaqAnswer2;
+  /// **'Sí, puedes cancelar tu reserva desde la pantalla de reserva activa antes de {minutes} minutos desde el momento en que se efectuó la reserva.'**
+  String settingsFaqAnswer2(int minutes);
 
   /// Respuesta FAQ 3
   ///
   /// In es, this message translates to:
-  /// **'Puedes usar una plaza por un máximo de 14 horas. Después de este tiempo, la plaza se liberará automáticamente.'**
-  String get settingsFaqAnswer3;
+  /// **'Puedes usar una plaza por un máximo de {maxUse}. Después de este tiempo, la plaza se liberará automáticamente.'**
+  String settingsFaqAnswer3(String maxUse);
 
   /// Respuesta FAQ 4
   ///
   /// In es, this message translates to:
-  /// **'Si no abres la puerta en 30 minutos, tu reserva se cancelará automáticamente y la plaza quedará disponible.'**
-  String get settingsFaqAnswer4;
+  /// **'Si no abres la puerta en {minutes} minutos, tu reserva se cancelará automáticamente y la plaza quedará disponible.'**
+  String settingsFaqAnswer4(int minutes);
 
   /// Respuesta FAQ 5
   ///
@@ -2575,6 +2575,126 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Entendido'**
   String get loginNoticeAccept;
+
+  /// Título cuando falla la carga de aparcamientos
+  ///
+  /// In es, this message translates to:
+  /// **'No se han podido cargar los aparcamientos'**
+  String get parkingsLoadErrorTitle;
+
+  /// Subtítulo cuando falla la carga de aparcamientos
+  ///
+  /// In es, this message translates to:
+  /// **'Comprueba tu conexión e inténtalo de nuevo.'**
+  String get parkingsLoadErrorSubtitle;
+
+  /// Botón para volver a cargar los aparcamientos
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get parkingsLoadErrorRetry;
+
+  /// Título cuando la cuenta atrás de la reserva ha llegado a cero
+  ///
+  /// In es, this message translates to:
+  /// **'Reserva vencida'**
+  String get activeReservationOverTitle;
+
+  /// Se está consultando al servidor si la reserva ha caducado
+  ///
+  /// In es, this message translates to:
+  /// **'Comprobando con el servidor…'**
+  String get activeReservationOverChecking;
+
+  /// No se puede consultar al servidor si la reserva ha caducado
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Se volverá a comprobar en cuanto haya cobertura.'**
+  String get activeReservationOverOffline;
+
+  /// Título de la confirmación antes de finalizar el uso
+  ///
+  /// In es, this message translates to:
+  /// **'¿Finalizar el uso?'**
+  String get activeFinishConfirmTitle;
+
+  /// Cuerpo de la confirmación antes de finalizar el uso
+  ///
+  /// In es, this message translates to:
+  /// **'Se abrirá la puerta para que retires tu vehículo.'**
+  String get activeFinishConfirmBody;
+
+  /// Botón para no finalizar el uso
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir usando'**
+  String get activeFinishKeepUsing;
+
+  /// Botón que confirma la retirada del vehículo y finaliza el uso
+  ///
+  /// In es, this message translates to:
+  /// **'He retirado mi vehículo'**
+  String get activeFinishVehicleRemoved;
+
+  /// Aviso tras crear la cuenta
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta creada correctamente'**
+  String get createUserSuccess;
+
+  /// Aviso tras cambiar la contraseña
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña cambiada correctamente'**
+  String get changePasswordSuccess;
+
+  /// Aviso tras eliminar la cuenta
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta eliminada correctamente'**
+  String get deleteUserSuccess;
+
+  /// Error EMAIL_TAKEN
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe una cuenta con ese correo'**
+  String get errorEmailTaken;
+
+  /// Error INVALID_EMAIL
+  ///
+  /// In es, this message translates to:
+  /// **'El correo no es válido'**
+  String get errorInvalidEmail;
+
+  /// Error PASSWORD_MISMATCH
+  ///
+  /// In es, this message translates to:
+  /// **'Las contraseñas no coinciden'**
+  String get errorPasswordMismatch;
+
+  /// Error SAME_PASSWORD
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña nueva debe ser distinta de la actual'**
+  String get errorSamePassword;
+
+  /// Error REGISTRATION_CLOSED
+  ///
+  /// In es, this message translates to:
+  /// **'El alta en este servicio no se hace desde la app'**
+  String get errorRegistrationClosed;
+
+  /// Error VALIDATION_ERROR
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa los datos introducidos'**
+  String get errorValidation;
+
+  /// Error sin mensaje propio
+  ///
+  /// In es, this message translates to:
+  /// **'Ha ocurrido un error. Inténtalo de nuevo.'**
+  String get errorGeneric;
 }
 
 class _AppLocalizationsDelegate

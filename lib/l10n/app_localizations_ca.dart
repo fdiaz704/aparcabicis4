@@ -58,8 +58,9 @@ class AppLocalizationsCa extends AppLocalizations {
       'La plaça quedarà disponible\nper a altres usuaris';
 
   @override
-  String get activeInstructionsReserved =>
-      'Obri la porta per començar a usar la plaça. Tens 30 minuts per arribar.';
+  String activeInstructionsReserved(int minutes) {
+    return 'Obri la porta per començar a usar la plaça. Tens $minutes minuts per arribar.';
+  }
 
   @override
   String activeMaxTime(String time) {
@@ -336,8 +337,9 @@ class AppLocalizationsCa extends AppLocalizations {
       'Aquesta acció és permanent i no es pot desfer';
 
   @override
-  String get helpActiveContent =>
-      'Quan tingues una reserva activa:\n\n• Estat \"Reservada\": Tens 30 minuts per a arribar\n• Estat \"En ús\": Pots usar la plaça fins a 2 hores\n• Pots obrir la porta tantes vegades com necessites\n• Finalitza el teu ús quan acabes';
+  String helpActiveContent(int minutes, String maxUse) {
+    return 'Quan tingues una reserva activa:\n\n• Estat \"Reservada\": Tens $minutes minuts per a arribar\n• Estat \"En ús\": Pots usar la plaça fins a $maxUse\n• Pots obrir la porta tantes vegades com necessites\n• Finalitza el teu ús quan acabes';
+  }
 
   @override
   String get helpActiveTitle => 'Reserva activa';
@@ -400,8 +402,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get helpFaq10Question => 'Hi ha algun cost per usar el servei?';
 
   @override
-  String get helpFaq1Answer =>
-      'Ves a la secció d\'Aparcaments, selecciona un aparcament disponible i prem \"Reservar\". Tindràs 30 minuts per a arribar i obrir la porta.';
+  String helpFaq1Answer(int minutes) {
+    return 'Ves a la secció d\'Aparcaments, selecciona un aparcament disponible i prem \"Reservar\". Tindràs $minutes minuts per a arribar i obrir la porta.';
+  }
 
   @override
   String get helpFaq1Question => 'Com reserve una plaça?';
@@ -414,15 +417,17 @@ class AppLocalizationsCa extends AppLocalizations {
   String get helpFaq2Question => 'Puc cancel·lar la meua reserva?';
 
   @override
-  String get helpFaq3Answer =>
-      'Pots usar una plaça durant un màxim de 2 hores. El temporitzador començarà quan òbrigues la porta per primera vegada.';
+  String helpFaq3Answer(String maxUse) {
+    return 'Pots usar una plaça durant un màxim de $maxUse. El temporitzador començarà quan òbrigues la porta per primera vegada.';
+  }
 
   @override
   String get helpFaq3Question => 'Quant de temps puc usar una plaça?';
 
   @override
-  String get helpFaq4Answer =>
-      'Si no obris la porta en 30 minuts, la teua reserva es cancel·larà automàticament i la plaça quedarà disponible per a altres usuaris.';
+  String helpFaq4Answer(int minutes) {
+    return 'Si no obris la porta en $minutes minuts, la teua reserva es cancel·larà automàticament i la plaça quedarà disponible per a altres usuaris.';
+  }
 
   @override
   String get helpFaq4Question => 'Què passa si no arribe a temps?';
@@ -502,8 +507,9 @@ class AppLocalizationsCa extends AppLocalizations {
   String get helpReportTitle => 'Reportar un problema';
 
   @override
-  String get helpReserveContent =>
-      '1. Ves a la secció \"Aparcaments\"\n2. Selecciona un aparcament disponible\n3. Prem \"Reservar\"\n4. Tens 30 minuts per a arribar\n5. Obri la porta per a començar a usar la plaça';
+  String helpReserveContent(int minutes) {
+    return '1. Ves a la secció \"Aparcaments\"\n2. Selecciona un aparcament disponible\n3. Prem \"Reservar\"\n4. Tens $minutes minuts per a arribar\n5. Obri la porta per a començar a usar la plaça';
+  }
 
   @override
   String get helpReserveTitle => 'Com fer una reserva';
@@ -1225,20 +1231,24 @@ class AppLocalizationsCa extends AppLocalizations {
   String get settingsFaq => 'Preguntes freqüents';
 
   @override
-  String get settingsFaqAnswer1 =>
-      'Ves a la secció d\'Aparcaments, selecciona un aparcament disponible i prem \"Reservar\". Tindràs 30 minuts per a arribar.';
+  String settingsFaqAnswer1(int minutes) {
+    return 'Ves a la secció d\'Aparcaments, selecciona un aparcament disponible i prem \"Reservar\". Tindràs $minutes minuts per a arribar.';
+  }
 
   @override
-  String get settingsFaqAnswer2 =>
-      'Sí, pots cancel·lar la teua reserva des de la pantalla de reserva activa abans de 30 minuts des del moment en què es va efectuar la reserva.';
+  String settingsFaqAnswer2(int minutes) {
+    return 'Sí, pots cancel·lar la teua reserva des de la pantalla de reserva activa abans de $minutes minuts des del moment en què es va efectuar la reserva.';
+  }
 
   @override
-  String get settingsFaqAnswer3 =>
-      'Pots usar una plaça durant un màxim de 14 hores. Després d\'este temps, la plaça s\'alliberarà automàticament.';
+  String settingsFaqAnswer3(String maxUse) {
+    return 'Pots usar una plaça durant un màxim de $maxUse. Després d\'este temps, la plaça s\'alliberarà automàticament.';
+  }
 
   @override
-  String get settingsFaqAnswer4 =>
-      'Si no obris la porta en 30 minuts, la teua reserva es cancel·larà automàticament i la plaça quedarà disponible.';
+  String settingsFaqAnswer4(int minutes) {
+    return 'Si no obris la porta en $minutes minuts, la teua reserva es cancel·larà automàticament i la plaça quedarà disponible.';
+  }
 
   @override
   String get settingsFaqAnswer5 =>
@@ -1420,4 +1430,70 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get loginNoticeAccept => 'Entés';
+
+  @override
+  String get parkingsLoadErrorTitle =>
+      'No s\'han pogut carregar els aparcaments';
+
+  @override
+  String get parkingsLoadErrorSubtitle =>
+      'Comprova la connexió i torna-ho a intentar.';
+
+  @override
+  String get parkingsLoadErrorRetry => 'Reintentar';
+
+  @override
+  String get activeReservationOverTitle => 'Reserva vençuda';
+
+  @override
+  String get activeReservationOverChecking => 'Comprovant amb el servidor…';
+
+  @override
+  String get activeReservationOverOffline =>
+      'Sense connexió. Es tornarà a comprovar quan hi haja cobertura.';
+
+  @override
+  String get activeFinishConfirmTitle => 'Vols finalitzar l\'ús?';
+
+  @override
+  String get activeFinishConfirmBody =>
+      'S\'obrirà la porta perquè retires el teu vehicle.';
+
+  @override
+  String get activeFinishKeepUsing => 'Continuar usant';
+
+  @override
+  String get activeFinishVehicleRemoved => 'He retirat el meu vehicle';
+
+  @override
+  String get createUserSuccess => 'Compte creat correctament';
+
+  @override
+  String get changePasswordSuccess => 'Contrasenya canviada correctament';
+
+  @override
+  String get deleteUserSuccess => 'Compte eliminat correctament';
+
+  @override
+  String get errorEmailTaken => 'Ja existeix un compte amb eixe correu';
+
+  @override
+  String get errorInvalidEmail => 'El correu no és vàlid';
+
+  @override
+  String get errorPasswordMismatch => 'Les contrasenyes no coincideixen';
+
+  @override
+  String get errorSamePassword =>
+      'La contrasenya nova ha de ser diferent de l\'actual';
+
+  @override
+  String get errorRegistrationClosed =>
+      'L\'alta en este servici no es fa des de l\'app';
+
+  @override
+  String get errorValidation => 'Revisa les dades introduïdes';
+
+  @override
+  String get errorGeneric => 'S\'ha produït un error. Torna-ho a intentar.';
 }

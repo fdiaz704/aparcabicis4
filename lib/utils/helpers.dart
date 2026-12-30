@@ -43,19 +43,34 @@ class AppHelpers {
     }
   }
 
+  /// Minutos en forma corta y sin idioma: «45 min», «14 h», «1 h 30 min».
+  /// Para los tiempos del servicio (ventana de reserva, uso máximo) que se
+  /// insertan en los textos de ayuda.
+  static String formatMinutesCompact(int minutes) {
+    final hours = minutes ~/ 60;
+    final rest = minutes % 60;
+    if (hours == 0) return '$rest min';
+    if (rest == 0) return '$hours h';
+    return '$hours h $rest min';
+  }
+
+  // Las fechas llegan del servidor en UTC: todos los formateadores las pasan
+  // a la hora del móvil. [locale] es el idioma de la app (`context.l10n
+  // .localeName`); sin él se usa el del sistema.
+
   // Format date for display
-  static String formatDate(DateTime date) {
-    return DateFormat('dd MMM yyyy, HH:mm', 'es_ES').format(date);
+  static String formatDate(DateTime date, {String? locale}) {
+    return DateFormat('dd MMM yyyy, HH:mm', locale).format(date.toLocal());
   }
 
   // Format date for display (short version)
-  static String formatDateShort(DateTime date) {
-    return DateFormat('dd/MM/yyyy', 'es_ES').format(date);
+  static String formatDateShort(DateTime date, {String? locale}) {
+    return DateFormat('dd/MM/yyyy', locale).format(date.toLocal());
   }
 
   // Format month and year
-  static String formatMonthYear(DateTime date) {
-    return DateFormat('MMMM yyyy', 'es_ES').format(date);
+  static String formatMonthYear(DateTime date, {String? locale}) {
+    return DateFormat('MMMM yyyy', locale).format(date.toLocal());
   }
 
   // Show adaptive snackbar/toast with message
@@ -319,8 +334,8 @@ class AppHelpers {
   }
 
   // Format date and time for display
-  static String formatDateTime(DateTime dateTime) {
-    final formatter = DateFormat('dd/MM/yyyy HH:mm', 'es_ES');
-    return formatter.format(dateTime);
+  static String formatDateTime(DateTime dateTime, {String? locale}) {
+    final formatter = DateFormat('dd/MM/yyyy HH:mm', locale);
+    return formatter.format(dateTime.toLocal());
   }
 }

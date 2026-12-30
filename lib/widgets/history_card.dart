@@ -92,7 +92,10 @@ class HistoryCard extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.xs),
                   Text(
-                    AppHelpers.formatDateTime(record.startTime),
+                    AppHelpers.formatDateTime(
+                      record.startTime,
+                      locale: context.l10n.localeName,
+                    ),
                     style: AppTextStyles.bodySmall.copyWith(
                       color: Colors.grey.shade800,
                       fontWeight: FontWeight.w500,
@@ -200,11 +203,9 @@ class HistoryCard extends StatelessWidget {
   }
 
   String _getDurationText(BuildContext context) {
-    if (record.endTime != null) {
-      final duration = record.endTime!.difference(record.startTime);
-      return AppHelpers.formatDuration(duration);
-    } else {
-      return context.l10n.historyCardUnfinished;
-    }
+    final duration = record.usageDuration;
+    return duration == null
+        ? context.l10n.historyCardUnfinished
+        : AppHelpers.formatDuration(duration);
   }
 }

@@ -58,7 +58,7 @@ class _DeleteUserScreenState extends State<DeleteUserScreen> {
 
       if (mounted) {
         if (result['success']) {
-          AppHelpers.showSuccessSnackBar(context, result['message']);
+          AppHelpers.showSuccessSnackBar(context, context.l10n.deleteUserSuccess);
           await Future.delayed(const Duration(milliseconds: 1500));
           if (hadSession && !authProvider.isLoggedIn) {
             // La cuenta borrada era la de la sesión abierta: no hay pantalla
@@ -71,14 +71,13 @@ class _DeleteUserScreenState extends State<DeleteUserScreen> {
           final code = result['code'] as String?;
           AppHelpers.showErrorSnackBar(
             context,
-            apiErrorMessage(context, code) ??
-                switch (code) {
-                  RepositoryErrorCodes.invalidCredentials =>
-                    context.l10n.deleteUserInvalidCredentials,
-                  RepositoryErrorCodes.reservationConflict =>
-                    context.l10n.deleteUserActiveReservation,
-                  _ => result['message'] as String,
-                },
+            switch (code) {
+              RepositoryErrorCodes.invalidCredentials =>
+                context.l10n.deleteUserInvalidCredentials,
+              RepositoryErrorCodes.reservationConflict =>
+                context.l10n.deleteUserActiveReservation,
+              _ => accountErrorMessage(context, code),
+            },
           );
         }
       }

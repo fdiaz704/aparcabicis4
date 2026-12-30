@@ -60,7 +60,10 @@ class _LoginScreenState extends State<LoginScreen> {
               : until == null
                   ? dialogContext.l10n.loginNoticeReservationExpired
                   : dialogContext.l10n.loginNoticeReservationExpiredUntil(
-                      AppHelpers.formatDateTime(until.toLocal()),
+                      AppHelpers.formatDateTime(
+                        until,
+                        locale: context.l10n.localeName,
+                      ),
                     ),
         ),
         actions: [

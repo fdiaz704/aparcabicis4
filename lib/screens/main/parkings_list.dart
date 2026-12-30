@@ -9,6 +9,7 @@ import '../../services/diagnostics_log.dart';
 import '../../utils/constants.dart';
 import '../../utils/platform_widgets.dart';
 import '../../widgets/parking_card.dart';
+import '../../widgets/parkings_load_error.dart';
 
 class ParkingsList extends StatefulWidget {
   const ParkingsList({super.key});
@@ -182,7 +183,9 @@ class _ParkingsListState extends State<ParkingsList> {
             
             // Parkings List
             Expanded(
-              child: filteredParkings.isEmpty
+              child: parkingsProvider.loadFailed && parkingsProvider.parkings.isEmpty
+                  ? const Center(child: ParkingsLoadError())
+                  : filteredParkings.isEmpty
                   ? _buildEmptyState()
                   : ListView.builder(
                       padding: const EdgeInsets.all(AppSpacing.md),

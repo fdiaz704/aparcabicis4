@@ -8,11 +8,11 @@ Errores: `{ "error": { "code": "RESERVATION_CONFLICT", "message": "..." } }` con
 ## Auth (público)
 | Método | Ruta | Body | Respuesta |
 |---|---|---|---|
-| POST | /auth/register | `{email, password, name?, city?}` | 201 `{user, accessToken, refreshToken}` |
+| POST | /auth/register | `{email, password, name?, city?}` | 201 `{user, accessToken, refreshToken}`. `email` ≤ 180 caracteres y `name` ≤ 120 (si no, 422 `VALIDATION_ERROR`); correo ya registrado, también si dos altas llegan a la vez: 409 `EMAIL_TAKEN` |
 | POST | /auth/login | `{email, password}` | 200 `{user, accessToken, refreshToken}` |
-| POST | /auth/refresh | `{refreshToken}` | 200 `{accessToken, refreshToken}` (rotación) |
+| POST | /auth/refresh | `{refreshToken}` | 200 `{accessToken, refreshToken}` (rotación). Cada refresh token sirve **una vez**: de dos renovaciones con el mismo token solo una lo consigue; la otra recibe 401 y se cierran todas las sesiones del usuario. El cliente no debe lanzar dos renovaciones en paralelo |
 | POST | /auth/forgot-password | `{email}` | 202 (siempre, sin revelar existencia) |
-| POST | /auth/reset-password | `{token, newPassword}` | 200 |
+| POST | /auth/reset-password | `{token, newPassword}` | 200. El código sirve una vez; al cambiar la contraseña (por aquí o por `PATCH /me/password`) se anulan los demás códigos pendientes del usuario |
 | POST | /auth/logout | `{refreshToken}` (autenticado) | 204 — revoca el refresh token |
 
 **Ciudad en el registro (fase 4).** `city` es el slug de la ciudad de la app que da el alta
@@ -106,7 +106,7 @@ Respuesta de parking:
 |---|---|---|
 | POST | /reservations | `{parkingId}` → 201 reserva `pending`. 409 `RESERVATION_CONFLICT` si ya hay activa; 409 `PARKING_FULL` si sin plazas; 422 si parking no operativo; 503 si el servidor no puede dejar programada la caducidad (no queda nada reservado: reintentar) |
 | GET | /reservations/current | 200 reserva `pending`/`active` o 404 |
-| GET | /reservations?from=&to=&status=&page= | Historial paginado en JSON; por defecto `from = now − 3 meses` (req. #8) |
+| GET | /reservations?from=&to=&status=&page= | Historial paginado en JSON; por defecto `from = now − 3 meses` (req. #8). `page` fuera de rango no es un error: se sirve la última página atendida (vacía) |
 | POST | /reservations/{id}/cancel | Solo `pending` → `cancelled`; si no, 409 |
 | POST | /reservations/{id}/checkout | Solo `active` + confirmación usuario → `completed` |
 
@@ -127,7 +127,7 @@ móvil las interpreta como hora local y las cuentas atrás salen desviadas.
 ## Acceso: abrir puerta (autenticado)
 | Método | Ruta | Body | Notas |
 |---|---|---|---|
-| POST | /reservations/{id}/open | `{doorId?}` | Acciona la puerta. **La primera apertura con éxito es el check-in**: `pending → active`, fija `checkinAt` y `maxUntil = checkinAt + maxUseMin`. Con la reserva ya `active` solo abre (entradas y salidas intermedias), sin cambiar de estado |
+| POST | /reservations/{id}/open | `{doorId?}` | Acciona la puerta. **La primera apertura con éxito es el check-in**: `pending → active`, fija `checkinAt` y `maxUntil = checkinAt + maxUseMin`. Con la reserva ya `active` solo abre (entradas y salidas intermedias), sin cambiar de estado. Una reserva `pending` cuya ventana ya ha pasado no abre aunque el servidor aún no la haya marcado caducada: 409 `RESERVATION_INVALID_STATE`. `doorId` debe ser una puerta del aparcamiento de la reserva: si no, 422 `VALIDATION_ERROR` |
 
 Respuesta:
 ```json

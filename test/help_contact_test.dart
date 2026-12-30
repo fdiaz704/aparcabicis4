@@ -17,6 +17,8 @@ import 'package:aparcabicis4/providers/preferences_provider.dart';
 import 'package:aparcabicis4/repositories/fake/fake_auth_repository.dart';
 import 'package:aparcabicis4/repositories/fake/fake_backend.dart';
 import 'package:aparcabicis4/screens/main/help_screen.dart';
+import 'package:aparcabicis4/providers/session_provider.dart';
+import 'package:aparcabicis4/repositories/fake/fake_config_repository.dart';
 import 'package:aparcabicis4/screens/main/settings_screen.dart';
 import 'package:aparcabicis4/services/storage_service.dart';
 import 'package:aparcabicis4/utils/helpers.dart';
@@ -27,6 +29,10 @@ Widget _app(CityConfig city, Widget home) {
     providers: [
       Provider<CityConfig>.value(value: city),
       ChangeNotifierProvider(create: (_) => PreferencesProvider()),
+      ChangeNotifierProvider(
+        create: (_) =>
+            SessionProvider(configRepository: FakeConfigRepository(backend)),
+      ),
       ChangeNotifierProvider(
         create: (_) => AuthProvider(authRepository: FakeAuthRepository(backend)),
       ),

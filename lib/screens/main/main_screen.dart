@@ -27,12 +27,19 @@ class _MainScreenState extends State<MainScreen>
   int _currentIndex = 0;
   late TabController _tabController;
   late ParkingsProvider _parkingsProvider;
+  late final ReservationsProvider _reservations;
 
   @override
   void initState() {
     super.initState();
     DiagLog.log('lista: se crea');
     _tabController = TabController(length: 2, vsync: this);
+
+    // Con una reserva en curso la pantalla es la de la reserva. Lo decide
+    // este oyente y no el build: navegar mientras se pinta dependía de
+    // cuántas veces se repintase la pantalla.
+    _reservations = context.read<ReservationsProvider>()
+      ..addListener(_goToReservationIfAny);
 
     // Disponibilidad al día mientras se mira el mapa o la lista: se pide al
     // entrar (tras el login todavía no hay nada cargado) y cada 30 s.
@@ -42,7 +49,16 @@ class _MainScreenState extends State<MainScreen>
       if (!mounted) return;
       _parkingsProvider.refresh();
       _parkingsProvider.startPolling();
+      _goToReservationIfAny();
     });
+  }
+
+  void _goToReservationIfAny() {
+    if (!mounted || !_reservations.hasActiveReservation) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+
+    DiagLog.log('lista: hay reserva, va a la pantalla de reserva');
+    NavigationService.pushNamedAndClearStack(AppRoutes.activeReservation);
   }
 
   @override
@@ -63,6 +79,7 @@ class _MainScreenState extends State<MainScreen>
   void dispose() {
     DiagLog.log('lista: se destruye');
     WidgetsBinding.instance.removeObserver(this);
+    _reservations.removeListener(_goToReservationIfAny);
     _parkingsProvider.stopPolling();
     _tabController.dispose();
     super.dispose();
@@ -80,17 +97,6 @@ class _MainScreenState extends State<MainScreen>
     return Consumer<ReservationsProvider>(
       builder: (context, reservationsProvider, child) {
         DiagLog.count('principal.build');
-        // If there's an active reservation, navigate to active reservation screen
-        if (reservationsProvider.hasActiveReservation) {
-          final route = ModalRoute.of(context);
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (route?.isCurrent ?? true) {
-              DiagLog.log('lista: hay reserva, va a la pantalla de reserva');
-              NavigationService.pushNamedAndClearStack(AppRoutes.activeReservation);
-            }
-          });
-        }
-
         return Scaffold(
           appBar: AppBar(
             title: Row(

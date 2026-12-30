@@ -102,13 +102,26 @@ class BootstrapData {
   }
 
   factory BootstrapData.fromJson(Map<String, dynamic> json) {
-    final current = json['currentReservation'] as Map<String, dynamic>?;
+    final params = json['params'];
     return BootstrapData(
       user: User.fromJson(json['user'] as Map<String, dynamic>),
-      params: AppParams.fromJson(json['params'] as Map<String, dynamic>),
+      params: params is Map<String, dynamic>
+          ? AppParams.fromJson(params)
+          : AppParams.defaults,
       stats: UserStats.fromJson(json['stats'] as Map<String, dynamic>),
-      currentReservation: current == null ? null : Reservation.fromJson(current),
+      currentReservation: _currentFrom(json['currentReservation']),
       account: AccountState.fromJson(json['account'] as Map<String, dynamic>?),
     );
+  }
+
+  /// La reserva en curso del arranque es un atajo: si no se entiende, se deja
+  /// en null y la pide `GET /reservations/current`, que sí reintenta.
+  static Reservation? _currentFrom(Object? json) {
+    if (json is! Map<String, dynamic>) return null;
+    try {
+      return Reservation.fromJson(json);
+    } on FormatException {
+      return null;
+    }
   }
 }

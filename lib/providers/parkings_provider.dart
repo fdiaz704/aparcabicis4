@@ -26,6 +26,12 @@ class ParkingsProvider with ChangeNotifier {
   UserLocation? _userLocation;
 
   List<Parking> get parkings => _parkings;
+
+  /// La última carga falló. Con la lista vacía, la pantalla debe decirlo y
+  /// ofrecer reintentar: no es lo mismo que «ningún aparcamiento coincide».
+  bool get loadFailed => _loadFailed;
+  bool _loadFailed = false;
+
   List<String> get favoriteParkings => _favoriteParkings;
   UserLocation? get userLocation => _userLocation;
 
@@ -126,13 +132,25 @@ class ParkingsProvider with ChangeNotifier {
   Future<void> refresh() async {
     try {
       _parkings = await _parkingsRepository.getParkings();
-      _favoriteParkings = await _parkingsRepository.getFavoriteIds();
+      _loadFailed = false;
       DiagLog.log('estaciones: refresco (${_parkings.length})');
-      notifyListeners();
     } catch (e) {
       DiagLog.log('estaciones: refresco fallido');
       debugPrint('Refresh parkings error: $e');
+      // Se conserva la lista que hubiera: mejor datos de hace un minuto que
+      // una pantalla vacía.
+      _loadFailed = true;
+      notifyListeners();
+      return;
     }
+
+    // Los favoritos van aparte: que fallen no debe dejar sin aparcamientos.
+    try {
+      _favoriteParkings = await _parkingsRepository.getFavoriteIds();
+    } catch (e) {
+      debugPrint('Refresh favorites error: $e');
+    }
+    notifyListeners();
   }
 
   /// Olvida lo que es del usuario que cierra sesión (sus favoritos). La lista

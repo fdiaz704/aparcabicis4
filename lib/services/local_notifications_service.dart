@@ -5,6 +5,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../models/app_params.dart';
 import '../models/reservation.dart';
+import 'server_clock.dart';
 
 /// Textos de los avisos. Los aporta la UI ya traducidos: el servicio no conoce
 /// las localizaciones (no tiene BuildContext).
@@ -226,10 +227,18 @@ class PluginNotificationScheduler implements NotificationScheduler {
 /// - Uso: avisos a T−30', T−15' y T−5' de `maxUntil`; superado el tiempo,
 ///   aviso cada 30'.
 class LocalNotificationsService {
-  LocalNotificationsService({NotificationScheduler? scheduler})
-      : _scheduler = scheduler ?? PluginNotificationScheduler();
+  LocalNotificationsService({
+    NotificationScheduler? scheduler,
+    ServerClock? clock,
+  })  : _scheduler = scheduler ?? PluginNotificationScheduler(),
+        _clock = clock ?? ServerClock.instance;
 
   final NotificationScheduler _scheduler;
+
+  /// `expiresAt` y `maxUntil` son instantes del servidor; las alarmas las
+  /// dispara el reloj del móvil. Si no coinciden, se programa a la hora del
+  /// móvil que corresponde a ese instante.
+  final ServerClock _clock;
 
   /// IDs reservados por familia, para poder identificar cada aviso.
   static const int _reservationBaseId = 1000;
@@ -339,8 +348,14 @@ class LocalNotificationsService {
     required String title,
     required String body,
   }) async {
-    if (!when.isAfter(DateTime.now())) return;
-    await _scheduler.scheduleAt(id: id, when: when, title: title, body: body);
+    final deviceWhen = _clock.toDeviceTime(when);
+    if (!deviceWhen.isAfter(DateTime.now())) return;
+    await _scheduler.scheduleAt(
+      id: id,
+      when: deviceWhen,
+      title: title,
+      body: body,
+    );
   }
 
   /// Cancela los avisos pendientes (checkout, cancelación o vencimiento).

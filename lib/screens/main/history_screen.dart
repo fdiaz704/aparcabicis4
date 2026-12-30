@@ -271,12 +271,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
         case 'date_asc':
           return a.startTime.compareTo(b.startTime);
         case 'duration_desc':
-          final aDuration = a.endTime?.difference(a.startTime) ?? Duration.zero;
-          final bDuration = b.endTime?.difference(b.startTime) ?? Duration.zero;
+          final aDuration = a.usageDuration ?? Duration.zero;
+          final bDuration = b.usageDuration ?? Duration.zero;
           return bDuration.compareTo(aDuration);
         case 'duration_asc':
-          final aDuration = a.endTime?.difference(a.startTime) ?? Duration.zero;
-          final bDuration = b.endTime?.difference(b.startTime) ?? Duration.zero;
+          final aDuration = a.usageDuration ?? Duration.zero;
+          final bDuration = b.usageDuration ?? Duration.zero;
           return aDuration.compareTo(bDuration);
         default:
           return b.startTime.compareTo(a.startTime);
@@ -359,7 +359,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Widget _buildReservationDetailsSheet(Reservation record) {
-    final duration = record.endTime?.difference(record.startTime);
+    final duration = record.usageDuration;
     
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -384,7 +384,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           
           // Parking Info
           _buildDetailRow(context.l10n.historyLabelParking, record.parkingName, PlatformIcons.bike),
-          _buildDetailRow(context.l10n.historyLabelDate, AppHelpers.formatDateTime(record.startTime), PlatformIcons.calendar),
+          _buildDetailRow(context.l10n.historyLabelDate, AppHelpers.formatDateTime(record.startTime, locale: context.l10n.localeName), PlatformIcons.calendar),
 
           if (duration != null)
             _buildDetailRow(context.l10n.historyLabelDuration, AppHelpers.formatDuration(duration), PlatformIcons.clock),
