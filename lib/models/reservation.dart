@@ -1,3 +1,5 @@
+import '../utils/json_read.dart';
+
 /// Estados de una reserva. Máquina de estados impuesta por el backend
 /// (specs/03-MODELO-DATOS.md): pending → active → completed | cancelled | expired.
 enum ReservationStatus {
@@ -77,13 +79,19 @@ class Reservation {
   /// Fin mostrado en el historial (null si no ha finalizado).
   DateTime? get endTime => checkoutAt;
 
-  /// Duración en minutos del uso (o de la vida de la reserva si no hubo uso).
-  int get durationMinutes {
-    final start = checkinAt ?? createdAt;
+  /// Tiempo que se usó la plaza: del check-in al checkout. Null si no hubo
+  /// uso (reserva cancelada o caducada) o si sigue en curso. Es la única
+  /// duración que se enseña: la espera entre reservar y abrir no cuenta.
+  Duration? get usageDuration {
+    final start = checkinAt;
     final end = checkoutAt;
-    if (end == null) return 0;
-    return end.difference(start).inMinutes;
+    if (start == null || end == null) return null;
+    final duration = end.difference(start);
+    return duration.isNegative ? Duration.zero : duration;
   }
+
+  /// [usageDuration] en minutos (0 si no hubo uso).
+  int get durationMinutes => usageDuration?.inMinutes ?? 0;
 
   /// Coste en euros (0 en v1).
   double get cost => priceCents / 100;
@@ -136,25 +144,27 @@ class Reservation {
   }
 
   factory Reservation.fromJson(Map<String, dynamic> json) {
+    // Lanza [FormatException] si falta algo imprescindible o el estado no es
+    // uno de los que esta versión conoce: quien parsea decide qué hacer (el
+    // historial descarta el elemento; la reserva en curso se reintenta).
+    final statusName = JsonRead.string(json, 'status');
+    final status = ReservationStatus.values.asNameMap()[statusName];
+    if (status == null) {
+      throw FormatException('Estado de reserva desconocido', statusName);
+    }
     return Reservation(
-      id: json['id'] as String,
-      parkingId: json['parkingId'] as String,
-      parkingName: json['parkingName'] as String,
-      parkingAddress: json['parkingAddress'] as String?,
-      status: ReservationStatus.values.byName(json['status'] as String),
-      createdAt: DateTime.parse(json['createdAt'] as String),
-      expiresAt: DateTime.parse(json['expiresAt'] as String),
-      checkinAt: json['checkinAt'] == null
-          ? null
-          : DateTime.parse(json['checkinAt'] as String),
-      maxUntil: json['maxUntil'] == null
-          ? null
-          : DateTime.parse(json['maxUntil'] as String),
-      checkoutAt: json['checkoutAt'] == null
-          ? null
-          : DateTime.parse(json['checkoutAt'] as String),
-      priceCents: (json['priceCents'] as int?) ?? 0,
-      currency: (json['currency'] as String?) ?? 'EUR',
+      id: JsonRead.string(json, 'id'),
+      parkingId: JsonRead.string(json, 'parkingId'),
+      parkingName: JsonRead.stringOrNull(json, 'parkingName') ?? '',
+      parkingAddress: JsonRead.stringOrNull(json, 'parkingAddress'),
+      status: status,
+      createdAt: JsonRead.date(json, 'createdAt'),
+      expiresAt: JsonRead.date(json, 'expiresAt'),
+      checkinAt: JsonRead.dateOrNull(json, 'checkinAt'),
+      maxUntil: JsonRead.dateOrNull(json, 'maxUntil'),
+      checkoutAt: JsonRead.dateOrNull(json, 'checkoutAt'),
+      priceCents: JsonRead.intOrNull(json, 'priceCents') ?? 0,
+      currency: JsonRead.stringOrNull(json, 'currency') ?? 'EUR',
     );
   }
 

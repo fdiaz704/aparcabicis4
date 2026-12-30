@@ -31,6 +31,21 @@ class CityStoreIds {
   });
 }
 
+/// Oficina de atención al público de una ciudad, tal como se muestra en Ayuda.
+class CityOffice {
+  final String name;
+  final String street;
+
+  /// Código postal y población, en una línea.
+  final String cityLine;
+
+  const CityOffice({
+    required this.name,
+    required this.street,
+    required this.cityLine,
+  });
+}
+
 /// Configuración específica de una ciudad (flavor).
 ///
 /// Es la ÚNICA fuente de datos dependientes de ciudad. Por diseño (RF-0), fuera
@@ -39,6 +54,15 @@ class CityStoreIds {
 /// IDs de tienda, textos legales, idiomas) llega a través de este objeto
 /// inyectado.
 class CityConfig {
+  /// Valores de relleno para una ciudad cuyos datos reales aún no ha dado el
+  /// cliente. Una compilación de publicación (`ENV=prod` en release) no
+  /// arranca mientras quede alguno: ver `release_guard.dart`.
+  static const String placeholderSupportPhone = '+34900000000';
+  static const String placeholderAppStoreId = '0000000000';
+
+  /// Dominio reservado (RFC 2606) de las URL y correos de relleno.
+  static const String placeholderDomainSuffix = '.example';
+
   /// Slug de la ciudad; coincide con el flavor y con `--dart-define=CITY=`.
   final String cityId;
 
@@ -67,6 +91,21 @@ class CityConfig {
   /// URL de política de privacidad.
   final String privacyUrl;
 
+  /// Teléfono de soporte en formato internacional, sin el esquema `tel:`
+  /// (p. ej. `+34600000000`). Se marca en el modo degradado (RF-4.7) y se
+  /// muestra tal cual al usuario si el marcador no se puede abrir.
+  final String supportPhone;
+
+  /// Correo de soporte que se muestra en Ayuda.
+  final String supportEmail;
+
+  /// Oficina de atención al público, o null si la ciudad no tiene.
+  final CityOffice? office;
+
+  /// Ciudad de demostración: la única que puede publicarse en release contra
+  /// el backend simulado (`ENV=dev`).
+  final bool isDemo;
+
   /// Idiomas soportados por la ciudad (RF-0.2).
   final List<Locale> supportedLocales;
 
@@ -85,6 +124,10 @@ class CityConfig {
     required this.storeIds,
     required this.termsUrl,
     required this.privacyUrl,
+    required this.supportPhone,
+    required this.supportEmail,
+    this.office,
+    this.isDemo = false,
     required this.supportedLocales,
     this.seedParkings = const [],
   });

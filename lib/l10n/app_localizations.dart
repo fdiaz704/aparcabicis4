@@ -110,17 +110,35 @@ abstract class AppLocalizations {
   /// **'Error al cancelar la reserva'**
   String get activeCancelReservationError;
 
-  /// Error cuando la pasarela no consigue abrir la puerta
-  ///
-  /// In es, this message translates to:
-  /// **'No se ha podido abrir la puerta'**
-  String get activeDoorOpenError;
-
   /// SnackBar de exito al abrir la puerta
   ///
   /// In es, this message translates to:
   /// **'Puerta abierta correctamente'**
   String get activeDoorOpenedSuccess;
+
+  /// Hueco del mapa de la reserva mientras se piden los aparcamientos
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando el mapa…'**
+  String get activeMapLoading;
+
+  /// Hueco del mapa de la reserva cuando no se han podido traer los aparcamientos
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido cargar el mapa'**
+  String get activeMapUnavailable;
+
+  /// Botón para volver a pedir los aparcamientos desde la pantalla de reserva
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get activeMapRetry;
+
+  /// Error cuando la pasarela no consigue abrir la puerta
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido abrir la puerta'**
+  String get activeDoorOpenError;
 
   /// Modo degradado: la pasarela hardware no responde (RF-4.7)
   ///
@@ -158,23 +176,23 @@ abstract class AppLocalizations {
   /// **'Retire todas sus pertenencias'**
   String get activeInstructionRemoveBelongings;
 
-  /// Paso 3 de finalizacion
-  ///
-  /// In es, this message translates to:
-  /// **'La plaza quedará disponible\npara otros usuarios'**
-  String get activeInstructionSpotAvailable;
-
   /// Instrucciones cuando la plaza esta en uso
   ///
   /// In es, this message translates to:
   /// **'Puedes abrir y cerrar la puerta tantas veces como necesites durante tu uso.'**
   String get activeInstructionsInUse;
 
+  /// Paso 3 de finalizacion
+  ///
+  /// In es, this message translates to:
+  /// **'La plaza quedará disponible\npara otros usuarios'**
+  String get activeInstructionSpotAvailable;
+
   /// Instrucciones cuando la reserva esta activa
   ///
   /// In es, this message translates to:
-  /// **'Abre la puerta para comenzar a usar la plaza. Tienes 30 minutos para llegar.'**
-  String get activeInstructionsReserved;
+  /// **'Abre la puerta para comenzar a usar la plaza. Tienes {minutes} minutos para llegar.'**
+  String activeInstructionsReserved(int minutes);
 
   /// Tiempo maximo de uso permitido, ya formateado
   ///
@@ -242,6 +260,12 @@ abstract class AppLocalizations {
   /// **'Activar'**
   String get biometricEnableAccept;
 
+  /// Confirmación de biometría activada
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso biométrico activado'**
+  String get biometricEnabledSuccess;
+
   /// Explicación del diálogo de alta de biometría
   ///
   /// In es, this message translates to:
@@ -260,17 +284,53 @@ abstract class AppLocalizations {
   /// **'¿Activar acceso biométrico?'**
   String get biometricEnableTitle;
 
-  /// Confirmación de biometría activada
-  ///
-  /// In es, this message translates to:
-  /// **'Acceso biométrico activado'**
-  String get biometricEnabledSuccess;
-
   /// Mensaje de fallback cuando la biometría falla
   ///
   /// In es, this message translates to:
   /// **'No se pudo verificar tu identidad. Inicia sesión con tu contraseña.'**
   String get biometricFallbackMessage;
+
+  /// Enlace del login que destruye la sesión bloqueada y la biometría
+  ///
+  /// In es, this message translates to:
+  /// **'Olvidar este dispositivo'**
+  String get biometricForgetDevice;
+
+  /// Botón cancelar del diálogo de olvidar dispositivo
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get biometricForgetDeviceCancel;
+
+  /// Botón de confirmación del diálogo de olvidar dispositivo
+  ///
+  /// In es, this message translates to:
+  /// **'Olvidar'**
+  String get biometricForgetDeviceConfirm;
+
+  /// Aviso tras olvidar el dispositivo
+  ///
+  /// In es, this message translates to:
+  /// **'Dispositivo olvidado. Entra con tu contraseña.'**
+  String get biometricForgetDeviceDone;
+
+  /// Explicación del diálogo de olvidar dispositivo
+  ///
+  /// In es, this message translates to:
+  /// **'Se eliminarán la sesión guardada y el acceso con huella de este dispositivo. Necesitarás tu contraseña para volver a entrar.'**
+  String get biometricForgetDeviceMessage;
+
+  /// Título del diálogo de olvidar dispositivo
+  ///
+  /// In es, this message translates to:
+  /// **'¿Olvidar este dispositivo?'**
+  String get biometricForgetDeviceTitle;
+
+  /// Botón del login que reabre la sesión bloqueada con biometría
+  ///
+  /// In es, this message translates to:
+  /// **'Entrar con huella'**
+  String get biometricLoginButton;
 
   /// Motivo mostrado en el diálogo biométrico del sistema
   ///
@@ -506,6 +566,24 @@ abstract class AppLocalizations {
   /// **'Cancelar'**
   String get deleteUserCancelButton;
 
+  /// Validación: texto de confirmación incorrecto
+  ///
+  /// In es, this message translates to:
+  /// **'Debes escribir exactamente \"ELIMINAR\"'**
+  String get deleteUserConfirmationInvalid;
+
+  /// Etiqueta del campo de texto de confirmación de borrado
+  ///
+  /// In es, this message translates to:
+  /// **'Escribir \"ELIMINAR\" para confirmar'**
+  String get deleteUserConfirmationLabel;
+
+  /// Validación: texto de confirmación vacío
+  ///
+  /// In es, this message translates to:
+  /// **'Por favor escribe ELIMINAR para confirmar'**
+  String get deleteUserConfirmationRequired;
+
   /// Botón confirmar del diálogo de eliminar cuenta
   ///
   /// In es, this message translates to:
@@ -541,24 +619,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'¿Estás seguro?'**
   String get deleteUserConfirmTitle;
-
-  /// Validación: texto de confirmación incorrecto
-  ///
-  /// In es, this message translates to:
-  /// **'Debes escribir exactamente \"ELIMINAR\"'**
-  String get deleteUserConfirmationInvalid;
-
-  /// Etiqueta del campo de texto de confirmación de borrado
-  ///
-  /// In es, this message translates to:
-  /// **'Escribir \"ELIMINAR\" para confirmar'**
-  String get deleteUserConfirmationLabel;
-
-  /// Validación: texto de confirmación vacío
-  ///
-  /// In es, this message translates to:
-  /// **'Por favor escribe ELIMINAR para confirmar'**
-  String get deleteUserConfirmationRequired;
 
   /// Placeholder del campo email en eliminar cuenta
   ///
@@ -635,8 +695,8 @@ abstract class AppLocalizations {
   /// Explicación del estado de reserva activa
   ///
   /// In es, this message translates to:
-  /// **'Cuando tengas una reserva activa:\n\n• Estado \"Reservada\": Tienes 30 minutos para llegar\n• Estado \"En uso\": Puedes usar la plaza hasta 2 horas\n• Puedes abrir la puerta tantas veces como necesites\n• Finaliza tu uso cuando termines'**
-  String get helpActiveContent;
+  /// **'Cuando tengas una reserva activa:\n\n• Estado \"Reservada\": Tienes {minutes} minutos para llegar\n• Estado \"En uso\": Puedes usar la plaza hasta {maxUse}\n• Puedes abrir la puerta tantas veces como necesites\n• Finaliza tu uso cuando termines'**
+  String helpActiveContent(int minutes, String maxUse);
 
   /// Título de la sección de reserva activa
   ///
@@ -680,12 +740,6 @@ abstract class AppLocalizations {
   /// **'Email de soporte'**
   String get helpContactEmailTitle;
 
-  /// Dirección de email de soporte (dato fijo)
-  ///
-  /// In es, this message translates to:
-  /// **'soporte@aparcabicis.com'**
-  String get helpContactEmailValue;
-
   /// Descripción del teléfono de emergencia
   ///
   /// In es, this message translates to:
@@ -697,12 +751,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Teléfono de emergencia'**
   String get helpContactPhoneTitle;
-
-  /// Número de teléfono de emergencia (dato fijo)
-  ///
-  /// In es, this message translates to:
-  /// **'+34 900 123 456'**
-  String get helpContactPhoneValue;
 
   /// Descripción de redes sociales
   ///
@@ -761,8 +809,8 @@ abstract class AppLocalizations {
   /// Respuesta FAQ 1
   ///
   /// In es, this message translates to:
-  /// **'Ve a la sección de Aparcamientos, selecciona un aparcamiento disponible y presiona \"Reservar\". Tendrás 30 minutos para llegar y abrir la puerta.'**
-  String get helpFaq1Answer;
+  /// **'Ve a la sección de Aparcamientos, selecciona un aparcamiento disponible y presiona \"Reservar\". Tendrás {minutes} minutos para llegar y abrir la puerta.'**
+  String helpFaq1Answer(int minutes);
 
   /// Pregunta FAQ 1
   ///
@@ -785,8 +833,8 @@ abstract class AppLocalizations {
   /// Respuesta FAQ 3
   ///
   /// In es, this message translates to:
-  /// **'Puedes usar una plaza por un máximo de 2 horas. El timer comenzará cuando abras la puerta por primera vez.'**
-  String get helpFaq3Answer;
+  /// **'Puedes usar una plaza por un máximo de {maxUse}. El timer comenzará cuando abras la puerta por primera vez.'**
+  String helpFaq3Answer(String maxUse);
 
   /// Pregunta FAQ 3
   ///
@@ -797,8 +845,8 @@ abstract class AppLocalizations {
   /// Respuesta FAQ 4
   ///
   /// In es, this message translates to:
-  /// **'Si no abres la puerta en 30 minutos, tu reserva se cancelará automáticamente y la plaza quedará disponible para otros usuarios.'**
-  String get helpFaq4Answer;
+  /// **'Si no abres la puerta en {minutes} minutos, tu reserva se cancelará automáticamente y la plaza quedará disponible para otros usuarios.'**
+  String helpFaq4Answer(int minutes);
 
   /// Pregunta FAQ 4
   ///
@@ -866,18 +914,6 @@ abstract class AppLocalizations {
   /// **'¿Cómo cambio mi contraseña?'**
   String get helpFaq9Question;
 
-  /// Ciudad de la oficina (dato fijo, sin traducir)
-  ///
-  /// In es, this message translates to:
-  /// **'28001 Madrid, España'**
-  String get helpOfficeCity;
-
-  /// Nombre de la empresa (nombre propio, sin traducir)
-  ///
-  /// In es, this message translates to:
-  /// **'Aparcabicis S.L.'**
-  String get helpOfficeName;
-
   /// Horario de sábados
   ///
   /// In es, this message translates to:
@@ -889,12 +925,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Horario de atención:'**
   String get helpOfficeScheduleLabel;
-
-  /// Dirección de la oficina (dato fijo, sin traducir)
-  ///
-  /// In es, this message translates to:
-  /// **'Calle Mayor, 123'**
-  String get helpOfficeStreet;
 
   /// Horario de domingos
   ///
@@ -959,8 +989,8 @@ abstract class AppLocalizations {
   /// Pasos para hacer una reserva
   ///
   /// In es, this message translates to:
-  /// **'1. Ve a la sección \"Aparcamientos\"\n2. Selecciona un aparcamiento disponible\n3. Presiona \"Reservar\"\n4. Tienes 30 minutos para llegar\n5. Abre la puerta para comenzar a usar la plaza'**
-  String get helpReserveContent;
+  /// **'1. Ve a la sección \"Aparcamientos\"\n2. Selecciona un aparcamiento disponible\n3. Presiona \"Reservar\"\n4. Tienes {minutes} minutos para llegar\n5. Abre la puerta para comenzar a usar la plaza'**
+  String helpReserveContent(int minutes);
 
   /// Título de la sección de reserva
   ///
@@ -1250,6 +1280,30 @@ abstract class AppLocalizations {
   /// **'Intenta cambiar el filtro para ver más reservas'**
   String get historyTryChangeFilter;
 
+  /// Mensaje de la pantalla de bloqueo
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquea con tu huella o Face ID para continuar'**
+  String get lockMessage;
+
+  /// Botón para reintentar el desbloqueo biométrico
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get lockRetry;
+
+  /// Título de la pantalla de bloqueo biométrico
+  ///
+  /// In es, this message translates to:
+  /// **'App bloqueada'**
+  String get lockTitle;
+
+  /// Botón para salir del bloqueo e iniciar sesión con contraseña
+  ///
+  /// In es, this message translates to:
+  /// **'Usar contraseña'**
+  String get lockUsePassword;
+
   /// Placeholder del campo email en login
   ///
   /// In es, this message translates to:
@@ -1418,11 +1472,71 @@ abstract class AppLocalizations {
   /// **'Centrando en {city}'**
   String mapCenteringOn(String city);
 
+  /// Cancelar la reserva tras el aviso de ETA
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get mapEtaWarningCancel;
+
+  /// Explicación del aviso de ETA (HU-4)
+  ///
+  /// In es, this message translates to:
+  /// **'Tardarías unos {minutes} min en llegar, y la reserva solo se mantiene {window} min. ¿Quieres reservar igualmente?'**
+  String mapEtaWarningMessage(int minutes, int window);
+
+  /// Confirmar reserva pese al aviso de ETA
+  ///
+  /// In es, this message translates to:
+  /// **'Reservar igualmente'**
+  String get mapEtaWarningReserve;
+
+  /// Título del aviso de ETA mayor que la ventana
+  ///
+  /// In es, this message translates to:
+  /// **'Puede que no llegues a tiempo'**
+  String get mapEtaWarningTitle;
+
   /// Fragmento del marcador con plazas libres
   ///
   /// In es, this message translates to:
   /// **'{count} plazas libres'**
   String mapFreeSpots(int count);
+
+  /// Aviso mientras se obtiene la posición del usuario
+  ///
+  /// In es, this message translates to:
+  /// **'Obteniendo tu ubicación...'**
+  String get mapLocating;
+
+  /// Permiso de ubicación denegado
+  ///
+  /// In es, this message translates to:
+  /// **'Necesitamos tu ubicación para centrar el mapa'**
+  String get mapLocationDenied;
+
+  /// Permiso denegado permanentemente
+  ///
+  /// In es, this message translates to:
+  /// **'Permiso de ubicación bloqueado. Actívalo en los ajustes del sistema.'**
+  String get mapLocationDeniedForever;
+
+  /// Servicio de localización apagado
+  ///
+  /// In es, this message translates to:
+  /// **'La ubicación del dispositivo está desactivada'**
+  String get mapLocationServiceDisabled;
+
+  /// Error genérico al obtener la posición
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido obtener tu ubicación'**
+  String get mapLocationUnavailable;
+
+  /// Título del panel de aparcamientos cercanos
+  ///
+  /// In es, this message translates to:
+  /// **'Aparcamientos cercanos'**
+  String get mapNearbyTitle;
 
   /// Error cuando no quedan plazas para reservar
   ///
@@ -1435,6 +1549,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No disponible'**
   String get mapNotAvailable;
+
+  /// Acción para abrir los ajustes del sistema
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes'**
+  String get mapOpenSettings;
 
   /// Mensaje al desmarcar un aparcamiento como favorito
   ///
@@ -1460,11 +1580,83 @@ abstract class AppLocalizations {
   /// **'Reservar'**
   String get mapReserve;
 
+  /// ETA y distancia de la ruta
+  ///
+  /// In es, this message translates to:
+  /// **'{minutes} min en bici · {distance}'**
+  String mapRouteEta(int minutes, String distance);
+
+  /// ETA aproximado cuando no hay ruta real de Google
+  ///
+  /// In es, this message translates to:
+  /// **'~{minutes} min en bici · {distance} (estimado)'**
+  String mapRouteEtaEstimated(int minutes, String distance);
+
+  /// Falta la ubicación para trazar la ruta
+  ///
+  /// In es, this message translates to:
+  /// **'Activa tu ubicación para ver la ruta'**
+  String get mapRouteNeedsLocation;
+
+  /// Error al calcular la ruta
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido calcular la ruta'**
+  String get mapRouteUnavailable;
+
   /// Etiqueta de disponibilidad en la tarjeta del aparcamiento
   ///
   /// In es, this message translates to:
   /// **'{available} de {total} disponibles'**
   String mapSpotsAvailable(int available, int total);
+
+  /// Cuerpo del aviso de exceso de uso
+  ///
+  /// In es, this message translates to:
+  /// **'Recoge tu vehículo y finaliza el uso cuanto antes.'**
+  String get notifOverstayBody;
+
+  /// Título del aviso de exceso de uso
+  ///
+  /// In es, this message translates to:
+  /// **'Has superado el tiempo máximo de uso'**
+  String get notifOverstayTitle;
+
+  /// Cuerpo del aviso de reserva vencida
+  ///
+  /// In es, this message translates to:
+  /// **'La plaza ha quedado libre para otros usuarios.'**
+  String get notifReservationExpiredBody;
+
+  /// Título del aviso de reserva vencida
+  ///
+  /// In es, this message translates to:
+  /// **'Tu reserva ha vencido'**
+  String get notifReservationExpiredTitle;
+
+  /// Cuerpo del aviso de reserva por vencer
+  ///
+  /// In es, this message translates to:
+  /// **'Tu reserva vence en {minutes} min. Abre la puerta para no perder la plaza.'**
+  String notifReservationWarningBody(int minutes);
+
+  /// Título del aviso de reserva por vencer
+  ///
+  /// In es, this message translates to:
+  /// **'Tu reserva está a punto de vencer'**
+  String get notifReservationWarningTitle;
+
+  /// Cuerpo del aviso de fin de uso
+  ///
+  /// In es, this message translates to:
+  /// **'Quedan {minutes} min de uso. Recoge tu vehículo y finaliza el uso.'**
+  String notifUseWarningBody(int minutes);
+
+  /// Título del aviso de fin de uso
+  ///
+  /// In es, this message translates to:
+  /// **'Se acaba tu tiempo de uso'**
+  String get notifUseWarningTitle;
 
   /// Texto del botón cuando hay una reserva activa
   ///
@@ -1472,17 +1664,17 @@ abstract class AppLocalizations {
   /// **'Reserva activa'**
   String get parkingCardActiveReservation;
 
-  /// Tooltip para agregar a favoritos
-  ///
-  /// In es, this message translates to:
-  /// **'Agregar a favoritos'**
-  String get parkingCardAddFavorite;
-
   /// SnackBar al añadir un aparcamiento a favoritos
   ///
   /// In es, this message translates to:
   /// **'{name} añadido a favoritos'**
   String parkingCardAddedToFavorites(String name);
+
+  /// Tooltip para agregar a favoritos
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar a favoritos'**
+  String get parkingCardAddFavorite;
 
   /// Error cuando ya existe una reserva activa
   ///
@@ -1502,17 +1694,17 @@ abstract class AppLocalizations {
   /// **'No hay plazas disponibles en este aparcamiento'**
   String get parkingCardNoSpotsAvailable;
 
-  /// Tooltip para quitar de favoritos
-  ///
-  /// In es, this message translates to:
-  /// **'Quitar de favoritos'**
-  String get parkingCardRemoveFavorite;
-
   /// SnackBar al eliminar un aparcamiento de favoritos
   ///
   /// In es, this message translates to:
   /// **'{name} eliminado de favoritos'**
   String parkingCardRemovedFromFavorites(String name);
+
+  /// Tooltip para quitar de favoritos
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar de favoritos'**
+  String get parkingCardRemoveFavorite;
 
   /// SnackBar de reserva creada con éxito
   ///
@@ -1627,6 +1819,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Ordenar por'**
   String get parkingsListSortBy;
+
+  /// Opción de orden por distancia
+  ///
+  /// In es, this message translates to:
+  /// **'Distancia (más cercano)'**
+  String get parkingsListSortDistance;
 
   /// Opción de orden: por nombre
   ///
@@ -1823,7 +2021,7 @@ abstract class AppLocalizations {
   /// Mensaje de confirmación de envío
   ///
   /// In es, this message translates to:
-  /// **'Hemos enviado las instrucciones para restablecer tu contraseña a:'**
+  /// **'Hemos enviado un código para restablecer tu contraseña a:'**
   String get sendPasswordConfirmationMessage;
 
   /// Placeholder del campo email en recuperar contraseña
@@ -1859,7 +2057,7 @@ abstract class AppLocalizations {
   /// Instrucciones del formulario de recuperar contraseña
   ///
   /// In es, this message translates to:
-  /// **'Ingresa tu email y te enviaremos instrucciones para restablecer tu contraseña.'**
+  /// **'Ingresa tu email y te enviaremos un código para restablecer tu contraseña.'**
   String get sendPasswordInstructions;
 
   /// Botón para reenviar el email de recuperación
@@ -1895,7 +2093,7 @@ abstract class AppLocalizations {
   /// Instrucción adicional 3
   ///
   /// In es, this message translates to:
-  /// **'• El enlace expirará en 24 horas'**
+  /// **'• El código caduca en 1 hora y solo se puede usar una vez'**
   String get sendPasswordTip3;
 
   /// Instrucción adicional 4
@@ -1903,6 +2101,48 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'• Si no recibes el email, puedes enviarlo de nuevo'**
   String get sendPasswordTip4;
+
+  /// Botón para pasar a introducir un código ya recibido
+  ///
+  /// In es, this message translates to:
+  /// **'Ya tengo un código'**
+  String get sendPasswordHaveCodeButton;
+
+  /// Botón para volver a pedir el correo de recuperación
+  ///
+  /// In es, this message translates to:
+  /// **'Pedir un código'**
+  String get sendPasswordRequestCodeButton;
+
+  /// Etiqueta del campo del código de recuperación
+  ///
+  /// In es, this message translates to:
+  /// **'Código recibido'**
+  String get sendPasswordCodeLabel;
+
+  /// Placeholder del campo del código de recuperación
+  ///
+  /// In es, this message translates to:
+  /// **'Pega el código del correo'**
+  String get sendPasswordCodeHint;
+
+  /// Validación: código de recuperación vacío
+  ///
+  /// In es, this message translates to:
+  /// **'Por favor ingresa el código del correo'**
+  String get sendPasswordCodeRequired;
+
+  /// Error: el servidor rechaza el código de recuperación
+  ///
+  /// In es, this message translates to:
+  /// **'El código no es válido o ha caducado. Pide uno nuevo.'**
+  String get sendPasswordCodeInvalid;
+
+  /// SnackBar de éxito al fijar la contraseña con el código
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña cambiada. Ya puedes iniciar sesión.'**
+  String get sendPasswordResetSuccess;
 
   /// Título de la pantalla recuperar contraseña
   ///
@@ -1927,6 +2167,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Configuración de la aplicación'**
   String get settingsAppSection;
+
+  /// Título del conmutador de biometría en Ajustes
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso biométrico'**
+  String get settingsBiometric;
+
+  /// Confirmación al desactivar la biometría
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso biométrico desactivado'**
+  String get settingsBiometricDisabled;
+
+  /// Subtítulo del conmutador de biometría
+  ///
+  /// In es, this message translates to:
+  /// **'Desbloquear la app con huella o Face ID'**
+  String get settingsBiometricSubtitle;
 
   /// Título de la acción de llamar a soporte
   ///
@@ -1958,18 +2216,6 @@ abstract class AppLocalizations {
   /// **'Actualizar tu contraseña de acceso'**
   String get settingsChangePasswordSubtitle;
 
-  /// Título del ajuste de modo oscuro
-  ///
-  /// In es, this message translates to:
-  /// **'Modo oscuro'**
-  String get settingsDarkMode;
-
-  /// Subtítulo del ajuste de modo oscuro
-  ///
-  /// In es, this message translates to:
-  /// **'Usar tema oscuro en la aplicación'**
-  String get settingsDarkModeSubtitle;
-
   /// Título de la acción eliminar cuenta
   ///
   /// In es, this message translates to:
@@ -1991,26 +2237,26 @@ abstract class AppLocalizations {
   /// Respuesta FAQ 1
   ///
   /// In es, this message translates to:
-  /// **'Ve a la sección de Aparcamientos, selecciona un aparcamiento disponible y presiona \"Reservar\". Tendrás 30 minutos para llegar.'**
-  String get settingsFaqAnswer1;
+  /// **'Ve a la sección de Aparcamientos, selecciona un aparcamiento disponible y presiona \"Reservar\". Tendrás {minutes} minutos para llegar.'**
+  String settingsFaqAnswer1(int minutes);
 
   /// Respuesta FAQ 2
   ///
   /// In es, this message translates to:
-  /// **'Sí, puedes cancelar tu reserva desde la pantalla de reserva activa antes de 30 minutos desde el momento en que se efectuó la reserva.'**
-  String get settingsFaqAnswer2;
+  /// **'Sí, puedes cancelar tu reserva desde la pantalla de reserva activa antes de {minutes} minutos desde el momento en que se efectuó la reserva.'**
+  String settingsFaqAnswer2(int minutes);
 
   /// Respuesta FAQ 3
   ///
   /// In es, this message translates to:
-  /// **'Puedes usar una plaza por un máximo de 14 horas. Después de este tiempo, la plaza se liberará automáticamente.'**
-  String get settingsFaqAnswer3;
+  /// **'Puedes usar una plaza por un máximo de {maxUse}. Después de este tiempo, la plaza se liberará automáticamente.'**
+  String settingsFaqAnswer3(String maxUse);
 
   /// Respuesta FAQ 4
   ///
   /// In es, this message translates to:
-  /// **'Si no abres la puerta en 30 minutos, tu reserva se cancelará automáticamente y la plaza quedará disponible.'**
-  String get settingsFaqAnswer4;
+  /// **'Si no abres la puerta en {minutes} minutos, tu reserva se cancelará automáticamente y la plaza quedará disponible.'**
+  String settingsFaqAnswer4(int minutes);
 
   /// Respuesta FAQ 5
   ///
@@ -2066,12 +2312,6 @@ abstract class AppLocalizations {
   /// **'Idioma'**
   String get settingsLanguage;
 
-  /// Valor mostrado del idioma seleccionado
-  ///
-  /// In es, this message translates to:
-  /// **'Español'**
-  String get settingsLanguageValue;
-
   /// Título del ajuste de notificaciones
   ///
   /// In es, this message translates to:
@@ -2081,7 +2321,7 @@ abstract class AppLocalizations {
   /// Subtítulo del ajuste de notificaciones
   ///
   /// In es, this message translates to:
-  /// **'Recibir notificaciones de reservas y recordatorios'**
+  /// **'Preferencia guardada; los avisos push llegarán próximamente'**
   String get settingsNotificationsSubtitle;
 
   /// Título de la acción de política de privacidad
@@ -2089,12 +2329,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Política de privacidad'**
   String get settingsPrivacy;
-
-  /// Aviso de que la política de privacidad está en desarrollo
-  ///
-  /// In es, this message translates to:
-  /// **'Política de privacidad - Funcionalidad en desarrollo'**
-  String get settingsPrivacyInDevelopment;
 
   /// Subtítulo de la acción de política de privacidad
   ///
@@ -2107,12 +2341,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Términos de servicio'**
   String get settingsTerms;
-
-  /// Aviso de que los términos de servicio están en desarrollo
-  ///
-  /// In es, this message translates to:
-  /// **'Términos de servicio - Funcionalidad en desarrollo'**
-  String get settingsTermsInDevelopment;
 
   /// Subtítulo de la acción de términos de servicio
   ///
@@ -2149,6 +2377,324 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Inicializando...'**
   String get splashInitializing;
+
+  /// Mensaje del aviso descartable
+  ///
+  /// In es, this message translates to:
+  /// **'Ya está disponible la versión {version}. Te recomendamos actualizar.'**
+  String updateAvailableMessage(String version);
+
+  /// Título del aviso descartable de actualización
+  ///
+  /// In es, this message translates to:
+  /// **'Hay una versión nueva'**
+  String get updateAvailableTitle;
+
+  /// Botón que abre la tienda para actualizar
+  ///
+  /// In es, this message translates to:
+  /// **'Actualizar'**
+  String get updateButton;
+
+  /// Botón para descartar el aviso de actualización
+  ///
+  /// In es, this message translates to:
+  /// **'Ahora no'**
+  String get updateLater;
+
+  /// Mensaje de actualización obligatoria
+  ///
+  /// In es, this message translates to:
+  /// **'Hay una versión más reciente de la aplicación ({version}). Debes actualizar para seguir usándola.'**
+  String updateRequiredMessage(String version);
+
+  /// Título de la pantalla bloqueante de actualización
+  ///
+  /// In es, this message translates to:
+  /// **'Actualización necesaria'**
+  String get updateRequiredTitle;
+
+  /// Error al abrir el enlace de la tienda
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir la tienda.'**
+  String get updateStoreError;
+
+  /// Título de la fila de tema en Ajustes
+  ///
+  /// In es, this message translates to:
+  /// **'Tema'**
+  String get settingsTheme;
+
+  /// Opción de tema: seguir al del dispositivo
+  ///
+  /// In es, this message translates to:
+  /// **'Automático (sistema)'**
+  String get settingsThemeSystem;
+
+  /// Opción de tema claro
+  ///
+  /// In es, this message translates to:
+  /// **'Claro'**
+  String get settingsThemeLight;
+
+  /// Opción de tema oscuro
+  ///
+  /// In es, this message translates to:
+  /// **'Oscuro'**
+  String get settingsThemeDark;
+
+  /// Opción de idioma: seguir al del dispositivo
+  ///
+  /// In es, this message translates to:
+  /// **'Automático (sistema)'**
+  String get settingsLanguageSystem;
+
+  /// Opción de idioma castellano
+  ///
+  /// In es, this message translates to:
+  /// **'Castellano'**
+  String get settingsLanguageSpanish;
+
+  /// Opción de idioma valenciano
+  ///
+  /// In es, this message translates to:
+  /// **'Valencià'**
+  String get settingsLanguageValencian;
+
+  /// Fila de ciudad en Acerca de
+  ///
+  /// In es, this message translates to:
+  /// **'Ciudad'**
+  String get settingsCity;
+
+  /// Fila del sistema operativo en Acerca de
+  ///
+  /// In es, this message translates to:
+  /// **'Sistema'**
+  String get settingsPlatform;
+
+  /// Error al abrir términos o privacidad
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudo abrir el enlace'**
+  String get settingsLinkError;
+
+  /// Subtítulo de la fila de tema
+  ///
+  /// In es, this message translates to:
+  /// **'Elige el aspecto de la aplicación'**
+  String get settingsThemeSubtitle;
+
+  /// Error al finalizar el uso con la puerta abierta (DOOR_OPEN)
+  ///
+  /// In es, this message translates to:
+  /// **'Cierra la puerta para poder finalizar el uso'**
+  String get activeFinishDoorOpen;
+
+  /// El titular no tiene la cuenta activada (ACCOUNT_NOT_ACTIVE)
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta no está activa en el servicio. Contacta con atención al usuario.'**
+  String get errorAccountNotActive;
+
+  /// El titular tiene una sanción vigente (ACCOUNT_SUSPENDED)
+  ///
+  /// In es, this message translates to:
+  /// **'Tu cuenta está suspendida temporalmente. No puedes reservar hasta que termine la sanción.'**
+  String get errorAccountSuspended;
+
+  /// La petición no ha llegado al servidor (NETWORK_ERROR)
+  ///
+  /// In es, this message translates to:
+  /// **'No hay conexión con el servidor. Comprueba tu conexión e inténtalo de nuevo.'**
+  String get errorNetwork;
+
+  /// Aparcamiento en mantenimiento o fuera de línea (PARKING_NOT_OPERATIONAL)
+  ///
+  /// In es, this message translates to:
+  /// **'Este aparcamiento no está operativo en este momento'**
+  String get errorParkingNotOperational;
+
+  /// Límite de intentos superado (TOO_MANY_ATTEMPTS)
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos. Espera unos minutos y vuelve a intentarlo.'**
+  String get errorTooManyAttempts;
+
+  /// El servidor rechaza la contraseña por no cumplir la política (WEAK_PASSWORD)
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña debe tener al menos 8 caracteres, una mayúscula, un número y un carácter especial'**
+  String get errorWeakPassword;
+
+  /// Cambio de contraseña: las credenciales del formulario no valen (INVALID_CREDENTIALS)
+  ///
+  /// In es, this message translates to:
+  /// **'El email o la contraseña actual no son correctos'**
+  String get changePasswordInvalidCredentials;
+
+  /// Baja de la cuenta: las credenciales del formulario no valen (INVALID_CREDENTIALS)
+  ///
+  /// In es, this message translates to:
+  /// **'El email o la contraseña no son correctos'**
+  String get deleteUserInvalidCredentials;
+
+  /// Baja de la cuenta con una reserva en curso (RESERVATION_CONFLICT)
+  ///
+  /// In es, this message translates to:
+  /// **'Finaliza o cancela tu reserva antes de eliminar la cuenta'**
+  String get deleteUserActiveReservation;
+
+  /// Título del aviso en el login cuando la app cerró la sesión porque la reserva caducó sin abrir la puerta
+  ///
+  /// In es, this message translates to:
+  /// **'Reserva caducada'**
+  String get loginNoticeReservationExpiredTitle;
+
+  /// Aviso en el login: reserva caducada y cuenta suspendida hasta una fecha y hora ya formateadas
+  ///
+  /// In es, this message translates to:
+  /// **'Tu reserva ha caducado porque no se abrió la puerta a tiempo. Tu cuenta queda inactiva hasta el {date}.'**
+  String loginNoticeReservationExpiredUntil(String date);
+
+  /// Aviso en el login: reserva caducada y cuenta suspendida sin fecha de fin conocida
+  ///
+  /// In es, this message translates to:
+  /// **'Tu reserva ha caducado porque no se abrió la puerta a tiempo. Tu cuenta ha quedado inactiva.'**
+  String get loginNoticeReservationExpired;
+
+  /// Aviso en el login: reserva caducada, sin sanción sobre la cuenta (o sin poder saberlo)
+  ///
+  /// In es, this message translates to:
+  /// **'Tu reserva ha caducado porque no se abrió la puerta a tiempo.'**
+  String get loginNoticeReservationExpiredPlain;
+
+  /// Botón que cierra el aviso del login
+  ///
+  /// In es, this message translates to:
+  /// **'Entendido'**
+  String get loginNoticeAccept;
+
+  /// Título cuando falla la carga de aparcamientos
+  ///
+  /// In es, this message translates to:
+  /// **'No se han podido cargar los aparcamientos'**
+  String get parkingsLoadErrorTitle;
+
+  /// Subtítulo cuando falla la carga de aparcamientos
+  ///
+  /// In es, this message translates to:
+  /// **'Comprueba tu conexión e inténtalo de nuevo.'**
+  String get parkingsLoadErrorSubtitle;
+
+  /// Botón para volver a cargar los aparcamientos
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get parkingsLoadErrorRetry;
+
+  /// Título cuando la cuenta atrás de la reserva ha llegado a cero
+  ///
+  /// In es, this message translates to:
+  /// **'Reserva vencida'**
+  String get activeReservationOverTitle;
+
+  /// Se está consultando al servidor si la reserva ha caducado
+  ///
+  /// In es, this message translates to:
+  /// **'Comprobando con el servidor…'**
+  String get activeReservationOverChecking;
+
+  /// No se puede consultar al servidor si la reserva ha caducado
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Se volverá a comprobar en cuanto haya cobertura.'**
+  String get activeReservationOverOffline;
+
+  /// Título de la confirmación antes de finalizar el uso
+  ///
+  /// In es, this message translates to:
+  /// **'¿Finalizar el uso?'**
+  String get activeFinishConfirmTitle;
+
+  /// Cuerpo de la confirmación antes de finalizar el uso
+  ///
+  /// In es, this message translates to:
+  /// **'Se abrirá la puerta para que retires tu vehículo.'**
+  String get activeFinishConfirmBody;
+
+  /// Botón para no finalizar el uso
+  ///
+  /// In es, this message translates to:
+  /// **'Seguir usando'**
+  String get activeFinishKeepUsing;
+
+  /// Botón que confirma la retirada del vehículo y finaliza el uso
+  ///
+  /// In es, this message translates to:
+  /// **'He retirado mi vehículo'**
+  String get activeFinishVehicleRemoved;
+
+  /// Aviso tras crear la cuenta
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta creada correctamente'**
+  String get createUserSuccess;
+
+  /// Aviso tras cambiar la contraseña
+  ///
+  /// In es, this message translates to:
+  /// **'Contraseña cambiada correctamente'**
+  String get changePasswordSuccess;
+
+  /// Aviso tras eliminar la cuenta
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta eliminada correctamente'**
+  String get deleteUserSuccess;
+
+  /// Error EMAIL_TAKEN
+  ///
+  /// In es, this message translates to:
+  /// **'Ya existe una cuenta con ese correo'**
+  String get errorEmailTaken;
+
+  /// Error INVALID_EMAIL
+  ///
+  /// In es, this message translates to:
+  /// **'El correo no es válido'**
+  String get errorInvalidEmail;
+
+  /// Error PASSWORD_MISMATCH
+  ///
+  /// In es, this message translates to:
+  /// **'Las contraseñas no coinciden'**
+  String get errorPasswordMismatch;
+
+  /// Error SAME_PASSWORD
+  ///
+  /// In es, this message translates to:
+  /// **'La contraseña nueva debe ser distinta de la actual'**
+  String get errorSamePassword;
+
+  /// Error REGISTRATION_CLOSED
+  ///
+  /// In es, this message translates to:
+  /// **'El alta en este servicio no se hace desde la app'**
+  String get errorRegistrationClosed;
+
+  /// Error VALIDATION_ERROR
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa los datos introducidos'**
+  String get errorValidation;
+
+  /// Error sin mensaje propio
+  ///
+  /// In es, this message translates to:
+  /// **'Ha ocurrido un error. Inténtalo de nuevo.'**
+  String get errorGeneric;
 }
 
 class _AppLocalizationsDelegate

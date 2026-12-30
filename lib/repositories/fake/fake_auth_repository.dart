@@ -99,6 +99,30 @@ class FakeAuthRepository implements AuthRepository {
     // El contrato responde 202 siempre, sin revelar si el email existe.
   }
 
+  /// Sin correo de verdad no hay código que comprobar: vale cualquiera que
+  /// no esté vacío.
+  @override
+  Future<void> resetPassword({
+    required String token,
+    required String newPassword,
+  }) async {
+    await Future<void>.delayed(_backend.latency);
+
+    if (token.trim().isEmpty) {
+      throw const RepositoryException(
+        RepositoryErrorCodes.invalidCredentials,
+        'El código no es válido o ha caducado.',
+      );
+    }
+    if (newPassword.length < AppConstants.minPasswordLength ||
+        !_isStrongPassword(newPassword)) {
+      throw const RepositoryException(
+        RepositoryErrorCodes.weakPassword,
+        'La contraseña debe contener al menos una letra y un número.',
+      );
+    }
+  }
+
   @override
   Future<void> logout() async {
     await Future<void>.delayed(_backend.latency);

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import 'package:aparcabicis4/l10n/l10n.dart';
 import '../../providers/auth_provider.dart';
+import '../../utils/api_error_messages.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 import '../../utils/platform_icons.dart';
@@ -40,11 +41,14 @@ class _CreateUserScreenState extends State<CreateUserScreen> {
 
       if (mounted) {
         if (result['success']) {
-          AppHelpers.showSuccessSnackBar(context, result['message']);
+          AppHelpers.showSuccessSnackBar(context, context.l10n.createUserSuccess);
           await Future.delayed(const Duration(milliseconds: 1500));
           NavigationService.pop();
         } else {
-          AppHelpers.showErrorSnackBar(context, result['message']);
+          AppHelpers.showErrorSnackBar(
+            context,
+            accountErrorMessage(context, result['code'] as String?),
+          );
         }
       }
     } catch (e) {

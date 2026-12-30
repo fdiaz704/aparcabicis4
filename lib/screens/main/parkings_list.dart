@@ -5,9 +5,11 @@ import 'package:lucide_flutter/lucide_flutter.dart';
 import 'package:aparcabicis4/l10n/l10n.dart';
 import '../../providers/parkings_provider.dart';
 import '../../providers/reservations_provider.dart';
+import '../../services/diagnostics_log.dart';
 import '../../utils/constants.dart';
 import '../../utils/platform_widgets.dart';
 import '../../widgets/parking_card.dart';
+import '../../widgets/parkings_load_error.dart';
 
 class ParkingsList extends StatefulWidget {
   const ParkingsList({super.key});
@@ -37,6 +39,7 @@ class _ParkingsListState extends State<ParkingsList> {
   Widget build(BuildContext context) {
     return Consumer2<ParkingsProvider, ReservationsProvider>(
       builder: (context, parkingsProvider, reservationsProvider, child) {
+        DiagLog.count('lista.build');
 
         final filteredParkings = parkingsProvider.getFilteredParkings();
         final activeFilterCount = parkingsProvider.getActiveFilterCount();
@@ -180,7 +183,9 @@ class _ParkingsListState extends State<ParkingsList> {
             
             // Parkings List
             Expanded(
-              child: filteredParkings.isEmpty
+              child: parkingsProvider.loadFailed && parkingsProvider.parkings.isEmpty
+                  ? const Center(child: ParkingsLoadError())
+                  : filteredParkings.isEmpty
                   ? _buildEmptyState()
                   : ListView.builder(
                       padding: const EdgeInsets.all(AppSpacing.md),
@@ -360,6 +365,16 @@ class _ParkingsListState extends State<ParkingsList> {
                                   value: 'availability',
                                   activeColor: AppColors.primary,
                                 ),
+                                // Orden por cercanía (RF-2.7). Solo se ofrece si
+                                // ya conocemos la posición del usuario.
+                                if (parkingsProvider.userLocation != null)
+                                  RadioListTile<String>(
+                                    title: Text(
+                                      context.l10n.parkingsListSortDistance,
+                                    ),
+                                    value: 'distance',
+                                    activeColor: AppColors.primary,
+                                  ),
                               ],
                             ),
                           ),

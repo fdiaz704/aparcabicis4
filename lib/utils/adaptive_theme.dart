@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
-import 'dart:io';
 import 'constants.dart';
+import 'app_platform.dart';
 
 /// Adaptive theme system that provides native theming for both iOS and Android
 class AdaptiveTheme {
@@ -21,6 +21,15 @@ class AdaptiveTheme {
     return ThemeData(
       colorScheme: colorScheme,
       useMaterial3: true,
+
+      // Sin `pageTransitionsTheme` propio: el de Flutter ya da en iOS la
+      // transición lateral con deslizar desde el borde para volver, y no se
+      // toca la de Android (test/ios_root_test.dart lo vigila).
+      // Los widgets Cupertino de las ramas de iOS (botones, interruptores,
+      // diálogos) toman de aquí sus colores y tipografía.
+      cupertinoOverrideTheme: getCupertinoTheme(
+        brightness: isDark ? Brightness.dark : Brightness.light,
+      ),
       
       // App Bar Theme
       appBarTheme: AppBarTheme(
@@ -178,52 +187,51 @@ class AdaptiveTheme {
     );
   }
 
-  /// Get the appropriate Cupertino theme data for iOS
-  static CupertinoThemeData getCupertinoTheme({bool isDark = false}) {
+  /// Tema de los widgets Cupertino, que la raíz Material les pasa con
+  /// `cupertinoOverrideTheme`. Los colores se dejan **dinámicos**
+  /// (`CupertinoDynamicColor`, sin `.color`/`.darkColor`): se resuelven contra
+  /// el [brightness] del tema en el que caen.
+  static CupertinoThemeData getCupertinoTheme({Brightness? brightness}) {
     return CupertinoThemeData(
-      brightness: isDark ? Brightness.dark : Brightness.light,
+      brightness: brightness,
       primaryColor: AppColors.primary,
       primaryContrastingColor: Colors.white,
-      scaffoldBackgroundColor: isDark 
-          ? CupertinoColors.systemBackground.darkColor
-          : CupertinoColors.systemBackground.color,
-      
-      textTheme: CupertinoTextThemeData(
+      scaffoldBackgroundColor: CupertinoColors.systemBackground,
+
+      textTheme: const CupertinoTextThemeData(
         primaryColor: AppColors.primary,
         textStyle: TextStyle(
-          color: isDark ? CupertinoColors.label.darkColor : CupertinoColors.label.color,
+          color: CupertinoColors.label,
           fontSize: 16,
         ),
-        actionTextStyle: const TextStyle(
+        actionTextStyle: TextStyle(
           color: AppColors.primary,
           fontSize: 16,
           fontWeight: FontWeight.w500,
         ),
         tabLabelTextStyle: TextStyle(
-          color: isDark ? CupertinoColors.label.darkColor : CupertinoColors.label.color,
+          color: CupertinoColors.label,
           fontSize: 12,
         ),
         navTitleTextStyle: TextStyle(
-          color: isDark ? CupertinoColors.label.darkColor : CupertinoColors.label.color,
+          color: CupertinoColors.label,
           fontSize: 17,
           fontWeight: FontWeight.w600,
         ),
         navLargeTitleTextStyle: TextStyle(
-          color: isDark ? CupertinoColors.label.darkColor : CupertinoColors.label.color,
+          color: CupertinoColors.label,
           fontSize: 34,
           fontWeight: FontWeight.bold,
         ),
       ),
-      
-      barBackgroundColor: isDark 
-          ? CupertinoColors.systemBackground.darkColor
-          : CupertinoColors.systemBackground.color,
+
+      barBackgroundColor: CupertinoColors.systemBackground,
     );
   }
 
   /// Get system overlay style for status bar
   static SystemUiOverlayStyle getSystemOverlayStyle({bool isDark = false}) {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       return isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
     } else {
       return SystemUiOverlayStyle(
@@ -245,7 +253,7 @@ class AdaptiveTheme {
   static AdaptiveColors getAdaptiveColors(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       return AdaptiveColors(
         primary: AppColors.primary,
         background: isDark 

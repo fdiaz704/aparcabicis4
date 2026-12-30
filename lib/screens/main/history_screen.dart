@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -12,6 +11,7 @@ import '../../utils/platform_icons.dart';
 import '../../utils/platform_widgets.dart';
 import '../../widgets/stat_card.dart';
 import '../../widgets/history_card.dart';
+import '../../utils/app_platform.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -56,7 +56,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     crossAxisCount: 2,
-                    childAspectRatio: Platform.isIOS ? 1.0 : 1.2,
+                    childAspectRatio: AppPlatform.isIOS ? 1.0 : 1.2,
                     crossAxisSpacing: AppSpacing.sm,
                     mainAxisSpacing: AppSpacing.sm,
                     children: [
@@ -271,12 +271,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
         case 'date_asc':
           return a.startTime.compareTo(b.startTime);
         case 'duration_desc':
-          final aDuration = a.endTime?.difference(a.startTime) ?? Duration.zero;
-          final bDuration = b.endTime?.difference(b.startTime) ?? Duration.zero;
+          final aDuration = a.usageDuration ?? Duration.zero;
+          final bDuration = b.usageDuration ?? Duration.zero;
           return bDuration.compareTo(aDuration);
         case 'duration_asc':
-          final aDuration = a.endTime?.difference(a.startTime) ?? Duration.zero;
-          final bDuration = b.endTime?.difference(b.startTime) ?? Duration.zero;
+          final aDuration = a.usageDuration ?? Duration.zero;
+          final bDuration = b.usageDuration ?? Duration.zero;
           return aDuration.compareTo(bDuration);
         default:
           return b.startTime.compareTo(a.startTime);
@@ -359,7 +359,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Widget _buildReservationDetailsSheet(Reservation record) {
-    final duration = record.endTime?.difference(record.startTime);
+    final duration = record.usageDuration;
     
     return Container(
       padding: const EdgeInsets.all(AppSpacing.lg),
@@ -384,7 +384,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           
           // Parking Info
           _buildDetailRow(context.l10n.historyLabelParking, record.parkingName, PlatformIcons.bike),
-          _buildDetailRow(context.l10n.historyLabelDate, AppHelpers.formatDateTime(record.startTime), PlatformIcons.calendar),
+          _buildDetailRow(context.l10n.historyLabelDate, AppHelpers.formatDateTime(record.startTime, locale: context.l10n.localeName), PlatformIcons.calendar),
 
           if (duration != null)
             _buildDetailRow(context.l10n.historyLabelDuration, AppHelpers.formatDuration(duration), PlatformIcons.clock),

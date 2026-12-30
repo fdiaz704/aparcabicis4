@@ -20,10 +20,19 @@ const CityConfig demoCity = CityConfig(
   ),
   storeIds: CityStoreIds(
     androidPackageId: 'com.r3recymed.aparcabicis.demo',
-    iosAppStoreId: '0000000000',
+    iosAppStoreId: CityConfig.placeholderAppStoreId,
   ),
   termsUrl: 'https://aparcabicis4.example/demo/terminos',
   privacyUrl: 'https://aparcabicis4.example/demo/privacidad',
+  // Datos de contacto ficticios: la ciudad demo no es un despliegue real.
+  supportPhone: CityConfig.placeholderSupportPhone,
+  supportEmail: 'soporte@aparcabicis4.example',
+  office: CityOffice(
+    name: 'Aparcabicis S.L.',
+    street: 'Calle Mayor, 123',
+    cityLine: '28001 Madrid, España',
+  ),
+  isDemo: true,
   supportedLocales: [Locale('es'), Locale('ca')],
   seedParkings: _demoSeedParkings,
 );

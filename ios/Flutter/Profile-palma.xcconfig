@@ -1,0 +1,5 @@
+// ios/Flutter/Profile-palma.xcconfig
+// Generado por tool/ios_flavors.rb. No editar a mano.
+#include? "Pods/Target Support Files/Pods-Runner/Pods-Runner.profile-palma.xcconfig"
+#include "Generated.xcconfig"
+#include? "Secrets.xcconfig"

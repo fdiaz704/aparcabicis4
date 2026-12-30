@@ -63,6 +63,16 @@ cp android/secrets.properties.example android/secrets.properties
 `android/app/build.gradle.kts` lee ese fichero y lo inyecta en `AndroidManifest.xml` mediante
 `manifestPlaceholders` (`${MAPS_API_KEY}`).
 
+Si la clave ya está en otro proyecto de tu equipo, este comando la copia a
+`android/secrets.properties` sin mostrarla (pregunta la carpeta del otro proyecto, o el fichero que la contiene):
+
+```bash
+dart run tool/maps_key_from_project.dart
+```
+
+Si la clave falta o no tiene forma de clave de Google, el build lo avisa
+(`AVISO: MAPS_API_KEY…`) y el mapa sale en blanco.
+
 **iOS** — copia la plantilla y rellena la clave:
 
 ```bash

@@ -6,6 +6,7 @@ import '../models/parking.dart';
 import '../providers/parkings_provider.dart';
 import '../providers/reservations_provider.dart';
 import '../repositories/repository_exception.dart';
+import '../utils/api_error_messages.dart';
 import '../utils/constants.dart';
 import '../utils/helpers.dart';
 import '../utils/platform_icons.dart';
@@ -138,7 +139,9 @@ class ParkingCard extends StatelessWidget {
                     
                     // Reserve Button
                     ElevatedButton(
-                      onPressed: canReserve ? () => _handleReserve(context, reservationsProvider) : null,
+                      onPressed: canReserve && !reservationsProvider.isCreatingReservation
+                          ? () => _handleReserve(context, reservationsProvider)
+                          : null,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: canReserve ? AppColors.primary : Colors.grey,
                         foregroundColor: Colors.white,
@@ -182,6 +185,9 @@ class ParkingCard extends StatelessWidget {
       return;
     }
 
+    // Doble toque: la primera petición sigue en vuelo.
+    if (reservationsProvider.isCreatingReservation) return;
+
     // Reserva directa, sin modal de confirmación. La ocupación de plazas la
     // calcula el backend, así que solo resincronizamos al terminar.
     final parkingsProvider = context.read<ParkingsProvider>();
@@ -210,7 +216,8 @@ class ParkingCard extends StatelessWidget {
       RepositoryErrorCodes.parkingFull => context.l10n.parkingCardNoSpotsAvailable,
       RepositoryErrorCodes.reservationConflict =>
         context.l10n.parkingCardAlreadyReserved,
-      _ => context.l10n.parkingCardReservationError,
+      _ => apiErrorMessage(context, code) ??
+          context.l10n.parkingCardReservationError,
     };
   }
 

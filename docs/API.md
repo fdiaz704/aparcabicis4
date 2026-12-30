@@ -348,8 +348,9 @@ Si la reserva de 30 min expira sin abrir puerta, el temporizador llama automáti
 - **Google Maps** (`google_maps_flutter`): render del mapa y marcadores en
   `bike_stations_map.dart` y `active_reservation_screen.dart`. Requiere API key
   (ver `README.md` → *Configurar Google Maps*).
-- **Llamada de teléfono de soporte** (`url_launcher`): abre `tel:+34900000000`
-  (`AppConstants.supportPhone`) desde Ajustes / helpers. No es un endpoint HTTP.
+- **Llamada de teléfono de soporte** (`url_launcher`): abre `tel:` con el número de
+  la ciudad (`CityConfig.supportPhone`, hoy de relleno) desde el aviso de puerta no
+  disponible. Ajustes marca todavía un número propio escrito en el código. No es un endpoint HTTP.
 
 ## Resumen de brechas frente al .docx (sección 4)
 

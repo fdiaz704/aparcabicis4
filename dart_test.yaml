@@ -1,0 +1,4 @@
+# dart_test.yaml
+tags:
+  # Pruebas contra una API real; se saltan solas si falta API_BASE_URL.
+  integration:

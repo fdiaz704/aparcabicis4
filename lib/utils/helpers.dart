@@ -3,8 +3,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:async';
-import 'dart:io';
+import '../services/diagnostics_log.dart';
 import 'platform_widgets.dart';
+import 'app_platform.dart';
 
 class AppHelpers {
   // Email validation
@@ -42,19 +43,34 @@ class AppHelpers {
     }
   }
 
+  /// Minutos en forma corta y sin idioma: «45 min», «14 h», «1 h 30 min».
+  /// Para los tiempos del servicio (ventana de reserva, uso máximo) que se
+  /// insertan en los textos de ayuda.
+  static String formatMinutesCompact(int minutes) {
+    final hours = minutes ~/ 60;
+    final rest = minutes % 60;
+    if (hours == 0) return '$rest min';
+    if (rest == 0) return '$hours h';
+    return '$hours h $rest min';
+  }
+
+  // Las fechas llegan del servidor en UTC: todos los formateadores las pasan
+  // a la hora del móvil. [locale] es el idioma de la app (`context.l10n
+  // .localeName`); sin él se usa el del sistema.
+
   // Format date for display
-  static String formatDate(DateTime date) {
-    return DateFormat('dd MMM yyyy, HH:mm', 'es_ES').format(date);
+  static String formatDate(DateTime date, {String? locale}) {
+    return DateFormat('dd MMM yyyy, HH:mm', locale).format(date.toLocal());
   }
 
   // Format date for display (short version)
-  static String formatDateShort(DateTime date) {
-    return DateFormat('dd/MM/yyyy', 'es_ES').format(date);
+  static String formatDateShort(DateTime date, {String? locale}) {
+    return DateFormat('dd/MM/yyyy', locale).format(date.toLocal());
   }
 
   // Format month and year
-  static String formatMonthYear(DateTime date) {
-    return DateFormat('MMMM yyyy', 'es_ES').format(date);
+  static String formatMonthYear(DateTime date, {String? locale}) {
+    return DateFormat('MMMM yyyy', locale).format(date.toLocal());
   }
 
   // Show adaptive snackbar/toast with message
@@ -63,11 +79,12 @@ class AppHelpers {
     Duration? duration,
     SnackBarAction? action,
   }) {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       // Use iOS-style banner notification
       _showIOSBanner(context, message, backgroundColor, duration);
     } else {
       // Use Android SnackBar
+      DiagLog.log('aviso inferior: se muestra');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(message),
@@ -176,18 +193,26 @@ class AppHelpers {
     );
   }
 
-  // Launch phone call
-  static Future<void> launchPhoneCall(String phoneNumber) async {
-    final Uri phoneUri = Uri.parse(phoneNumber);
+  /// Abre una URI fuera de la app. Es `launchUrl` salvo en los tests, que lo
+  /// sustituyen porque no hay plataforma que atienda al plugin.
+  @visibleForTesting
+  static Future<bool> Function(Uri uri) urlOpener = launchUrl;
+
+  /// Abre el marcador del teléfono con [phoneNumber] (sin el esquema `tel:`).
+  /// Devuelve `false` si el sistema no ha podido abrirlo, en vez de lanzar,
+  /// para que quien llama enseñe el número y el usuario lo marque a mano.
+  ///
+  /// No se pregunta antes con `canLaunchUrl`: en Android 11+ responde `false`
+  /// si el manifiesto no declara la consulta exacta en `<queries>`, aunque el
+  /// marcador exista, y la llamada se perdía sin intentarla.
+  static Future<bool> launchPhoneCall(String phoneNumber) async {
+    final phoneUri = Uri(scheme: 'tel', path: phoneNumber);
     try {
-      if (await canLaunchUrl(phoneUri)) {
-        await launchUrl(phoneUri);
-      } else {
-        throw 'No se puede realizar la llamada';
-      }
-    } catch (e) {
+      return await urlOpener(phoneUri);
+    } on Exception catch (e) {
+      // url_launcher lanza PlatformException si ninguna app atiende `tel:`.
       debugPrint('Error launching phone call: $e');
-      throw 'Error al intentar realizar la llamada';
+      return false;
     }
   }
 
@@ -257,7 +282,7 @@ class AppHelpers {
     return '${text.substring(0, maxLength)}...';
   }
 
-  // Get distance text (mock implementation)
+  // Formatea una distancia en metros para la UI (m / km).
   static String getDistanceText(double distance) {
     if (distance < 1000) {
       return '${distance.round()}m';
@@ -309,8 +334,8 @@ class AppHelpers {
   }
 
   // Format date and time for display
-  static String formatDateTime(DateTime dateTime) {
-    final formatter = DateFormat('dd/MM/yyyy HH:mm', 'es_ES');
-    return formatter.format(dateTime);
+  static String formatDateTime(DateTime dateTime, {String? locale}) {
+    final formatter = DateFormat('dd/MM/yyyy HH:mm', locale);
+    return formatter.format(dateTime.toLocal());
   }
 }

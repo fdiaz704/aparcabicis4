@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'dart:io';
 import 'constants.dart';
 import 'platform_icons.dart';
 import 'platform_haptics.dart';
+import 'app_platform.dart';
 
 /// Platform-adaptive widgets that provide native look and feel on both iOS and Android
 class PlatformWidgets {
@@ -20,7 +20,7 @@ class PlatformWidgets {
 
     if (!context.mounted) return null;
 
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       // Use centered modal dialog for iOS
       return showDialog<T>(
         context: context,
@@ -67,7 +67,7 @@ class PlatformWidgets {
     String cancelText = 'Cancelar',
     bool isDestructive = false,
   }) async {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       final result = await showCupertinoDialog<bool>(
         context: context,
         builder: (context) => CupertinoAlertDialog(
@@ -123,7 +123,7 @@ class PlatformWidgets {
   }) {
     final color = activeColor ?? AppColors.primary;
     
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       return Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.md,
@@ -188,7 +188,7 @@ class PlatformWidgets {
   }) {
     final color = activeColor ?? AppColors.primary;
     
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       final isSelected = value == groupValue;
       return GestureDetector(
         onTap: () => onChanged(value),
@@ -252,7 +252,7 @@ class PlatformWidgets {
     Widget? trailing,
     VoidCallback? onTap,
   }) {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       return GestureDetector(
         onTap: onTap,
         child: Container(
@@ -315,7 +315,7 @@ class PlatformWidgets {
 
   /// Creates an adaptive close button for modals
   static Widget buildAdaptiveCloseButton(BuildContext context) {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       return IconButton(
         onPressed: () => Navigator.of(context).pop(),
         icon: const Icon(CupertinoIcons.xmark),
@@ -332,7 +332,7 @@ class PlatformWidgets {
 
   /// Creates an adaptive back button
   static Widget buildAdaptiveBackButton(BuildContext context) {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       return IconButton(
         onPressed: () => Navigator.of(context).pop(),
         icon: Icon(PlatformIcons.back),
@@ -354,7 +354,7 @@ class PlatformWidgets {
     bool automaticallyImplyLeading = true,
     Color? backgroundColor,
   }) {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       return CupertinoNavigationBar(
         middle: Text(title),
         leading: leading,
@@ -386,7 +386,7 @@ class PlatformWidgets {
     bool isDestructive = false,
     EdgeInsetsGeometry? padding,
   }) {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       return CupertinoButton(
         onPressed: onPressed,
         padding: padding ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -432,7 +432,7 @@ class PlatformWidgets {
     String? Function(String?)? validator,
     void Function(String)? onChanged,
   }) {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       return CupertinoTextField(
         controller: controller,
         placeholder: placeholder,
@@ -474,7 +474,7 @@ class PlatformWidgets {
     Color? color,
     double? size,
   }) {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       return CupertinoActivityIndicator(
         color: color,
         radius: size != null ? size / 2 : 10,
@@ -492,7 +492,7 @@ class PlatformWidgets {
     required Widget child,
     required Future<void> Function() onRefresh,
   }) {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       return CustomScrollView(
         slivers: [
           CupertinoSliverRefreshControl(
@@ -515,7 +515,7 @@ class PlatformWidgets {
     required T? groupValue,
     required ValueChanged<T?> onValueChanged,
   }) {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       return CupertinoSegmentedControl<T>(
         children: children,
         groupValue: groupValue,

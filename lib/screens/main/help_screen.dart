@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 
+import 'package:provider/provider.dart';
+
 import 'package:aparcabicis4/l10n/l10n.dart';
+import '../../config/city_config.dart';
+import '../../providers/session_provider.dart';
 import '../../utils/constants.dart';
+import '../../utils/helpers.dart';
 import '../../services/navigation_service.dart';
 import '../../utils/platform_icons.dart';
 
@@ -13,6 +18,13 @@ class HelpScreen extends StatefulWidget {
 }
 
 class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateMixin {
+  // Los tiempos de la ayuda son los que sirve el backend.
+  int get _windowMin =>
+      context.read<SessionProvider>().params.reservationWindowMin;
+  String get _maxUse => AppHelpers.formatMinutesCompact(
+        context.read<SessionProvider>().params.maxUseMin,
+      );
+
   late TabController _tabController;
 
   @override
@@ -73,7 +85,7 @@ class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateM
           // How to Reserve
           _buildTutorialSection(
             context.l10n.helpReserveTitle,
-            context.l10n.helpReserveContent,
+            context.l10n.helpReserveContent(_windowMin),
             Icons.list_alt,
             AppColors.info,
           ),
@@ -89,7 +101,7 @@ class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateM
           // Active Reservation
           _buildTutorialSection(
             context.l10n.helpActiveTitle,
-            context.l10n.helpActiveContent,
+            context.l10n.helpActiveContent(_windowMin, _maxUse),
             Icons.access_time,
             Colors.orange,
           ),
@@ -126,7 +138,7 @@ class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateM
     final faqs = [
       {
         'question': context.l10n.helpFaq1Question,
-        'answer': context.l10n.helpFaq1Answer,
+        'answer': context.l10n.helpFaq1Answer(_windowMin),
       },
       {
         'question': context.l10n.helpFaq2Question,
@@ -134,11 +146,11 @@ class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateM
       },
       {
         'question': context.l10n.helpFaq3Question,
-        'answer': context.l10n.helpFaq3Answer,
+        'answer': context.l10n.helpFaq3Answer(_maxUse),
       },
       {
         'question': context.l10n.helpFaq4Question,
-        'answer': context.l10n.helpFaq4Answer,
+        'answer': context.l10n.helpFaq4Answer(_windowMin),
       },
       {
         'question': context.l10n.helpFaq5Question,
@@ -194,6 +206,10 @@ class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateM
   }
 
   Widget _buildContactTab() {
+    // Teléfono, correo y oficina son de cada ciudad, no textos traducibles.
+    final city = context.read<CityConfig>();
+    final office = city.office;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
@@ -208,7 +224,7 @@ class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateM
           // Contact Methods
           _buildContactMethod(
             context.l10n.helpContactEmailTitle,
-            context.l10n.helpContactEmailValue,
+            city.supportEmail,
             context.l10n.helpContactEmailDesc,
             Icons.email,
             AppColors.primary,
@@ -216,7 +232,7 @@ class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateM
 
           _buildContactMethod(
             context.l10n.helpContactPhoneTitle,
-            context.l10n.helpContactPhoneValue,
+            city.supportPhone,
             context.l10n.helpContactPhoneDesc,
             Icons.phone,
             Colors.red,
@@ -271,6 +287,7 @@ class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateM
             _rateApp,
           ),
 
+          if (office != null) ...[
           const SizedBox(height: AppSpacing.xl),
 
           // Office Info
@@ -285,9 +302,9 @@ class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateM
                     style: AppTextStyles.heading3,
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  Text(context.l10n.helpOfficeName),
-                  Text(context.l10n.helpOfficeStreet),
-                  Text(context.l10n.helpOfficeCity),
+                  Text(office.name),
+                  Text(office.street),
+                  Text(office.cityLine),
                   const SizedBox(height: AppSpacing.sm),
                   Text(context.l10n.helpOfficeScheduleLabel),
                   Text(context.l10n.helpOfficeWeekdays),
@@ -297,6 +314,7 @@ class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateM
               ),
             ),
           ),
+          ],
         ],
       ),
     );

@@ -43,7 +43,9 @@ class FakeConfigRepository implements ConfigRepository {
       );
     }
 
+    // La reserva primero: consultarla puede caducarla y sancionar.
     final current = await _backend.fetchCurrentReservation();
+    final suspendedUntil = _backend.accountSuspendedUntil;
 
     // Forma exacta de la respuesta de GET /bootstrap (specs/04-API.md).
     final json = <String, dynamic>{
@@ -51,6 +53,10 @@ class FakeConfigRepository implements ConfigRepository {
       'params': _backend.params.toJson(),
       'stats': _backend.stats.toJson(),
       'currentReservation': current?.toJson(),
+      'account': {
+        'status': suspendedUntil == null ? 'active' : 'suspended',
+        'suspendedUntil': suspendedUntil?.toUtc().toIso8601String(),
+      },
     };
     return BootstrapData.fromJson(json);
   }

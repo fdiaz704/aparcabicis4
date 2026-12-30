@@ -7,13 +7,25 @@
   "@activeCancelReservationError": {
     "description": "SnackBar de error al cancelar la reserva"
   },
-  "activeDoorOpenError": "No se ha podido abrir la puerta",
-  "@activeDoorOpenError": {
-    "description": "Error cuando la pasarela no consigue abrir la puerta"
-  },
   "activeDoorOpenedSuccess": "Puerta abierta correctamente",
   "@activeDoorOpenedSuccess": {
     "description": "SnackBar de exito al abrir la puerta"
+  },
+  "activeMapLoading": "Cargando el mapa…",
+  "@activeMapLoading": {
+    "description": "Hueco del mapa de la reserva mientras se piden los aparcamientos"
+  },
+  "activeMapUnavailable": "No se ha podido cargar el mapa",
+  "@activeMapUnavailable": {
+    "description": "Hueco del mapa de la reserva cuando no se han podido traer los aparcamientos"
+  },
+  "activeMapRetry": "Reintentar",
+  "@activeMapRetry": {
+    "description": "Botón para volver a pedir los aparcamientos desde la pantalla de reserva"
+  },
+  "activeDoorOpenError": "No se ha podido abrir la puerta",
+  "@activeDoorOpenError": {
+    "description": "Error cuando la pasarela no consigue abrir la puerta"
   },
   "activeDoorUnavailable": "La puerta no responde. Inténtalo de nuevo o contacta con soporte.",
   "@activeDoorUnavailable": {
@@ -39,17 +51,22 @@
   "@activeInstructionRemoveBelongings": {
     "description": "Paso 1 de finalizacion"
   },
-  "activeInstructionSpotAvailable": "La plaza quedará disponible\npara otros usuarios",
-  "@activeInstructionSpotAvailable": {
-    "description": "Paso 3 de finalizacion"
-  },
   "activeInstructionsInUse": "Puedes abrir y cerrar la puerta tantas veces como necesites durante tu uso.",
   "@activeInstructionsInUse": {
     "description": "Instrucciones cuando la plaza esta en uso"
   },
-  "activeInstructionsReserved": "Abre la puerta para comenzar a usar la plaza. Tienes 30 minutos para llegar.",
+  "activeInstructionSpotAvailable": "La plaza quedará disponible\npara otros usuarios",
+  "@activeInstructionSpotAvailable": {
+    "description": "Paso 3 de finalizacion"
+  },
+  "activeInstructionsReserved": "Abre la puerta para comenzar a usar la plaza. Tienes {minutes} minutos para llegar.",
   "@activeInstructionsReserved": {
-    "description": "Instrucciones cuando la reserva esta activa"
+    "description": "Instrucciones cuando la reserva esta activa",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
   "activeMaxTime": "Tiempo máximo: {time}",
   "@activeMaxTime": {
@@ -100,6 +117,10 @@
   "@biometricEnableAccept": {
     "description": "Botón para activar la biometría"
   },
+  "biometricEnabledSuccess": "Acceso biométrico activado",
+  "@biometricEnabledSuccess": {
+    "description": "Confirmación de biometría activada"
+  },
   "biometricEnableMessage": "La próxima vez podrás restaurar tu sesión con huella o Face ID, sin escribir la contraseña.",
   "@biometricEnableMessage": {
     "description": "Explicación del diálogo de alta de biometría"
@@ -112,13 +133,37 @@
   "@biometricEnableTitle": {
     "description": "Título del diálogo que ofrece activar la biometría"
   },
-  "biometricEnabledSuccess": "Acceso biométrico activado",
-  "@biometricEnabledSuccess": {
-    "description": "Confirmación de biometría activada"
-  },
   "biometricFallbackMessage": "No se pudo verificar tu identidad. Inicia sesión con tu contraseña.",
   "@biometricFallbackMessage": {
     "description": "Mensaje de fallback cuando la biometría falla"
+  },
+  "biometricForgetDevice": "Olvidar este dispositivo",
+  "@biometricForgetDevice": {
+    "description": "Enlace del login que destruye la sesión bloqueada y la biometría"
+  },
+  "biometricForgetDeviceCancel": "Cancelar",
+  "@biometricForgetDeviceCancel": {
+    "description": "Botón cancelar del diálogo de olvidar dispositivo"
+  },
+  "biometricForgetDeviceConfirm": "Olvidar",
+  "@biometricForgetDeviceConfirm": {
+    "description": "Botón de confirmación del diálogo de olvidar dispositivo"
+  },
+  "biometricForgetDeviceDone": "Dispositivo olvidado. Entra con tu contraseña.",
+  "@biometricForgetDeviceDone": {
+    "description": "Aviso tras olvidar el dispositivo"
+  },
+  "biometricForgetDeviceMessage": "Se eliminarán la sesión guardada y el acceso con huella de este dispositivo. Necesitarás tu contraseña para volver a entrar.",
+  "@biometricForgetDeviceMessage": {
+    "description": "Explicación del diálogo de olvidar dispositivo"
+  },
+  "biometricForgetDeviceTitle": "¿Olvidar este dispositivo?",
+  "@biometricForgetDeviceTitle": {
+    "description": "Título del diálogo de olvidar dispositivo"
+  },
+  "biometricLoginButton": "Entrar con huella",
+  "@biometricLoginButton": {
+    "description": "Botón del login que reabre la sesión bloqueada con biometría"
   },
   "biometricPromptReason": "Confirma tu identidad para acceder a Aparcabicis",
   "@biometricPromptReason": {
@@ -286,6 +331,18 @@
   "@deleteUserCancelButton": {
     "description": "Botón cancelar (diálogo y formulario) de eliminar cuenta"
   },
+  "deleteUserConfirmationInvalid": "Debes escribir exactamente \"ELIMINAR\"",
+  "@deleteUserConfirmationInvalid": {
+    "description": "Validación: texto de confirmación incorrecto"
+  },
+  "deleteUserConfirmationLabel": "Escribir \"ELIMINAR\" para confirmar",
+  "@deleteUserConfirmationLabel": {
+    "description": "Etiqueta del campo de texto de confirmación de borrado"
+  },
+  "deleteUserConfirmationRequired": "Por favor escribe ELIMINAR para confirmar",
+  "@deleteUserConfirmationRequired": {
+    "description": "Validación: texto de confirmación vacío"
+  },
   "deleteUserConfirmButton": "Eliminar",
   "@deleteUserConfirmButton": {
     "description": "Botón confirmar del diálogo de eliminar cuenta"
@@ -309,18 +366,6 @@
   "deleteUserConfirmTitle": "¿Estás seguro?",
   "@deleteUserConfirmTitle": {
     "description": "Título del diálogo de confirmación de eliminar cuenta"
-  },
-  "deleteUserConfirmationInvalid": "Debes escribir exactamente \"ELIMINAR\"",
-  "@deleteUserConfirmationInvalid": {
-    "description": "Validación: texto de confirmación incorrecto"
-  },
-  "deleteUserConfirmationLabel": "Escribir \"ELIMINAR\" para confirmar",
-  "@deleteUserConfirmationLabel": {
-    "description": "Etiqueta del campo de texto de confirmación de borrado"
-  },
-  "deleteUserConfirmationRequired": "Por favor escribe ELIMINAR para confirmar",
-  "@deleteUserConfirmationRequired": {
-    "description": "Validación: texto de confirmación vacío"
   },
   "deleteUserEmailHint": "Tu email actual",
   "@deleteUserEmailHint": {
@@ -370,9 +415,17 @@
   "@deleteUserWarning": {
     "description": "Aviso destacado en eliminar cuenta"
   },
-  "helpActiveContent": "Cuando tengas una reserva activa:\n\n• Estado \"Reservada\": Tienes 30 minutos para llegar\n• Estado \"En uso\": Puedes usar la plaza hasta 2 horas\n• Puedes abrir la puerta tantas veces como necesites\n• Finaliza tu uso cuando termines",
+  "helpActiveContent": "Cuando tengas una reserva activa:\n\n• Estado \"Reservada\": Tienes {minutes} minutos para llegar\n• Estado \"En uso\": Puedes usar la plaza hasta {maxUse}\n• Puedes abrir la puerta tantas veces como necesites\n• Finaliza tu uso cuando termines",
   "@helpActiveContent": {
-    "description": "Explicación del estado de reserva activa"
+    "description": "Explicación del estado de reserva activa",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "maxUse": {
+        "type": "String"
+      }
+    }
   },
   "helpActiveTitle": "Reserva activa",
   "@helpActiveTitle": {
@@ -402,10 +455,6 @@
   "@helpContactEmailTitle": {
     "description": "Título del método de contacto por email"
   },
-  "helpContactEmailValue": "soporte@aparcabicis.com",
-  "@helpContactEmailValue": {
-    "description": "Dirección de email de soporte (dato fijo)"
-  },
   "helpContactPhoneDesc": "Disponible 24/7 para emergencias",
   "@helpContactPhoneDesc": {
     "description": "Descripción del teléfono de emergencia"
@@ -413,10 +462,6 @@
   "helpContactPhoneTitle": "Teléfono de emergencia",
   "@helpContactPhoneTitle": {
     "description": "Título del método de contacto por teléfono"
-  },
-  "helpContactPhoneValue": "+34 900 123 456",
-  "@helpContactPhoneValue": {
-    "description": "Número de teléfono de emergencia (dato fijo)"
   },
   "helpContactSocialDesc": "Síguenos para novedades y actualizaciones",
   "@helpContactSocialDesc": {
@@ -454,9 +499,14 @@
   "@helpFaq10Question": {
     "description": "Pregunta FAQ 10"
   },
-  "helpFaq1Answer": "Ve a la sección de Aparcamientos, selecciona un aparcamiento disponible y presiona \"Reservar\". Tendrás 30 minutos para llegar y abrir la puerta.",
+  "helpFaq1Answer": "Ve a la sección de Aparcamientos, selecciona un aparcamiento disponible y presiona \"Reservar\". Tendrás {minutes} minutos para llegar y abrir la puerta.",
   "@helpFaq1Answer": {
-    "description": "Respuesta FAQ 1"
+    "description": "Respuesta FAQ 1",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
   "helpFaq1Question": "¿Cómo reservo una plaza?",
   "@helpFaq1Question": {
@@ -470,17 +520,27 @@
   "@helpFaq2Question": {
     "description": "Pregunta FAQ 2"
   },
-  "helpFaq3Answer": "Puedes usar una plaza por un máximo de 2 horas. El timer comenzará cuando abras la puerta por primera vez.",
+  "helpFaq3Answer": "Puedes usar una plaza por un máximo de {maxUse}. El timer comenzará cuando abras la puerta por primera vez.",
   "@helpFaq3Answer": {
-    "description": "Respuesta FAQ 3"
+    "description": "Respuesta FAQ 3",
+    "placeholders": {
+      "maxUse": {
+        "type": "String"
+      }
+    }
   },
   "helpFaq3Question": "¿Cuánto tiempo puedo usar una plaza?",
   "@helpFaq3Question": {
     "description": "Pregunta FAQ 3"
   },
-  "helpFaq4Answer": "Si no abres la puerta en 30 minutos, tu reserva se cancelará automáticamente y la plaza quedará disponible para otros usuarios.",
+  "helpFaq4Answer": "Si no abres la puerta en {minutes} minutos, tu reserva se cancelará automáticamente y la plaza quedará disponible para otros usuarios.",
   "@helpFaq4Answer": {
-    "description": "Respuesta FAQ 4"
+    "description": "Respuesta FAQ 4",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
   "helpFaq4Question": "¿Qué pasa si no llego a tiempo?",
   "@helpFaq4Question": {
@@ -526,14 +586,6 @@
   "@helpFaq9Question": {
     "description": "Pregunta FAQ 9"
   },
-  "helpOfficeCity": "28001 Madrid, España",
-  "@helpOfficeCity": {
-    "description": "Ciudad de la oficina (dato fijo, sin traducir)"
-  },
-  "helpOfficeName": "Aparcabicis S.L.",
-  "@helpOfficeName": {
-    "description": "Nombre de la empresa (nombre propio, sin traducir)"
-  },
   "helpOfficeSaturday": "Sábados: 10:00 - 14:00",
   "@helpOfficeSaturday": {
     "description": "Horario de sábados"
@@ -541,10 +593,6 @@
   "helpOfficeScheduleLabel": "Horario de atención:",
   "@helpOfficeScheduleLabel": {
     "description": "Etiqueta del horario de atención"
-  },
-  "helpOfficeStreet": "Calle Mayor, 123",
-  "@helpOfficeStreet": {
-    "description": "Dirección de la oficina (dato fijo, sin traducir)"
   },
   "helpOfficeSunday": "Domingos: Cerrado",
   "@helpOfficeSunday": {
@@ -586,9 +634,14 @@
   "@helpReportTitle": {
     "description": "Título de la acción de reportar problema"
   },
-  "helpReserveContent": "1. Ve a la sección \"Aparcamientos\"\n2. Selecciona un aparcamiento disponible\n3. Presiona \"Reservar\"\n4. Tienes 30 minutos para llegar\n5. Abre la puerta para comenzar a usar la plaza",
+  "helpReserveContent": "1. Ve a la sección \"Aparcamientos\"\n2. Selecciona un aparcamiento disponible\n3. Presiona \"Reservar\"\n4. Tienes {minutes} minutos para llegar\n5. Abre la puerta para comenzar a usar la plaza",
   "@helpReserveContent": {
-    "description": "Pasos para hacer una reserva"
+    "description": "Pasos para hacer una reserva",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
   "helpReserveTitle": "Cómo hacer una reserva",
   "@helpReserveTitle": {
@@ -802,7 +855,22 @@
   "@historyTryChangeFilter": {
     "description": "Sugerencia en estado vacio con filtro"
   },
-  "@@locale": "es",
+  "lockMessage": "Desbloquea con tu huella o Face ID para continuar",
+  "@lockMessage": {
+    "description": "Mensaje de la pantalla de bloqueo"
+  },
+  "lockRetry": "Reintentar",
+  "@lockRetry": {
+    "description": "Botón para reintentar el desbloqueo biométrico"
+  },
+  "lockTitle": "App bloqueada",
+  "@lockTitle": {
+    "description": "Título de la pantalla de bloqueo biométrico"
+  },
+  "lockUsePassword": "Usar contraseña",
+  "@lockUsePassword": {
+    "description": "Botón para salir del bloqueo e iniciar sesión con contraseña"
+  },
   "loginEmailHint": "ejemplo@correo.com",
   "@loginEmailHint": {
     "description": "Placeholder del campo email en login"
@@ -930,6 +998,30 @@
       }
     }
   },
+  "mapEtaWarningCancel": "Cancelar",
+  "@mapEtaWarningCancel": {
+    "description": "Cancelar la reserva tras el aviso de ETA"
+  },
+  "mapEtaWarningMessage": "Tardarías unos {minutes} min en llegar, y la reserva solo se mantiene {window} min. ¿Quieres reservar igualmente?",
+  "@mapEtaWarningMessage": {
+    "description": "Explicación del aviso de ETA (HU-4)",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "window": {
+        "type": "int"
+      }
+    }
+  },
+  "mapEtaWarningReserve": "Reservar igualmente",
+  "@mapEtaWarningReserve": {
+    "description": "Confirmar reserva pese al aviso de ETA"
+  },
+  "mapEtaWarningTitle": "Puede que no llegues a tiempo",
+  "@mapEtaWarningTitle": {
+    "description": "Título del aviso de ETA mayor que la ventana"
+  },
   "mapFreeSpots": "{count} plazas libres",
   "@mapFreeSpots": {
     "description": "Fragmento del marcador con plazas libres",
@@ -939,6 +1031,30 @@
       }
     }
   },
+  "mapLocating": "Obteniendo tu ubicación...",
+  "@mapLocating": {
+    "description": "Aviso mientras se obtiene la posición del usuario"
+  },
+  "mapLocationDenied": "Necesitamos tu ubicación para centrar el mapa",
+  "@mapLocationDenied": {
+    "description": "Permiso de ubicación denegado"
+  },
+  "mapLocationDeniedForever": "Permiso de ubicación bloqueado. Actívalo en los ajustes del sistema.",
+  "@mapLocationDeniedForever": {
+    "description": "Permiso denegado permanentemente"
+  },
+  "mapLocationServiceDisabled": "La ubicación del dispositivo está desactivada",
+  "@mapLocationServiceDisabled": {
+    "description": "Servicio de localización apagado"
+  },
+  "mapLocationUnavailable": "No se ha podido obtener tu ubicación",
+  "@mapLocationUnavailable": {
+    "description": "Error genérico al obtener la posición"
+  },
+  "mapNearbyTitle": "Aparcamientos cercanos",
+  "@mapNearbyTitle": {
+    "description": "Título del panel de aparcamientos cercanos"
+  },
   "mapNoSpotsAvailable": "No hay plazas disponibles en este aparcamiento",
   "@mapNoSpotsAvailable": {
     "description": "Error cuando no quedan plazas para reservar"
@@ -946,6 +1062,10 @@
   "mapNotAvailable": "No disponible",
   "@mapNotAvailable": {
     "description": "Botón deshabilitado cuando no hay plazas"
+  },
+  "mapOpenSettings": "Ajustes",
+  "@mapOpenSettings": {
+    "description": "Acción para abrir los ajustes del sistema"
   },
   "mapRemovedFromFavorites": "{name} eliminado de favoritos",
   "@mapRemovedFromFavorites": {
@@ -973,6 +1093,38 @@
   "@mapReserve": {
     "description": "Botón de reservar en la tarjeta del mapa"
   },
+  "mapRouteEta": "{minutes} min en bici · {distance}",
+  "@mapRouteEta": {
+    "description": "ETA y distancia de la ruta",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "mapRouteEtaEstimated": "~{minutes} min en bici · {distance} (estimado)",
+  "@mapRouteEtaEstimated": {
+    "description": "ETA aproximado cuando no hay ruta real de Google",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      },
+      "distance": {
+        "type": "String"
+      }
+    }
+  },
+  "mapRouteNeedsLocation": "Activa tu ubicación para ver la ruta",
+  "@mapRouteNeedsLocation": {
+    "description": "Falta la ubicación para trazar la ruta"
+  },
+  "mapRouteUnavailable": "No se ha podido calcular la ruta",
+  "@mapRouteUnavailable": {
+    "description": "Error al calcular la ruta"
+  },
   "mapSpotsAvailable": "{available} de {total} disponibles",
   "@mapSpotsAvailable": {
     "description": "Etiqueta de disponibilidad en la tarjeta del aparcamiento",
@@ -985,13 +1137,51 @@
       }
     }
   },
+  "notifOverstayBody": "Recoge tu vehículo y finaliza el uso cuanto antes.",
+  "@notifOverstayBody": {
+    "description": "Cuerpo del aviso de exceso de uso"
+  },
+  "notifOverstayTitle": "Has superado el tiempo máximo de uso",
+  "@notifOverstayTitle": {
+    "description": "Título del aviso de exceso de uso"
+  },
+  "notifReservationExpiredBody": "La plaza ha quedado libre para otros usuarios.",
+  "@notifReservationExpiredBody": {
+    "description": "Cuerpo del aviso de reserva vencida"
+  },
+  "notifReservationExpiredTitle": "Tu reserva ha vencido",
+  "@notifReservationExpiredTitle": {
+    "description": "Título del aviso de reserva vencida"
+  },
+  "notifReservationWarningBody": "Tu reserva vence en {minutes} min. Abre la puerta para no perder la plaza.",
+  "@notifReservationWarningBody": {
+    "description": "Cuerpo del aviso de reserva por vencer",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "notifReservationWarningTitle": "Tu reserva está a punto de vencer",
+  "@notifReservationWarningTitle": {
+    "description": "Título del aviso de reserva por vencer"
+  },
+  "notifUseWarningBody": "Quedan {minutes} min de uso. Recoge tu vehículo y finaliza el uso.",
+  "@notifUseWarningBody": {
+    "description": "Cuerpo del aviso de fin de uso",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "notifUseWarningTitle": "Se acaba tu tiempo de uso",
+  "@notifUseWarningTitle": {
+    "description": "Título del aviso de fin de uso"
+  },
   "parkingCardActiveReservation": "Reserva activa",
   "@parkingCardActiveReservation": {
     "description": "Texto del botón cuando hay una reserva activa"
-  },
-  "parkingCardAddFavorite": "Agregar a favoritos",
-  "@parkingCardAddFavorite": {
-    "description": "Tooltip para agregar a favoritos"
   },
   "parkingCardAddedToFavorites": "{name} añadido a favoritos",
   "@parkingCardAddedToFavorites": {
@@ -1001,6 +1191,10 @@
         "type": "String"
       }
     }
+  },
+  "parkingCardAddFavorite": "Agregar a favoritos",
+  "@parkingCardAddFavorite": {
+    "description": "Tooltip para agregar a favoritos"
   },
   "parkingCardAlreadyReserved": "Ya tienes una reserva activa",
   "@parkingCardAlreadyReserved": {
@@ -1014,10 +1208,6 @@
   "@parkingCardNoSpotsAvailable": {
     "description": "Error cuando no hay plazas disponibles"
   },
-  "parkingCardRemoveFavorite": "Quitar de favoritos",
-  "@parkingCardRemoveFavorite": {
-    "description": "Tooltip para quitar de favoritos"
-  },
   "parkingCardRemovedFromFavorites": "{name} eliminado de favoritos",
   "@parkingCardRemovedFromFavorites": {
     "description": "SnackBar al eliminar un aparcamiento de favoritos",
@@ -1026,6 +1216,10 @@
         "type": "String"
       }
     }
+  },
+  "parkingCardRemoveFavorite": "Quitar de favoritos",
+  "@parkingCardRemoveFavorite": {
+    "description": "Tooltip para quitar de favoritos"
   },
   "parkingCardReservationCreated": "Reserva creada exitosamente en {name}",
   "@parkingCardReservationCreated": {
@@ -1117,6 +1311,10 @@
   "parkingsListSortBy": "Ordenar por",
   "@parkingsListSortBy": {
     "description": "Encabezado de opciones de orden"
+  },
+  "parkingsListSortDistance": "Distancia (más cercano)",
+  "@parkingsListSortDistance": {
+    "description": "Opción de orden por distancia"
   },
   "parkingsListSortName": "Nombre (A-Z)",
   "@parkingsListSortName": {
@@ -1261,7 +1459,7 @@
   "@sendPasswordCancelButton": {
     "description": "Botón cancelar en recuperar contraseña"
   },
-  "sendPasswordConfirmationMessage": "Hemos enviado las instrucciones para restablecer tu contraseña a:",
+  "sendPasswordConfirmationMessage": "Hemos enviado un código para restablecer tu contraseña a:",
   "@sendPasswordConfirmationMessage": {
     "description": "Mensaje de confirmación de envío"
   },
@@ -1285,7 +1483,7 @@
   "@sendPasswordError": {
     "description": "SnackBar de error al enviar email de recuperación"
   },
-  "sendPasswordInstructions": "Ingresa tu email y te enviaremos instrucciones para restablecer tu contraseña.",
+  "sendPasswordInstructions": "Ingresa tu email y te enviaremos un código para restablecer tu contraseña.",
   "@sendPasswordInstructions": {
     "description": "Instrucciones del formulario de recuperar contraseña"
   },
@@ -1309,13 +1507,41 @@
   "@sendPasswordTip2": {
     "description": "Instrucción adicional 2"
   },
-  "sendPasswordTip3": "• El enlace expirará en 24 horas",
+  "sendPasswordTip3": "• El código caduca en 1 hora y solo se puede usar una vez",
   "@sendPasswordTip3": {
     "description": "Instrucción adicional 3"
   },
   "sendPasswordTip4": "• Si no recibes el email, puedes enviarlo de nuevo",
   "@sendPasswordTip4": {
     "description": "Instrucción adicional 4"
+  },
+  "sendPasswordHaveCodeButton": "Ya tengo un código",
+  "@sendPasswordHaveCodeButton": {
+    "description": "Botón para pasar a introducir un código ya recibido"
+  },
+  "sendPasswordRequestCodeButton": "Pedir un código",
+  "@sendPasswordRequestCodeButton": {
+    "description": "Botón para volver a pedir el correo de recuperación"
+  },
+  "sendPasswordCodeLabel": "Código recibido",
+  "@sendPasswordCodeLabel": {
+    "description": "Etiqueta del campo del código de recuperación"
+  },
+  "sendPasswordCodeHint": "Pega el código del correo",
+  "@sendPasswordCodeHint": {
+    "description": "Placeholder del campo del código de recuperación"
+  },
+  "sendPasswordCodeRequired": "Por favor ingresa el código del correo",
+  "@sendPasswordCodeRequired": {
+    "description": "Validación: código de recuperación vacío"
+  },
+  "sendPasswordCodeInvalid": "El código no es válido o ha caducado. Pide uno nuevo.",
+  "@sendPasswordCodeInvalid": {
+    "description": "Error: el servidor rechaza el código de recuperación"
+  },
+  "sendPasswordResetSuccess": "Contraseña cambiada. Ya puedes iniciar sesión.",
+  "@sendPasswordResetSuccess": {
+    "description": "SnackBar de éxito al fijar la contraseña con el código"
   },
   "sendPasswordTitle": "Recuperar Contraseña",
   "@sendPasswordTitle": {
@@ -1332,6 +1558,18 @@
   "settingsAppSection": "Configuración de la aplicación",
   "@settingsAppSection": {
     "description": "Encabezado de la sección de ajustes de la app"
+  },
+  "settingsBiometric": "Acceso biométrico",
+  "@settingsBiometric": {
+    "description": "Título del conmutador de biometría en Ajustes"
+  },
+  "settingsBiometricDisabled": "Acceso biométrico desactivado",
+  "@settingsBiometricDisabled": {
+    "description": "Confirmación al desactivar la biometría"
+  },
+  "settingsBiometricSubtitle": "Desbloquear la app con huella o Face ID",
+  "@settingsBiometricSubtitle": {
+    "description": "Subtítulo del conmutador de biometría"
   },
   "settingsCallSupport": "Llamar a soporte",
   "@settingsCallSupport": {
@@ -1358,14 +1596,6 @@
   "@settingsChangePasswordSubtitle": {
     "description": "Subtítulo de la acción cambiar contraseña"
   },
-  "settingsDarkMode": "Modo oscuro",
-  "@settingsDarkMode": {
-    "description": "Título del ajuste de modo oscuro"
-  },
-  "settingsDarkModeSubtitle": "Usar tema oscuro en la aplicación",
-  "@settingsDarkModeSubtitle": {
-    "description": "Subtítulo del ajuste de modo oscuro"
-  },
   "settingsDeleteAccount": "Eliminar cuenta",
   "@settingsDeleteAccount": {
     "description": "Título de la acción eliminar cuenta"
@@ -1378,21 +1608,41 @@
   "@settingsFaq": {
     "description": "Título de la sección de preguntas frecuentes"
   },
-  "settingsFaqAnswer1": "Ve a la sección de Aparcamientos, selecciona un aparcamiento disponible y presiona \"Reservar\". Tendrás 30 minutos para llegar.",
+  "settingsFaqAnswer1": "Ve a la sección de Aparcamientos, selecciona un aparcamiento disponible y presiona \"Reservar\". Tendrás {minutes} minutos para llegar.",
   "@settingsFaqAnswer1": {
-    "description": "Respuesta FAQ 1"
+    "description": "Respuesta FAQ 1",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
-  "settingsFaqAnswer2": "Sí, puedes cancelar tu reserva desde la pantalla de reserva activa antes de 30 minutos desde el momento en que se efectuó la reserva.",
+  "settingsFaqAnswer2": "Sí, puedes cancelar tu reserva desde la pantalla de reserva activa antes de {minutes} minutos desde el momento en que se efectuó la reserva.",
   "@settingsFaqAnswer2": {
-    "description": "Respuesta FAQ 2"
+    "description": "Respuesta FAQ 2",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
-  "settingsFaqAnswer3": "Puedes usar una plaza por un máximo de 14 horas. Después de este tiempo, la plaza se liberará automáticamente.",
+  "settingsFaqAnswer3": "Puedes usar una plaza por un máximo de {maxUse}. Después de este tiempo, la plaza se liberará automáticamente.",
   "@settingsFaqAnswer3": {
-    "description": "Respuesta FAQ 3"
+    "description": "Respuesta FAQ 3",
+    "placeholders": {
+      "maxUse": {
+        "type": "String"
+      }
+    }
   },
-  "settingsFaqAnswer4": "Si no abres la puerta en 30 minutos, tu reserva se cancelará automáticamente y la plaza quedará disponible.",
+  "settingsFaqAnswer4": "Si no abres la puerta en {minutes} minutos, tu reserva se cancelará automáticamente y la plaza quedará disponible.",
   "@settingsFaqAnswer4": {
-    "description": "Respuesta FAQ 4"
+    "description": "Respuesta FAQ 4",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
   },
   "settingsFaqAnswer5": "No, solo puedes tener una reserva activa a la vez. Debes finalizar tu uso actual antes de hacer una nueva reserva.",
   "@settingsFaqAnswer5": {
@@ -1430,25 +1680,17 @@
   "@settingsLanguage": {
     "description": "Título del ajuste de idioma"
   },
-  "settingsLanguageValue": "Español",
-  "@settingsLanguageValue": {
-    "description": "Valor mostrado del idioma seleccionado"
-  },
   "settingsNotifications": "Notificaciones",
   "@settingsNotifications": {
     "description": "Título del ajuste de notificaciones"
   },
-  "settingsNotificationsSubtitle": "Recibir notificaciones de reservas y recordatorios",
+  "settingsNotificationsSubtitle": "Preferencia guardada; los avisos push llegarán próximamente",
   "@settingsNotificationsSubtitle": {
     "description": "Subtítulo del ajuste de notificaciones"
   },
   "settingsPrivacy": "Política de privacidad",
   "@settingsPrivacy": {
     "description": "Título de la acción de política de privacidad"
-  },
-  "settingsPrivacyInDevelopment": "Política de privacidad - Funcionalidad en desarrollo",
-  "@settingsPrivacyInDevelopment": {
-    "description": "Aviso de que la política de privacidad está en desarrollo"
   },
   "settingsPrivacySubtitle": "Información sobre el manejo de tus datos",
   "@settingsPrivacySubtitle": {
@@ -1457,10 +1699,6 @@
   "settingsTerms": "Términos de servicio",
   "@settingsTerms": {
     "description": "Título de la acción de términos de servicio"
-  },
-  "settingsTermsInDevelopment": "Términos de servicio - Funcionalidad en desarrollo",
-  "@settingsTermsInDevelopment": {
-    "description": "Aviso de que los términos de servicio están en desarrollo"
   },
   "settingsTermsSubtitle": "Lee nuestros términos y condiciones",
   "@settingsTermsSubtitle": {
@@ -1485,5 +1723,233 @@
   "splashInitializing": "Inicializando...",
   "@splashInitializing": {
     "description": "Mensaje mostrado en el arranque mientras se inicializa"
+  },
+  "updateAvailableMessage": "Ya está disponible la versión {version}. Te recomendamos actualizar.",
+  "@updateAvailableMessage": {
+    "description": "Mensaje del aviso descartable",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateAvailableTitle": "Hay una versión nueva",
+  "@updateAvailableTitle": {
+    "description": "Título del aviso descartable de actualización"
+  },
+  "updateButton": "Actualizar",
+  "@updateButton": {
+    "description": "Botón que abre la tienda para actualizar"
+  },
+  "updateLater": "Ahora no",
+  "@updateLater": {
+    "description": "Botón para descartar el aviso de actualización"
+  },
+  "updateRequiredMessage": "Hay una versión más reciente de la aplicación ({version}). Debes actualizar para seguir usándola.",
+  "@updateRequiredMessage": {
+    "description": "Mensaje de actualización obligatoria",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateRequiredTitle": "Actualización necesaria",
+  "@updateRequiredTitle": {
+    "description": "Título de la pantalla bloqueante de actualización"
+  },
+  "updateStoreError": "No se pudo abrir la tienda.",
+  "@updateStoreError": {
+    "description": "Error al abrir el enlace de la tienda"
+  },
+  "@@locale": "es",
+  "settingsTheme": "Tema",
+  "@settingsTheme": {
+    "description": "Título de la fila de tema en Ajustes"
+  },
+  "settingsThemeSystem": "Automático (sistema)",
+  "@settingsThemeSystem": {
+    "description": "Opción de tema: seguir al del dispositivo"
+  },
+  "settingsThemeLight": "Claro",
+  "@settingsThemeLight": {
+    "description": "Opción de tema claro"
+  },
+  "settingsThemeDark": "Oscuro",
+  "@settingsThemeDark": {
+    "description": "Opción de tema oscuro"
+  },
+  "settingsLanguageSystem": "Automático (sistema)",
+  "@settingsLanguageSystem": {
+    "description": "Opción de idioma: seguir al del dispositivo"
+  },
+  "settingsLanguageSpanish": "Castellano",
+  "@settingsLanguageSpanish": {
+    "description": "Opción de idioma castellano"
+  },
+  "settingsLanguageValencian": "Valencià",
+  "@settingsLanguageValencian": {
+    "description": "Opción de idioma valenciano"
+  },
+  "settingsCity": "Ciudad",
+  "@settingsCity": {
+    "description": "Fila de ciudad en Acerca de"
+  },
+  "settingsPlatform": "Sistema",
+  "@settingsPlatform": {
+    "description": "Fila del sistema operativo en Acerca de"
+  },
+  "settingsLinkError": "No se pudo abrir el enlace",
+  "@settingsLinkError": {
+    "description": "Error al abrir términos o privacidad"
+  },
+  "settingsThemeSubtitle": "Elige el aspecto de la aplicación",
+  "@settingsThemeSubtitle": {
+    "description": "Subtítulo de la fila de tema"
+  },
+  "activeFinishDoorOpen": "Cierra la puerta para poder finalizar el uso",
+  "@activeFinishDoorOpen": {
+    "description": "Error al finalizar el uso con la puerta abierta (DOOR_OPEN)"
+  },
+  "errorAccountNotActive": "Tu cuenta no está activa en el servicio. Contacta con atención al usuario.",
+  "@errorAccountNotActive": {
+    "description": "El titular no tiene la cuenta activada (ACCOUNT_NOT_ACTIVE)"
+  },
+  "errorAccountSuspended": "Tu cuenta está suspendida temporalmente. No puedes reservar hasta que termine la sanción.",
+  "@errorAccountSuspended": {
+    "description": "El titular tiene una sanción vigente (ACCOUNT_SUSPENDED)"
+  },
+  "errorNetwork": "No hay conexión con el servidor. Comprueba tu conexión e inténtalo de nuevo.",
+  "@errorNetwork": {
+    "description": "La petición no ha llegado al servidor (NETWORK_ERROR)"
+  },
+  "errorParkingNotOperational": "Este aparcamiento no está operativo en este momento",
+  "@errorParkingNotOperational": {
+    "description": "Aparcamiento en mantenimiento o fuera de línea (PARKING_NOT_OPERATIONAL)"
+  },
+  "errorTooManyAttempts": "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.",
+  "@errorTooManyAttempts": {
+    "description": "Límite de intentos superado (TOO_MANY_ATTEMPTS)"
+  },
+  "errorWeakPassword": "La contraseña debe tener al menos 8 caracteres, una mayúscula, un número y un carácter especial",
+  "@errorWeakPassword": {
+    "description": "El servidor rechaza la contraseña por no cumplir la política (WEAK_PASSWORD)"
+  },
+  "changePasswordInvalidCredentials": "El email o la contraseña actual no son correctos",
+  "@changePasswordInvalidCredentials": {
+    "description": "Cambio de contraseña: las credenciales del formulario no valen (INVALID_CREDENTIALS)"
+  },
+  "deleteUserInvalidCredentials": "El email o la contraseña no son correctos",
+  "@deleteUserInvalidCredentials": {
+    "description": "Baja de la cuenta: las credenciales del formulario no valen (INVALID_CREDENTIALS)"
+  },
+  "deleteUserActiveReservation": "Finaliza o cancela tu reserva antes de eliminar la cuenta",
+  "@deleteUserActiveReservation": {
+    "description": "Baja de la cuenta con una reserva en curso (RESERVATION_CONFLICT)"
+  },
+  "loginNoticeReservationExpiredTitle": "Reserva caducada",
+  "@loginNoticeReservationExpiredTitle": {
+    "description": "Título del aviso en el login cuando la app cerró la sesión porque la reserva caducó sin abrir la puerta"
+  },
+  "loginNoticeReservationExpiredUntil": "Tu reserva ha caducado porque no se abrió la puerta a tiempo. Tu cuenta queda inactiva hasta el {date}.",
+  "@loginNoticeReservationExpiredUntil": {
+    "description": "Aviso en el login: reserva caducada y cuenta suspendida hasta una fecha y hora ya formateadas",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "loginNoticeReservationExpired": "Tu reserva ha caducado porque no se abrió la puerta a tiempo. Tu cuenta ha quedado inactiva.",
+  "@loginNoticeReservationExpired": {
+    "description": "Aviso en el login: reserva caducada y cuenta suspendida sin fecha de fin conocida"
+  },
+  "loginNoticeReservationExpiredPlain": "Tu reserva ha caducado porque no se abrió la puerta a tiempo.",
+  "@loginNoticeReservationExpiredPlain": {
+    "description": "Aviso en el login: reserva caducada, sin sanción sobre la cuenta (o sin poder saberlo)"
+  },
+  "loginNoticeAccept": "Entendido",
+  "@loginNoticeAccept": {
+    "description": "Botón que cierra el aviso del login"
+  },
+  "parkingsLoadErrorTitle": "No se han podido cargar los aparcamientos",
+  "@parkingsLoadErrorTitle": {
+    "description": "Título cuando falla la carga de aparcamientos"
+  },
+  "parkingsLoadErrorSubtitle": "Comprueba tu conexión e inténtalo de nuevo.",
+  "@parkingsLoadErrorSubtitle": {
+    "description": "Subtítulo cuando falla la carga de aparcamientos"
+  },
+  "parkingsLoadErrorRetry": "Reintentar",
+  "@parkingsLoadErrorRetry": {
+    "description": "Botón para volver a cargar los aparcamientos"
+  },
+  "activeReservationOverTitle": "Reserva vencida",
+  "@activeReservationOverTitle": {
+    "description": "Título cuando la cuenta atrás de la reserva ha llegado a cero"
+  },
+  "activeReservationOverChecking": "Comprobando con el servidor…",
+  "@activeReservationOverChecking": {
+    "description": "Se está consultando al servidor si la reserva ha caducado"
+  },
+  "activeReservationOverOffline": "Sin conexión. Se volverá a comprobar en cuanto haya cobertura.",
+  "@activeReservationOverOffline": {
+    "description": "No se puede consultar al servidor si la reserva ha caducado"
+  },
+  "activeFinishConfirmTitle": "¿Finalizar el uso?",
+  "@activeFinishConfirmTitle": {
+    "description": "Título de la confirmación antes de finalizar el uso"
+  },
+  "activeFinishConfirmBody": "Se abrirá la puerta para que retires tu vehículo.",
+  "@activeFinishConfirmBody": {
+    "description": "Cuerpo de la confirmación antes de finalizar el uso"
+  },
+  "activeFinishKeepUsing": "Seguir usando",
+  "@activeFinishKeepUsing": {
+    "description": "Botón para no finalizar el uso"
+  },
+  "activeFinishVehicleRemoved": "He retirado mi vehículo",
+  "@activeFinishVehicleRemoved": {
+    "description": "Botón que confirma la retirada del vehículo y finaliza el uso"
+  },
+  "createUserSuccess": "Cuenta creada correctamente",
+  "@createUserSuccess": {
+    "description": "Aviso tras crear la cuenta"
+  },
+  "changePasswordSuccess": "Contraseña cambiada correctamente",
+  "@changePasswordSuccess": {
+    "description": "Aviso tras cambiar la contraseña"
+  },
+  "deleteUserSuccess": "Cuenta eliminada correctamente",
+  "@deleteUserSuccess": {
+    "description": "Aviso tras eliminar la cuenta"
+  },
+  "errorEmailTaken": "Ya existe una cuenta con ese correo",
+  "@errorEmailTaken": {
+    "description": "Error EMAIL_TAKEN"
+  },
+  "errorInvalidEmail": "El correo no es válido",
+  "@errorInvalidEmail": {
+    "description": "Error INVALID_EMAIL"
+  },
+  "errorPasswordMismatch": "Las contraseñas no coinciden",
+  "@errorPasswordMismatch": {
+    "description": "Error PASSWORD_MISMATCH"
+  },
+  "errorSamePassword": "La contraseña nueva debe ser distinta de la actual",
+  "@errorSamePassword": {
+    "description": "Error SAME_PASSWORD"
+  },
+  "errorRegistrationClosed": "El alta en este servicio no se hace desde la app",
+  "@errorRegistrationClosed": {
+    "description": "Error REGISTRATION_CLOSED"
+  },
+  "errorValidation": "Revisa los datos introducidos",
+  "@errorValidation": {
+    "description": "Error VALIDATION_ERROR"
+  },
+  "errorGeneric": "Ha ocurrido un error. Inténtalo de nuevo.",
+  "@errorGeneric": {
+    "description": "Error sin mensaje propio"
   }
 }

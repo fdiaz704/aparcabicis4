@@ -1,0 +1,10 @@
+# android/key.properties.example
+# Firma de publicación de Android. Copia de muestra: el fichero real,
+# android/key.properties, lo crea tool/crear_keystore.ps1 y NO se sube a git.
+#
+# El keystore se guarda fuera del repositorio. Si se pierde, o se pierden sus
+# contraseñas, no se pueden publicar actualizaciones de la app: haz copia.
+storeFile=C:/Users/USUARIO/keystores/aparcabicis-upload.jks
+storePassword=CONTRASENA_DEL_KEYSTORE
+keyAlias=upload
+keyPassword=CONTRASENA_DE_LA_CLAVE

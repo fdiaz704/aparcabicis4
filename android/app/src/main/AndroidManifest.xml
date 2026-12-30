@@ -1,15 +1,38 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Permissions to make phone calls -->
-    <uses-permission android:name="android.permission.CALL_PHONE" />
-    <uses-permission android:name="android.permission.CALL_PRIVILEGED" />
+    <!-- «Llamar a soporte» abre el marcador con un enlace `tel:` (ver
+         <queries>): no necesita ningún permiso de llamada. -->
+    <!-- Solo móviles: Google Play no ofrece la app a dispositivos sin
+         teléfono (tabletas wifi, televisores, Chromebook). Las tabletas con
+         SIM se excluyen en el catálogo de dispositivos de Play Console. -->
+    <uses-feature android:name="android.hardware.telephony" android:required="true" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Biometría para restaurar la sesión (RF-1.6) -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <!-- Avisos de reserva y uso (RF-3.3, RF-4.4). Deben saltar con la app
+         cerrada, de ahí las alarmas exactas y el re-registro al reiniciar.
+         Solo SCHEDULE_EXACT_ALARM, que el usuario concede en Ajustes:
+         USE_EXACT_ALARM lo reserva Google Play a despertadores y calendarios.
+         Sin el permiso, los avisos se programan como alarmas inexactas. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- La app habla con la API también en release (fase 4). -->
+    <uses-permission android:name="android.permission.INTERNET" />
     
+    <!-- Sin copia de seguridad ni traspaso entre móviles: los tokens de sesión
+         van cifrados con una clave del Keystore que no viaja con la copia, y
+         al restaurarlos el almacén seguro fallaba. allowBackup y
+         fullBackupContent cubren hasta Android 11; dataExtractionRules, de
+         Android 12 en adelante. -->
     <application
         android:label="@string/app_name"
         android:name="${applicationName}"
+        android:allowBackup="false"
+        android:fullBackupContent="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher">
         <activity
             android:name=".MainActivity"
@@ -35,6 +58,20 @@
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
+        <!-- Reprograman las alarmas pendientes tras reiniciar el móvil -->
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver"
+            android:exported="false" />
+        <receiver
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
@@ -52,9 +89,11 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
-        <!-- Query for phone call intents -->
+        <!-- Marcador del teléfono (soporte). url_launcher resuelve los enlaces
+             `tel:` con ACTION_VIEW; sin esta consulta, en Android 11+ no ve
+             ninguna app que los atienda. -->
         <intent>
-            <action android:name="android.intent.action.CALL" />
+            <action android:name="android.intent.action.VIEW" />
             <data android:scheme="tel" />
         </intent>
     </queries>

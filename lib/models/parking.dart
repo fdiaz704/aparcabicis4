@@ -1,3 +1,5 @@
+import '../utils/json_read.dart';
+
 class Parking {
   final String id;
   final String name;
@@ -50,14 +52,18 @@ class Parking {
   }
 
   factory Parking.fromJson(Map<String, dynamic> json) {
+    // Lanza [FormatException] si falta algo imprescindible (id, nombre,
+    // coordenadas): sin eso el aparcamiento no se puede pintar ni reservar.
+    final total = JsonRead.intOrNull(json, 'totalSpots') ?? 0;
     return Parking(
-      id: json['id'] as String,
-      name: json['name'] as String,
-      address: json['address'] as String,
-      availableSpots: json['availableSpots'] as int,
-      totalSpots: json['totalSpots'] as int,
-      lat: (json['lat'] as num).toDouble(),
-      lng: (json['lng'] as num).toDouble(),
+      id: JsonRead.string(json, 'id'),
+      name: JsonRead.string(json, 'name'),
+      address: JsonRead.stringOrNull(json, 'address') ?? '',
+      // Sin dato de plazas libres se enseña como completo: es lo prudente.
+      availableSpots: JsonRead.intOrNull(json, 'availableSpots') ?? 0,
+      totalSpots: total,
+      lat: JsonRead.decimal(json, 'lat'),
+      lng: JsonRead.decimal(json, 'lng'),
     );
   }
 

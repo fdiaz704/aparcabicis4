@@ -18,6 +18,13 @@ abstract interface class AuthRepository {
   /// `POST /auth/forgot-password`. No revela si el email existe.
   Future<void> forgotPassword(String email);
 
+  /// `POST /auth/reset-password` (RF-1.5): fija la contraseña con el código
+  /// de un solo uso que llegó por correo. No abre sesión.
+  Future<void> resetPassword({
+    required String token,
+    required String newPassword,
+  });
+
   /// Cierra la sesión (invalida el refresh token en el backend).
   Future<void> logout();
 
