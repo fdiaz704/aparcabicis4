@@ -740,12 +740,6 @@ abstract class AppLocalizations {
   /// **'Email de soporte'**
   String get helpContactEmailTitle;
 
-  /// Dirección de email de soporte (dato fijo)
-  ///
-  /// In es, this message translates to:
-  /// **'soporte@aparcabicis.com'**
-  String get helpContactEmailValue;
-
   /// Descripción del teléfono de emergencia
   ///
   /// In es, this message translates to:
@@ -757,12 +751,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Teléfono de emergencia'**
   String get helpContactPhoneTitle;
-
-  /// Número de teléfono de emergencia (dato fijo)
-  ///
-  /// In es, this message translates to:
-  /// **'+34 900 123 456'**
-  String get helpContactPhoneValue;
 
   /// Descripción de redes sociales
   ///
@@ -926,18 +914,6 @@ abstract class AppLocalizations {
   /// **'¿Cómo cambio mi contraseña?'**
   String get helpFaq9Question;
 
-  /// Ciudad de la oficina (dato fijo, sin traducir)
-  ///
-  /// In es, this message translates to:
-  /// **'28001 Madrid, España'**
-  String get helpOfficeCity;
-
-  /// Nombre de la empresa (nombre propio, sin traducir)
-  ///
-  /// In es, this message translates to:
-  /// **'Aparcabicis S.L.'**
-  String get helpOfficeName;
-
   /// Horario de sábados
   ///
   /// In es, this message translates to:
@@ -949,12 +925,6 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Horario de atención:'**
   String get helpOfficeScheduleLabel;
-
-  /// Dirección de la oficina (dato fijo, sin traducir)
-  ///
-  /// In es, this message translates to:
-  /// **'Calle Mayor, 123'**
-  String get helpOfficeStreet;
 
   /// Horario de domingos
   ///

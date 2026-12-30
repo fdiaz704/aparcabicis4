@@ -361,16 +361,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get helpContactEmailTitle => 'Email de soporte';
 
   @override
-  String get helpContactEmailValue => 'soporte@aparcabicis.com';
-
-  @override
   String get helpContactPhoneDesc => 'Disponible 24/7 para emergencias';
 
   @override
   String get helpContactPhoneTitle => 'Teléfono de emergencia';
-
-  @override
-  String get helpContactPhoneValue => '+34 900 123 456';
 
   @override
   String get helpContactSocialDesc =>
@@ -467,19 +461,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get helpFaq9Question => '¿Cómo cambio mi contraseña?';
 
   @override
-  String get helpOfficeCity => '28001 Madrid, España';
-
-  @override
-  String get helpOfficeName => 'Aparcabicis S.L.';
-
-  @override
   String get helpOfficeSaturday => 'Sábados: 10:00 - 14:00';
 
   @override
   String get helpOfficeScheduleLabel => 'Horario de atención:';
-
-  @override
-  String get helpOfficeStreet => 'Calle Mayor, 123';
 
   @override
   String get helpOfficeSunday => 'Domingos: Cerrado';

@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'dart:io';
 
@@ -8,6 +10,7 @@ import 'config/app_environment.dart';
 import 'config/app_flavor.dart';
 import 'config/city_config.dart';
 import 'config/debug_params.dart';
+import 'config/release_guard.dart';
 
 // Localización (i18n es/ca)
 import 'l10n/app_localizations.dart';
@@ -36,6 +39,7 @@ import 'repositories/fake/fake_backend.dart';
 
 // Widgets
 import 'widgets/app_lock_gate.dart';
+import 'widgets/build_config_error_app.dart';
 import 'widgets/notifications_sync.dart';
 
 // Utils
@@ -71,13 +75,36 @@ void main() async {
   // Apply initial system overlay
   AdaptiveTheme.applySystemOverlay();
 
-  // Resolve the active city flavor (--dart-define=CITY=<slug>, default: demo).
-  final cityConfig = resolveCityConfig();
+  // Ciudad (--dart-define=CITY=) y entorno (--dart-define=ENV=) de la
+  // compilación. Una combinación que no debe llegar a un usuario no arranca:
+  // enseña el motivo en vez de una pantalla en blanco.
+  final CityConfig cityConfig;
+  final AppRepositories? repositories;
+  try {
+    cityConfig = resolveCityConfig();
+    final environment = resolveEnvironment();
+    final problems = releaseConfigProblems(
+      city: cityConfig,
+      environment: environment,
+      apiBaseUrl: environment == AppEnvironment.dev
+          ? cityConfig.apiBaseUrl
+          : resolveApiBaseUrl(cityConfig, environment),
+      releaseMode: kReleaseMode,
+      isIOS: Platform.isIOS,
+      flavor: appFlavor,
+    );
+    if (problems.isNotEmpty) throw StateError(problems.join('\n\n'));
+    repositories = resolveRepositories(cityConfig, environment);
+  } on StateError catch (e) {
+    debugPrint('${BuildConfigErrorApp.title}: ${e.message}');
+    runApp(BuildConfigErrorApp(message: e.message));
+    return;
+  }
 
   runApp(
     AparcabicisApp(
       cityConfig: cityConfig,
-      repositories: resolveRepositories(cityConfig, resolveEnvironment()),
+      repositories: repositories,
     ),
   );
 }

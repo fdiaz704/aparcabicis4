@@ -442,10 +442,6 @@
   "@helpContactEmailTitle": {
     "description": "Título del método de contacto por email"
   },
-  "helpContactEmailValue": "soporte@aparcabicis.com",
-  "@helpContactEmailValue": {
-    "description": "Dirección de email de soporte (dato fijo)"
-  },
   "helpContactPhoneDesc": "Disponible 24/7 para emergencias",
   "@helpContactPhoneDesc": {
     "description": "Descripción del teléfono de emergencia"
@@ -453,10 +449,6 @@
   "helpContactPhoneTitle": "Teléfono de emergencia",
   "@helpContactPhoneTitle": {
     "description": "Título del método de contacto por teléfono"
-  },
-  "helpContactPhoneValue": "+34 900 123 456",
-  "@helpContactPhoneValue": {
-    "description": "Número de teléfono de emergencia (dato fijo)"
   },
   "helpContactSocialDesc": "Síguenos para novedades y actualizaciones",
   "@helpContactSocialDesc": {
@@ -566,14 +558,6 @@
   "@helpFaq9Question": {
     "description": "Pregunta FAQ 9"
   },
-  "helpOfficeCity": "28001 Madrid, España",
-  "@helpOfficeCity": {
-    "description": "Ciudad de la oficina (dato fijo, sin traducir)"
-  },
-  "helpOfficeName": "Aparcabicis S.L.",
-  "@helpOfficeName": {
-    "description": "Nombre de la empresa (nombre propio, sin traducir)"
-  },
   "helpOfficeSaturday": "Sábados: 10:00 - 14:00",
   "@helpOfficeSaturday": {
     "description": "Horario de sábados"
@@ -581,10 +565,6 @@
   "helpOfficeScheduleLabel": "Horario de atención:",
   "@helpOfficeScheduleLabel": {
     "description": "Etiqueta del horario de atención"
-  },
-  "helpOfficeStreet": "Calle Mayor, 123",
-  "@helpOfficeStreet": {
-    "description": "Dirección de la oficina (dato fijo, sin traducir)"
   },
   "helpOfficeSunday": "Domingos: Cerrado",
   "@helpOfficeSunday": {

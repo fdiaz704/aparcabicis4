@@ -148,22 +148,54 @@ class PluginNotificationScheduler implements NotificationScheduler {
     required String title,
     required String body,
   }) async {
+    final scheduled = tz.TZDateTime.from(when, tz.local);
+
+    Future<void> schedule(AndroidScheduleMode mode) => _plugin.zonedSchedule(
+          id,
+          title,
+          body,
+          scheduled,
+          _details,
+          androidScheduleMode: mode,
+          uiLocalNotificationDateInterpretation:
+              UILocalNotificationDateInterpretation.absoluteTime,
+        );
+
+    // Alarma exacta, también con el móvil en reposo (RF-4.4), si el usuario
+    // la permite. Sin el permiso se programa inexacta: el aviso puede llegar
+    // con unos minutos de retraso, que es mejor que no llegar.
+    final exact = await _canScheduleExact();
     try {
-      await _plugin.zonedSchedule(
-        id,
-        title,
-        body,
-        tz.TZDateTime.from(when, tz.local),
-        _details,
-        // Alarma exacta, también con el móvil en reposo (RF-4.4).
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation:
-            UILocalNotificationDateInterpretation.absoluteTime,
+      await schedule(
+        exact
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle,
       );
+      return;
     } catch (e) {
-      // Sin permiso de alarmas exactas el sistema puede rechazarlas: se registra
-      // y se sigue, en vez de romper el flujo de reserva.
-      debugPrint('No se pudo programar el aviso $id: $e');
+      debugPrint('No se pudo programar el aviso $id (exacto: $exact): $e');
+      if (!exact) return;
+    }
+
+    // El permiso se puede retirar entre la consulta y la programación.
+    try {
+      await schedule(AndroidScheduleMode.inexactAllowWhileIdle);
+    } catch (e) {
+      // Se registra y se sigue, en vez de romper el flujo de reserva.
+      debugPrint('No se pudo programar el aviso $id como inexacto: $e');
+    }
+  }
+
+  /// ¿Puede la app programar alarmas exactas? En iOS y en Android anteriores
+  /// al 12 no hace falta permiso; si la consulta falla, se prueba la exacta.
+  Future<bool> _canScheduleExact() async {
+    try {
+      final android = _plugin.resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin>();
+      return await android?.canScheduleExactNotifications() ?? true;
+    } catch (e) {
+      debugPrint('No se pudo consultar el permiso de alarmas exactas: $e');
+      return true;
     }
   }
 

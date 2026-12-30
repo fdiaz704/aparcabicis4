@@ -88,6 +88,11 @@ Write-Host "El APK lleva '$marker'."
 
 Step 'Instalacion'
 $install = (& $AdbPath install -r $apk 2>&1 | Out-String).Trim()
+if ($install -match 'INSTALL_FAILED_UPDATE_INCOMPATIBLE') {
+  # Pasa una vez, al empezar a firmar con el keystore de publicacion
+  # (android/key.properties): Android no actualiza una app con otra firma.
+  Fail "El movil tiene $package instalada con otra firma. Desinstalala una vez (se pierde la sesion iniciada en la app) y repite: & '$AdbPath' uninstall $package"
+}
 if ($LASTEXITCODE -ne 0 -or $install -notmatch 'Success') { Fail "adb install ha fallado -> $install" }
 Write-Host $install
 

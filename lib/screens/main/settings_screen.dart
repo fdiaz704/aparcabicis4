@@ -412,39 +412,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  /// Abre el marcador con el teléfono de soporte de la ciudad. Si el móvil no
+  /// puede abrirlo, deja el número a la vista para marcarlo a mano.
   Future<void> _contactSupport() async {
-    const phoneNumber = '962910853';
+    final phone = context.read<CityConfig>().supportPhone;
+    final opened = await AppHelpers.launchPhoneCall(phone);
+    if (opened || !mounted) return;
 
-    // Try multiple approaches to open phone dialer
-    final List<Uri> phoneUris = [
-      Uri.parse('tel:$phoneNumber'),
-      Uri(scheme: 'tel', path: phoneNumber),
-      Uri.parse('tel://$phoneNumber'),
-    ];
-
-    bool success = false;
-
-    for (Uri phoneUri in phoneUris) {
-      try {
-        await launchUrl(
-          phoneUri,
-          mode: LaunchMode.externalApplication,
-        );
-        success = true;
-        break;
-      } catch (e) {
-        // Continue to next URI format
-        continue;
-      }
-    }
-
-    // If all methods failed, show error message
-    if (!success && mounted) {
-      AppHelpers.showErrorSnackBar(
-        context,
-        context.l10n.settingsCallSupportError(phoneNumber),
-      );
-    }
+    AppHelpers.showErrorSnackBar(
+      context,
+      context.l10n.settingsCallSupportError(phone),
+    );
   }
 
   /// Abre términos o privacidad en el navegador. Las URLs vienen de la ciudad.

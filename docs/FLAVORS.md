@@ -71,10 +71,34 @@ de cada despliegue no están en el repositorio (los `apiBaseUrl` de
 flutter run --flavor palma --dart-define=CITY=palma --dart-define=ENV=staging \
   --dart-define=API_BASE_URL=https://<host-de-la-api>/api/v1
 
-# Build de producción
-flutter build apk --flavor palma --dart-define=CITY=palma --dart-define=ENV=prod \
+# APK de prueba para un móvil (firmado con la clave de depuración)
+flutter build apk --flavor palma --dart-define=CITY=palma --dart-define=ENV=staging \
   --dart-define=API_BASE_URL=https://<host-de-la-api>/api/v1
 ```
+
+### Publicación (Google Play)
+
+El paquete para la tienda se compila con un script que fija `--flavor`, `CITY`,
+`ENV=prod` y la URL de la API, y se niega a compilar si falta algo:
+
+```powershell
+pwsh -File tool\crear_keystore.ps1                 # una sola vez: crea la firma
+pwsh -File tool\compilar_publicacion.ps1 -ApiBaseUrl https://<host-de-la-api>/api/v1
+```
+
+- La firma vive en `android/key.properties` (no se sube a git; plantilla en
+  `android/key.properties.example`) y en un keystore **fuera** del repositorio.
+  Perder el keystore o su contraseña impide publicar actualizaciones: hay que
+  guardar copia de los dos.
+- Con `ENV=prod`, un release no arranca (enseña el motivo en pantalla) si la
+  ciudad conserva datos de relleno: URL de la API, URL legales, teléfono o
+  correo de soporte (y el ID de App Store en iOS). Tampoco arranca un release
+  con `ENV=dev` fuera de la ciudad de demostración, ni con `--flavor` y `CITY`
+  distintos. Las reglas están en `lib/config/release_guard.dart`.
+- Sin `android/key.properties` los APK siguen compilando con la clave de
+  depuración (sirven para probar, no para publicar). Un APK firmado con una
+  clave no se instala encima de otro firmado con otra: al pasar de uno a otro
+  hay que desinstalar la app del móvil una vez.
 
 ```bash
 # Emulador Android contra una API local (php -S en el puerto 8080 del equipo)

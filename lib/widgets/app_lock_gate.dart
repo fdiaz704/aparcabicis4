@@ -123,9 +123,20 @@ class _AppLockGateState extends State<AppLockGate> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    // Bloqueada, la app de debajo no existe para nadie: ni para el dedo (la
+    // capa la tapa), ni para un lector de pantalla o un servicio de
+    // accesibilidad (que accionaban «Abrir puerta» a través de la capa), ni
+    // para un teclado físico. Los envoltorios están siempre en el árbol para
+    // que bloquear y desbloquear no reconstruya la app ni pierda su estado.
     return Stack(
       children: [
-        widget.child,
+        ExcludeSemantics(
+          excluding: _locked,
+          child: ExcludeFocus(
+            excluding: _locked,
+            child: widget.child,
+          ),
+        ),
         if (_locked) _buildLockOverlay(context),
       ],
     );

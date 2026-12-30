@@ -3,7 +3,7 @@
 Base: `https://palma.r3smartcityvmp.com/api/v1` · JSON · Auth: `Authorization: Bearer <access_token>` salvo donde se indique.
 Errores: `{ "error": { "code": "RESERVATION_CONFLICT", "message": "..." } }` con HTTP semántico (400/401/403/404/409/422/429/503).
 
-**Límite de intentos.** `POST /auth/login`, `/auth/forgot-password` y `/auth/reset-password` están limitados por correo y por IP. Al superarlo: **429** con código `TOO_MANY_ATTEMPTS` y cabecera `Retry-After` (segundos). Sin esto, `/auth/login` es un banco de pruebas de contraseñas: nada impide probar diez mil por minuto, y ninguna política de contraseñas resiste eso.
+**Límite de intentos.** `POST /auth/login`, `/auth/forgot-password` y `/auth/reset-password` están limitados por correo y por IP, y `POST /auth/register` por IP. La IP es la de la conexión; `X-Forwarded-For` solo cuenta si lo añade un proxy de confianza del servidor. Al superarlo: **429** con código `TOO_MANY_ATTEMPTS` y cabecera `Retry-After` (segundos). Sin esto, `/auth/login` es un banco de pruebas de contraseñas: nada impide probar diez mil por minuto, y ninguna política de contraseñas resiste eso.
 
 ## Auth (público)
 | Método | Ruta | Body | Respuesta |
@@ -104,7 +104,7 @@ Respuesta de parking:
 ## Reservas (autenticado)
 | Método | Ruta | Notas |
 |---|---|---|
-| POST | /reservations | `{parkingId}` → 201 reserva `pending`. 409 `RESERVATION_CONFLICT` si ya hay activa; 409 `PARKING_FULL` si sin plazas; 422 si parking no operativo |
+| POST | /reservations | `{parkingId}` → 201 reserva `pending`. 409 `RESERVATION_CONFLICT` si ya hay activa; 409 `PARKING_FULL` si sin plazas; 422 si parking no operativo; 503 si el servidor no puede dejar programada la caducidad (no queda nada reservado: reintentar) |
 | GET | /reservations/current | 200 reserva `pending`/`active` o 404 |
 | GET | /reservations?from=&to=&status=&page= | Historial paginado en JSON; por defecto `from = now − 3 meses` (req. #8) |
 | POST | /reservations/{id}/cancel | Solo `pending` → `cancelled`; si no, 409 |

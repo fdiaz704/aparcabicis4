@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'package:provider/provider.dart';
+
 import 'package:aparcabicis4/l10n/l10n.dart';
+import '../../config/city_config.dart';
 import '../../utils/constants.dart';
 import '../../services/navigation_service.dart';
 import '../../utils/platform_icons.dart';
@@ -194,6 +197,10 @@ class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateM
   }
 
   Widget _buildContactTab() {
+    // Teléfono, correo y oficina son de cada ciudad, no textos traducibles.
+    final city = context.read<CityConfig>();
+    final office = city.office;
+
     return SingleChildScrollView(
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Column(
@@ -208,7 +215,7 @@ class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateM
           // Contact Methods
           _buildContactMethod(
             context.l10n.helpContactEmailTitle,
-            context.l10n.helpContactEmailValue,
+            city.supportEmail,
             context.l10n.helpContactEmailDesc,
             Icons.email,
             AppColors.primary,
@@ -216,7 +223,7 @@ class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateM
 
           _buildContactMethod(
             context.l10n.helpContactPhoneTitle,
-            context.l10n.helpContactPhoneValue,
+            city.supportPhone,
             context.l10n.helpContactPhoneDesc,
             Icons.phone,
             Colors.red,
@@ -271,6 +278,7 @@ class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateM
             _rateApp,
           ),
 
+          if (office != null) ...[
           const SizedBox(height: AppSpacing.xl),
 
           // Office Info
@@ -285,9 +293,9 @@ class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateM
                     style: AppTextStyles.heading3,
                   ),
                   const SizedBox(height: AppSpacing.sm),
-                  Text(context.l10n.helpOfficeName),
-                  Text(context.l10n.helpOfficeStreet),
-                  Text(context.l10n.helpOfficeCity),
+                  Text(office.name),
+                  Text(office.street),
+                  Text(office.cityLine),
                   const SizedBox(height: AppSpacing.sm),
                   Text(context.l10n.helpOfficeScheduleLabel),
                   Text(context.l10n.helpOfficeWeekdays),
@@ -297,6 +305,7 @@ class _HelpScreenState extends State<HelpScreen> with SingleTickerProviderStateM
               ),
             ),
           ),
+          ],
         ],
       ),
     );

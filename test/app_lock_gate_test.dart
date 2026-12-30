@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -90,6 +91,7 @@ void main() {
     WidgetTester tester,
     AuthProvider authProvider, {
     Duration? grace,
+    Widget child = const Scaffold(body: Text('CONTENIDO PRIVADO')),
   }) async {
     await tester.pumpWidget(
       ChangeNotifierProvider<AuthProvider>.value(
@@ -100,7 +102,7 @@ void main() {
           home: AppLockGate(
             clock: () => now,
             grace: grace,
-            child: const Scaffold(body: Text('CONTENIDO PRIVADO')),
+            child: child,
           ),
         ),
       ),
@@ -214,5 +216,73 @@ void main() {
 
     expect(biometrics.authenticateCalls, 0);
     expect(find.text('CONTENIDO PRIVADO'), findsOneWidget);
+  });
+
+  testWidgets(
+      'bloqueada, lo de debajo no existe para un lector de pantalla ni para '
+      'un teclado: no se puede accionar sin la huella', (tester) async {
+    final semantics = tester.ensureSemantics();
+    var taps = 0;
+    final focusNode = FocusNode();
+    addTearDown(focusNode.dispose);
+    final biometrics = _FakeBiometrics(succeeds: false);
+    // Se restaura sin biometría (para tener sesión viva) y se activa después.
+    final authProvider = await givenLoggedInSession(
+      tester,
+      biometrics: biometrics,
+      biometricEnabled: false,
+    );
+    await tester.runAsync(() async {
+      await StorageService.setBool(AppConstants.prefKeyBiometricEnabled, true);
+    });
+
+    await pumpGate(
+      tester,
+      authProvider,
+      child: Scaffold(
+        body: Center(
+          child: ElevatedButton(
+            focusNode: focusNode,
+            onPressed: () => taps++,
+            child: const Text('ABRIR PUERTA'),
+          ),
+        ),
+      ),
+    );
+
+    // El árbol de semántica tal como lo recibe un lector de pantalla.
+    SemanticsNode? buttonNode() {
+      SemanticsNode? found;
+      bool visit(SemanticsNode node) {
+        if (node.label.contains('ABRIR PUERTA')) found = node;
+        node.visitChildren(visit);
+        return true;
+      }
+
+      visit(tester.binding.renderViews.first.debugSemantics!);
+      return found;
+    }
+
+    // Sin bloquear, el botón está en el árbol de semántica y admite foco.
+    expect(buttonNode(), isNotNull);
+    focusNode.requestFocus();
+    await tester.pump();
+    expect(focusNode.hasFocus, isTrue);
+
+    await backgroundAndResume(tester, _beyondGrace);
+    await tester.pump();
+    expect(find.text('App bloqueada'), findsOneWidget);
+
+    // Bloqueada: ni nodo de semántica que accionar, ni foco, ni toque.
+    expect(buttonNode(), isNull);
+    expect(focusNode.hasFocus, isFalse);
+    focusNode.requestFocus();
+    await tester.pump();
+    expect(focusNode.hasFocus, isFalse);
+    await tester.tapAt(tester.getCenter(find.text('ABRIR PUERTA', skipOffstage: false)));
+    await tester.pump();
+    expect(taps, 0);
+
+    semantics.dispose();
   });
 }
