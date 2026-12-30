@@ -3,8 +3,12 @@ import UIKit
 import GoogleMaps
 import UserNotifications
 
+// Ciclo de vida por escenas (UIScene): Apple lo exige para que la app arranque
+// cuando se compila con los SDK posteriores a iOS 26. Es la forma que deja la
+// migración de Flutter: la escena la crea `FlutterSceneDelegate` (Info.plist)
+// y los plugins se registran al crearse el motor, no al arrancar la app.
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
@@ -19,12 +23,12 @@ import UserNotifications
     }
     // Necesario para que flutter_local_notifications muestre los avisos con la
     // app en primer plano (RF-3.3, RF-4.4).
-    if #available(iOS 10.0, *) {
-      UNUserNotificationCenter.current().delegate = self as UNUserNotificationCenterDelegate
-    }
+    UNUserNotificationCenter.current().delegate = self as UNUserNotificationCenterDelegate
 
-    GeneratedPluginRegistrant.register(with: self)
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
-}
 
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+  }
+}

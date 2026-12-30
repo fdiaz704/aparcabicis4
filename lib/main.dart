@@ -1,9 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'dart:io';
 
 // Config (flavors y entorno)
 import 'config/app_environment.dart';
@@ -60,6 +58,7 @@ import 'screens/main/help_screen.dart';
 import 'screens/main/history_screen.dart';
 import 'screens/main/profile_screen.dart';
 import 'screens/main/settings_screen.dart';
+import 'utils/app_platform.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -90,7 +89,7 @@ void main() async {
           ? cityConfig.apiBaseUrl
           : resolveApiBaseUrl(cityConfig, environment),
       releaseMode: kReleaseMode,
-      isIOS: Platform.isIOS,
+      isIOS: AppPlatform.isIOS,
       flavor: appFlavor,
     );
     if (problems.isNotEmpty) throw StateError(problems.join('\n\n'));
@@ -268,55 +267,17 @@ class AparcabicisApp extends StatelessWidget {
       // El idioma y el tema se leen aquí arriba: cambiarlos en Ajustes
       // reconstruye la app entera, sin reiniciar.
       child: Consumer<PreferencesProvider>(
-        builder: (context, preferences, _) => Platform.isIOS
-            ? _buildCupertinoApp(preferences)
-            : _buildMaterialApp(preferences),
+        builder: (context, preferences, _) => _buildMaterialApp(preferences),
       ),
     );
   }
 
-  Widget _buildCupertinoApp(PreferencesProvider preferences) {
-    return CupertinoApp(
-      locale: preferences.locale,
-      title: AppConstants.appName,
-      debugShowCheckedModeBanner: false,
-      navigatorKey: NavigationService.navigatorKey,
-      navigatorObservers: [DiagNavigatorObserver()],
-
-      // Bloqueo biométrico: exige huella al volver del segundo plano (RF-1.6).
-      builder: (context, child) => AppLockGate(
-        child: NotificationsSync(
-          notifications: notifications,
-          child: child ?? const SizedBox.shrink(),
-        ),
-      ),
-
-      // Localization
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: cityConfig.supportedLocales,
-
-      // Cupertino Theme
-      theme: AdaptiveTheme.getCupertinoTheme(
-        brightness: AdaptiveTheme.cupertinoBrightnessFor(preferences.themeMode),
-      ),
-
-      // Routes
-      initialRoute: '/',
-      onGenerateRoute: instantRoute,
-      routes: {
-        '/': (context) => const SplashScreen(),
-        AppRoutes.history: (context) => const HistoryScreen(),
-        AppRoutes.profile: (context) => const ProfileScreen(),
-        AppRoutes.settings: (context) => const SettingsScreen(),
-        AppRoutes.help: (context) => const HelpScreen(),
-        AppRoutes.createUser: (context) => const CreateUserScreen(),
-        AppRoutes.changePassword: (context) => const ChangePasswordScreen(),
-        AppRoutes.deleteUser: (context) => const DeleteUserScreen(),
-        AppRoutes.sendPassword: (context) => const SendPasswordScreen(),
-      },
-    );
-  }
-
+  /// Una sola raíz para todas las plataformas. Las pantallas son Material
+  /// (Scaffold, SnackBar, diálogos) y dan por hecho un `Theme` y un
+  /// `ScaffoldMessenger`: con una raíz `CupertinoApp` en iOS no los había y
+  /// «Abrir puerta» lanzaba una excepción antes de llamar al servidor. En
+  /// iOS el aspecto propio lo ponen el tema (transiciones y colores Cupertino)
+  /// y los widgets adaptativos de `lib/utils/platform_*.dart`.
   Widget _buildMaterialApp(PreferencesProvider preferences) {
     return MaterialApp(
       locale: preferences.locale,

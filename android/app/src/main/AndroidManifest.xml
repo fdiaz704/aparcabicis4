@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- «Llamar a soporte» abre el marcador con un enlace `tel:` (ver
          <queries>): no necesita ningún permiso de llamada. -->
+    <!-- Solo móviles: Google Play no ofrece la app a dispositivos sin
+         teléfono (tabletas wifi, televisores, Chromebook). Las tabletas con
+         SIM se excluyen en el catálogo de dispositivos de Play Console. -->
+    <uses-feature android:name="android.hardware.telephony" android:required="true" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <!-- Biometría para restaurar la sesión (RF-1.6) -->

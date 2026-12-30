@@ -1,12 +1,12 @@
 import 'package:flutter/services.dart';
-import 'dart:io';
+import 'app_platform.dart';
 
 /// Platform-adaptive haptic feedback system
 class PlatformHaptics {
   
   /// Light haptic feedback for subtle interactions
   static Future<void> lightImpact() async {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       await HapticFeedback.lightImpact();
     }
     // Android doesn't have equivalent light haptic, so we skip it
@@ -14,7 +14,7 @@ class PlatformHaptics {
 
   /// Medium haptic feedback for standard interactions
   static Future<void> mediumImpact() async {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       await HapticFeedback.mediumImpact();
     } else {
       // Android fallback to vibration
@@ -24,7 +24,7 @@ class PlatformHaptics {
 
   /// Heavy haptic feedback for important interactions
   static Future<void> heavyImpact() async {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       await HapticFeedback.heavyImpact();
     } else {
       // Android fallback to vibration
@@ -39,7 +39,7 @@ class PlatformHaptics {
 
   /// Success feedback for completed actions
   static Future<void> success() async {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       // iOS has specific success feedback
       await HapticFeedback.lightImpact();
       await Future.delayed(const Duration(milliseconds: 50));
@@ -51,7 +51,7 @@ class PlatformHaptics {
 
   /// Warning feedback for cautionary actions
   static Future<void> warning() async {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       await HapticFeedback.mediumImpact();
     } else {
       await HapticFeedback.vibrate();
@@ -60,7 +60,7 @@ class PlatformHaptics {
 
   /// Error feedback for failed actions
   static Future<void> error() async {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       await HapticFeedback.heavyImpact();
     } else {
       await HapticFeedback.vibrate();
@@ -69,7 +69,7 @@ class PlatformHaptics {
 
   /// Button tap feedback
   static Future<void> buttonTap() async {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       await HapticFeedback.lightImpact();
     }
     // Android buttons have their own ripple feedback
@@ -82,35 +82,35 @@ class PlatformHaptics {
 
   /// Modal presentation feedback
   static Future<void> modalPresent() async {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       await HapticFeedback.lightImpact();
     }
   }
 
   /// Modal dismissal feedback
   static Future<void> modalDismiss() async {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       await HapticFeedback.lightImpact();
     }
   }
 
   /// Navigation feedback
   static Future<void> navigation() async {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       await HapticFeedback.lightImpact();
     }
   }
 
   /// Refresh feedback
   static Future<void> refresh() async {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       await HapticFeedback.mediumImpact();
     }
   }
 
   /// Long press feedback
   static Future<void> longPress() async {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       await HapticFeedback.mediumImpact();
     } else {
       await HapticFeedback.vibrate();

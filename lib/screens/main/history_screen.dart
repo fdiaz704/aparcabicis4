@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -12,6 +11,7 @@ import '../../utils/platform_icons.dart';
 import '../../utils/platform_widgets.dart';
 import '../../widgets/stat_card.dart';
 import '../../widgets/history_card.dart';
+import '../../utils/app_platform.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key});
@@ -56,7 +56,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     crossAxisCount: 2,
-                    childAspectRatio: Platform.isIOS ? 1.0 : 1.2,
+                    childAspectRatio: AppPlatform.isIOS ? 1.0 : 1.2,
                     crossAxisSpacing: AppSpacing.sm,
                     mainAxisSpacing: AppSpacing.sm,
                     children: [

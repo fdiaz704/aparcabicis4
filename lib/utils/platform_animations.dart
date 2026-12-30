@@ -1,29 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'dart:io';
+import 'app_platform.dart';
 
 /// Platform-specific animations and transitions
 class PlatformAnimations {
   
   /// Get platform-appropriate animation duration
-  static Duration get fastDuration => Platform.isIOS 
+  static Duration get fastDuration => AppPlatform.isIOS 
       ? const Duration(milliseconds: 200) 
       : const Duration(milliseconds: 150);
   
-  static Duration get mediumDuration => Platform.isIOS 
+  static Duration get mediumDuration => AppPlatform.isIOS 
       ? const Duration(milliseconds: 300) 
       : const Duration(milliseconds: 250);
   
-  static Duration get slowDuration => Platform.isIOS 
+  static Duration get slowDuration => AppPlatform.isIOS 
       ? const Duration(milliseconds: 500) 
       : const Duration(milliseconds: 400);
 
   /// Get platform-appropriate animation curve
-  static Curve get standardCurve => Platform.isIOS 
+  static Curve get standardCurve => AppPlatform.isIOS 
       ? Curves.easeInOut 
       : Curves.fastOutSlowIn;
   
-  static Curve get emphasizedCurve => Platform.isIOS 
+  static Curve get emphasizedCurve => AppPlatform.isIOS 
       ? Curves.easeInOutCubic 
       : Curves.fastOutSlowIn;
 
@@ -44,7 +44,7 @@ class PlatformAnimations {
     required Widget child,
     Offset? beginOffset,
   }) {
-    final offset = beginOffset ?? (Platform.isIOS 
+    final offset = beginOffset ?? (AppPlatform.isIOS 
         ? const Offset(1.0, 0.0)  // iOS: slide from right
         : const Offset(0.0, 1.0)); // Android: slide from bottom
     
@@ -68,7 +68,7 @@ class PlatformAnimations {
   }) {
     return ScaleTransition(
       scale: Tween<double>(
-        begin: beginScale ?? (Platform.isIOS ? 0.9 : 0.8),
+        begin: beginScale ?? (AppPlatform.isIOS ? 0.9 : 0.8),
         end: 1.0,
       ).animate(CurvedAnimation(
         parent: animation,
@@ -83,7 +83,7 @@ class PlatformAnimations {
     required Animation<double> animation,
     required Widget child,
   }) {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       // iOS: Scale + fade combination
       return ScaleTransition(
         scale: Tween<double>(
@@ -157,7 +157,7 @@ class PlatformAnimations {
     required VoidCallback? onPressed,
     double? pressedScale,
   }) {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       // iOS: Scale down on press
       return GestureDetector(
         onTapDown: (_) {},
@@ -228,7 +228,7 @@ class PlatformAnimations {
     Color? color,
     double? size,
   }) {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       return CupertinoActivityIndicator(
         color: color,
         radius: size != null ? size / 2 : 10,
@@ -253,7 +253,7 @@ class PlatformAnimations {
   }) {
     return Hero(
       tag: tag,
-      createRectTween: createRectTween ?? (Platform.isIOS 
+      createRectTween: createRectTween ?? (AppPlatform.isIOS 
           ? (begin, end) => RectTween(begin: begin, end: end)
           : null),
       child: child,
@@ -271,7 +271,7 @@ class PlatformAnimations {
       transitionDuration: transitionDuration ?? mediumDuration,
       pageBuilder: (context, animation, secondaryAnimation) => page,
       transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        if (Platform.isIOS) {
+        if (AppPlatform.isIOS) {
           // iOS: Slide from right
           return SlideTransition(
             position: Tween<Offset>(

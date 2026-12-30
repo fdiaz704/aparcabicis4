@@ -165,10 +165,47 @@ El nombre visible sale de `@string/app_name`, aportado por cada flavor con
 `resValue`. Para añadir una ciudad: nuevo `productFlavor` + nuevo fichero en
 `lib/config/cities/` + entrada en el registro de `app_flavor.dart`.
 
-## iOS — PENDIENTE (requiere macOS/Xcode)
+## iOS
 
-La creación de **schemes** de iOS por ciudad (build configurations
-`Debug-<slug>`/`Release-<slug>` + scheme + bundleId propio) debe hacerse en
-Xcode y **no puede completarse desde este entorno Linux**. Queda como tarea
-manual pendiente. El mecanismo `--dart-define=CITY=` ya funciona en iOS; solo
-falta el scheme/bundleId por ciudad en el proyecto Xcode.
+El proyecto de Xcode tiene, por cada ciudad, las configuraciones
+`Debug-<slug>`, `Profile-<slug>` y `Release-<slug>` y un esquema `<slug>`, que
+es lo que busca `flutter build ios --flavor <slug>`. Identificador
+(`com.r3recymed.aparcabicis.<slug>`) y nombre visible son los de Android.
+
+Todo eso lo escribe `tool/ios_flavors.rb`; no se edita a mano en Xcode. Para
+añadir una ciudad: una línea en `FLAVORS` de ese fichero, las tres líneas de la
+ciudad en `ios/Podfile` y
+
+```bash
+ruby tool/ios_flavors.rb
+```
+
+`test/tool/ios_project_test.dart` falla si una ciudad de Android no tiene su
+pareja en iOS o si cambia alguna de las reglas de abajo.
+
+En un Mac, preparar, compilar y abrir la app en un iPhone simulado:
+
+```bash
+bash tool/preparar_ios.sh https://<host-de-la-api>/api/v1
+```
+
+Reglas del proyecto de iOS:
+
+- **iOS mínimo 15.0.** Con 14 CocoaPods solo puede elegir el SDK de Google
+  Maps 8.4; los 9.x piden iOS 15.
+- **Solo móviles.** `TARGETED_DEVICE_FAMILY = 1` y `telephony` en
+  `UIRequiredDeviceCapabilities` (iOS); `android.hardware.telephony` obligatorio
+  en el manifiesto (Android). Las tabletas Android con SIM se excluyen en el
+  catálogo de dispositivos de Play Console.
+- **Dependencias nativas por CocoaPods** (`enable-swift-package-manager: false`
+  en `pubspec.yaml`). `ios/Podfile.lock` se genera en el Mac y se sube.
+- **Clave de Google Maps y equipo de firma** en `ios/Flutter/Secrets.xcconfig`,
+  que no se sube (plantilla en `Secrets.xcconfig.example`). Sin clave se puede
+  compilar, pero no archivar.
+- **Ciclo de vida por escenas** (`UIApplicationSceneManifest` +
+  `FlutterImplicitEngineDelegate`), que Apple exige con los SDK posteriores a
+  iOS 26.
+- En Dart, la plataforma se pregunta solo a `AppPlatform`
+  (`lib/utils/app_platform.dart`), nunca a `dart:io`: así los tests pueden
+  recorrer la rama de iOS (`test/ios_root_test.dart`). La raíz es `MaterialApp`
+  en las dos plataformas.

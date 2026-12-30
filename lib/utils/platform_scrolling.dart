@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'dart:io';
+import 'app_platform.dart';
 
 /// Platform-specific scrolling behaviors and physics
 class PlatformScrolling {
   
   /// Get platform-appropriate scroll physics
-  static ScrollPhysics get defaultPhysics => Platform.isIOS 
+  static ScrollPhysics get defaultPhysics => AppPlatform.isIOS 
       ? const BouncingScrollPhysics()
       : const ClampingScrollPhysics();
 
   /// Get platform-appropriate scroll physics for always scrollable content
-  static ScrollPhysics get alwaysScrollablePhysics => Platform.isIOS 
+  static ScrollPhysics get alwaysScrollablePhysics => AppPlatform.isIOS 
       ? const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics())
       : const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics());
 
@@ -58,7 +58,7 @@ class PlatformScrolling {
     required Future<void> Function() onRefresh,
     Color? color,
   }) {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       return CustomScrollView(
         physics: alwaysScrollablePhysics,
         slivers: [
@@ -94,7 +94,7 @@ class PlatformScrolling {
     Widget? flexibleSpace,
     Color? backgroundColor,
   }) {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       return CupertinoSliverNavigationBar(
         largeTitle: Text(title),
         leading: leading,
@@ -200,7 +200,7 @@ class PlatformScrolling {
   }) {
     return PageView(
       controller: controller,
-      physics: physics ?? (Platform.isIOS 
+      physics: physics ?? (AppPlatform.isIOS 
           ? const BouncingScrollPhysics()
           : const ClampingScrollPhysics()),
       scrollDirection: scrollDirection,
@@ -227,7 +227,7 @@ class PlatformScrolling {
   }
 
   /// Get platform-appropriate scroll behavior
-  static ScrollBehavior get adaptiveScrollBehavior => Platform.isIOS 
+  static ScrollBehavior get adaptiveScrollBehavior => AppPlatform.isIOS 
       ? const CupertinoScrollBehavior()
       : const MaterialScrollBehavior();
 
@@ -238,7 +238,7 @@ class PlatformScrolling {
     bool? thumbVisibility,
     bool? trackVisibility,
   }) {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       return CupertinoScrollbar(
         controller: controller,
         thumbVisibility: thumbVisibility,

@@ -3,9 +3,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'dart:async';
-import 'dart:io';
 import '../services/diagnostics_log.dart';
 import 'platform_widgets.dart';
+import 'app_platform.dart';
 
 class AppHelpers {
   // Email validation
@@ -79,7 +79,7 @@ class AppHelpers {
     Duration? duration,
     SnackBarAction? action,
   }) {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       // Use iOS-style banner notification
       _showIOSBanner(context, message, backgroundColor, duration);
     } else {

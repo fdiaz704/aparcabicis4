@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
-import 'dart:io';
 import 'dart:async';
+import 'app_platform.dart';
 
 /// Platform-specific performance optimizations
 class PlatformPerformance {
   
   /// Initialize platform-specific performance settings
   static void initialize() {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       _initializeIOSOptimizations();
     } else {
       _initializeAndroidOptimizations();
@@ -59,7 +59,7 @@ class PlatformPerformance {
         itemExtent: itemExtent,
         itemBuilder: itemBuilder,
         // Platform-specific optimizations
-        scrollCacheExtent: ScrollCacheExtent.pixels(Platform.isIOS ? 250.0 : 200.0),
+        scrollCacheExtent: ScrollCacheExtent.pixels(AppPlatform.isIOS ? 250.0 : 200.0),
         addAutomaticKeepAlives: false,
       );
     }
@@ -72,7 +72,7 @@ class PlatformPerformance {
         itemCount: itemCount,
         itemBuilder: itemBuilder,
         separatorBuilder: separatorBuilder,
-        scrollCacheExtent: ScrollCacheExtent.pixels(Platform.isIOS ? 250.0 : 200.0),
+        scrollCacheExtent: ScrollCacheExtent.pixels(AppPlatform.isIOS ? 250.0 : 200.0),
         addAutomaticKeepAlives: false,
       );
     }
@@ -83,7 +83,7 @@ class PlatformPerformance {
       shrinkWrap: shrinkWrap,
       itemCount: itemCount,
       itemBuilder: itemBuilder,
-      scrollCacheExtent: ScrollCacheExtent.pixels(Platform.isIOS ? 250.0 : 200.0),
+      scrollCacheExtent: ScrollCacheExtent.pixels(AppPlatform.isIOS ? 250.0 : 200.0),
       addAutomaticKeepAlives: false,
     );
   }
@@ -105,7 +105,7 @@ class PlatformPerformance {
       itemCount: itemCount,
       itemBuilder: itemBuilder,
       // Platform-specific optimizations
-      scrollCacheExtent: ScrollCacheExtent.pixels(Platform.isIOS ? 300.0 : 250.0),
+      scrollCacheExtent: ScrollCacheExtent.pixels(AppPlatform.isIOS ? 300.0 : 250.0),
       addAutomaticKeepAlives: false,
     );
   }
@@ -149,8 +149,8 @@ class PlatformPerformance {
       errorBuilder: errorBuilder,
       // Performance optimizations
       gaplessPlayback: true,
-      filterQuality: Platform.isIOS ? FilterQuality.medium : FilterQuality.low,
-      isAntiAlias: Platform.isIOS,
+      filterQuality: AppPlatform.isIOS ? FilterQuality.medium : FilterQuality.low,
+      isAntiAlias: AppPlatform.isIOS,
     );
   }
 
@@ -168,8 +168,8 @@ class PlatformPerformance {
       width: width,
       height: height,
       fit: fit,
-      filterQuality: Platform.isIOS ? FilterQuality.medium : FilterQuality.low,
-      isAntiAlias: Platform.isIOS,
+      filterQuality: AppPlatform.isIOS ? FilterQuality.medium : FilterQuality.low,
+      isAntiAlias: AppPlatform.isIOS,
       loadingBuilder: (context, child, loadingProgress) {
         if (loadingProgress == null) return child;
         return placeholder ?? const CircularProgressIndicator();
@@ -190,7 +190,7 @@ class PlatformPerformance {
     double upperBound = 1.0,
   }) {
     // Adjust animation duration based on platform
-    final optimizedDuration = Platform.isIOS 
+    final optimizedDuration = AppPlatform.isIOS 
         ? duration 
         : Duration(milliseconds: (duration.inMilliseconds * 0.8).round());
 
@@ -215,7 +215,7 @@ class PlatformPerformance {
       scrollDirection: scrollDirection,
       slivers: slivers,
       // Performance optimizations
-      scrollCacheExtent: ScrollCacheExtent.pixels(Platform.isIOS ? 300.0 : 250.0),
+      scrollCacheExtent: ScrollCacheExtent.pixels(AppPlatform.isIOS ? 300.0 : 250.0),
       semanticChildCount: slivers.length,
     );
   }
@@ -264,10 +264,10 @@ class PlatformPerformance {
   }
 
   /// Get platform-appropriate cache extent
-  static double get cacheExtent => Platform.isIOS ? 250.0 : 200.0;
+  static double get cacheExtent => AppPlatform.isIOS ? 250.0 : 200.0;
 
   /// Get platform-appropriate filter quality
-  static FilterQuality get filterQuality => Platform.isIOS 
+  static FilterQuality get filterQuality => AppPlatform.isIOS 
       ? FilterQuality.medium 
       : FilterQuality.low;
 
@@ -275,7 +275,7 @@ class PlatformPerformance {
   static bool get isLowEndDevice {
     // This is a simplified check - in a real app you might want to
     // check actual device specifications
-    return Platform.isAndroid;
+    return AppPlatform.isAndroid;
   }
 
   /// Get optimized animation duration based on device performance

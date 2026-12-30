@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
-import 'dart:io';
+import '../utils/app_platform.dart';
 
 class NavigationService {
   static final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -67,7 +67,7 @@ class NavigationService {
 
   // Platform-adaptive navigation methods
   static Future<T?> pushAdaptive<T extends Object?>(Widget page, {String? routeName}) {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       return navigatorKey.currentState!.push<T>(
         CupertinoPageRoute<T>(
           builder: (context) => page,
@@ -89,7 +89,7 @@ class NavigationService {
     String? routeName,
     TO? result,
   }) {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       return navigatorKey.currentState!.pushReplacement<T, TO>(
         CupertinoPageRoute<T>(
           builder: (context) => page,
@@ -109,7 +109,7 @@ class NavigationService {
   }
 
   static Future<T?> pushModalAdaptive<T extends Object?>(Widget page) {
-    if (Platform.isIOS) {
+    if (AppPlatform.isIOS) {
       return navigatorKey.currentState!.push<T>(
         CupertinoPageRoute<T>(
           builder: (context) => page,

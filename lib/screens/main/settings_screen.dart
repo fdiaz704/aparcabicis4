@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -16,6 +15,7 @@ import '../../utils/platform_widgets.dart';
 import '../../utils/platform_icons.dart';
 import '../../services/diagnostics_log.dart';
 import '../../services/navigation_service.dart';
+import '../../utils/app_platform.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -134,7 +134,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _buildInfoTile(l10n.settingsCity, city.name, PlatformIcons.location),
       _buildInfoTile(
         l10n.settingsPlatform,
-        Platform.isIOS ? 'iOS' : 'Android',
+        AppPlatform.isIOS ? 'iOS' : 'Android',
         PlatformIcons.settings,
       ),
       _buildNavigationTile(

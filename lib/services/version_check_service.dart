@@ -1,10 +1,10 @@
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../models/version_check.dart';
 import '../repositories/config_repository.dart';
+import '../utils/app_platform.dart';
 
 /// Lee la versión del binario instalado (RF-A.1).
 ///
@@ -22,7 +22,7 @@ class PackageInfoVersionReader implements InstalledVersionReader {
   Future<VersionCheckRequest> read() async {
     final info = await PackageInfo.fromPlatform();
     return VersionCheckRequest(
-      platform: Platform.isIOS ? 'ios' : 'android',
+      platform: AppPlatform.apiName,
       versionCode: info.version,
       // buildNumber viene como texto ("12"); si no es un entero, se manda 0 y
       // el backend lo tratará como cliente desconocido.

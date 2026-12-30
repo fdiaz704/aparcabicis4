@@ -78,12 +78,19 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^5.0.0
+  google_maps_flutter_platform_interface: 2.14.1
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
 # The following section is specific to Flutter packages.
 flutter:
+
+  # iOS: todos los plugins por CocoaPods. Cuatro de ellos aún no admiten Swift
+  # Package Manager y mezclar los dos gestores obliga a Flutter a reescribir
+  # el proyecto de Xcode en la primera compilación.
+  config:
+    enable-swift-package-manager: false
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

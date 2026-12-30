@@ -1,7 +1,7 @@
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import '../utils/constants.dart';
+import '../utils/app_platform.dart';
 
 class StatCard extends StatelessWidget {
   final IconData icon;
@@ -48,10 +48,10 @@ class StatCard extends StatelessWidget {
                     child: Icon(
                       icon,
                       color: cardColor,
-                      size: Platform.isIOS ? 20 : 24,
+                      size: AppPlatform.isIOS ? 20 : 24,
                     ),
                   ),
-                  SizedBox(width: Platform.isIOS ? AppSpacing.xs : AppSpacing.sm),
+                  SizedBox(width: AppPlatform.isIOS ? AppSpacing.xs : AppSpacing.sm),
                   Expanded(
                     child: Text(
                       title,

@@ -5,7 +5,7 @@ Guía para agentes que trabajen en este repositorio. Contiene lo no obvio; el re
 ## Qué es
 
 App **Flutter** (Dart) para reservar plazas en aparcamientos cerrados e inteligentes para bicicletas / VMP.
-Cliente R3 RECYMED SL. Solo en español (`es_ES`). UI adaptativa: `CupertinoApp` en iOS, `MaterialApp` en el resto.
+Cliente R3 RECYMED SL. Solo en español (`es_ES`). UI adaptativa: raíz `MaterialApp` en las dos plataformas, con widgets e iconos Cupertino en iOS. La plataforma se pregunta solo a `AppPlatform` (`lib/utils/app_platform.dart`). Solo móviles (ni iPad ni tabletas). iOS: ver `docs/FLAVORS.md`.
 
 ## ⚠️ Estructura del repositorio (importante)
 

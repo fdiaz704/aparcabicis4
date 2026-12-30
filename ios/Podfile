@@ -1,13 +1,23 @@
-# Uncomment this line to define a global platform for your project
-platform :ios, '13.0'
+# Con iOS 15 entra el SDK de Google Maps 9.x (con 14, solo el 8.4 de 2024).
+# Debe coincidir con MIN_IOS de tool/ios_flavors.rb.
+platform :ios, '15.0'
 
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
 
+# Una terna de configuraciones por ciudad (las crea tool/ios_flavors.rb).
+# CocoaPods trata como «release» toda configuración que no conozca: sin esta
+# lista, Debug-palma se compilaría sin el modo de depuración de los plugins.
 project 'Runner', {
   'Debug' => :debug,
   'Profile' => :release,
   'Release' => :release,
+  'Debug-demo' => :debug,
+  'Profile-demo' => :release,
+  'Release-demo' => :release,
+  'Debug-palma' => :debug,
+  'Profile-palma' => :release,
+  'Release-palma' => :release,
 }
 
 def flutter_root
