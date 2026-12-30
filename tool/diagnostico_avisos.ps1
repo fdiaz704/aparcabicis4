@@ -234,7 +234,7 @@ if ($TrasElAviso) {
   $summary += Format-State 'CON LA APP ABIERTA' $before
   $summary += Format-State 'DESPUES DE CERRARLA' $after
 
-  $next = "Desconecta el cable, apaga la pantalla y no abras la app ni borres sus avisos hasta pasadas las $last. Despues conecta el cable y ejecuta: pwsh -File tool\diagnostico_avisos.ps1 -TrasElAviso"
+  $next = "Desconecta el cable, apaga la pantalla y no abras la app ni borres sus avisos hasta pasada la hora de los que quieras medir (el ultimo, a las $last, coincide con el vencimiento). Despues conecta el cable y ejecuta: pwsh -File tool\diagnostico_avisos.ps1 -TrasElAviso"
   $verdict = if ($after.Running) {
     'RESULTADO: la app sigue en memoria: no se ha cerrado. Repite cerrandola desde la lista de recientes.'
   } elseif ($after.Alarms.Count -eq 0) {
