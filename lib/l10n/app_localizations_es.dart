@@ -18,6 +18,15 @@ class AppLocalizationsEs extends AppLocalizations {
   String get activeDoorOpenedSuccess => 'Puerta abierta correctamente';
 
   @override
+  String get activeMapLoading => 'Cargando el mapa…';
+
+  @override
+  String get activeMapUnavailable => 'No se ha podido cargar el mapa';
+
+  @override
+  String get activeMapRetry => 'Reintentar';
+
+  @override
   String get activeDoorOpenError => 'No se ha podido abrir la puerta';
 
   @override

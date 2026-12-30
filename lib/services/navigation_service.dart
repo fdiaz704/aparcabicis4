@@ -34,8 +34,14 @@ class NavigationService {
   /// al quedarse sin reserva, y quien la canceló); sin esta guarda cada
   /// petición apila otra copia y otra transición sobre la anterior, y la
   /// pantalla se ve temblar.
+  ///
+  /// Con [arguments] sí se sustituye aunque ya sea la visible: quien los manda
+  /// trae algo que enseñar (el aviso de reserva caducada en el login) y
+  /// descartarlo lo dejaría sin mostrar.
   static Future<T?> pushNamedAndClearStack<T extends Object?>(String routeName, {Object? arguments}) {
-    if (_topRouteName() == routeName) return Future<T?>.value();
+    if (arguments == null && _topRouteName() == routeName) {
+      return Future<T?>.value();
+    }
 
     return navigatorKey.currentState!.pushNamedAndRemoveUntil<T>(
       routeName,

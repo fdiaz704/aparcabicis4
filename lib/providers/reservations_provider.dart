@@ -9,6 +9,7 @@ import '../repositories/access_repository.dart';
 import '../repositories/repository_exception.dart';
 import '../repositories/reservations_repository.dart';
 import '../services/diagnostics_log.dart';
+import '../services/pending_reservation_store.dart';
 
 /// Estado visible de la reserva en curso, para la UI.
 enum ReservationState { reserved, inUse }
@@ -24,11 +25,18 @@ class ReservationsProvider with ChangeNotifier {
     required ReservationsRepository reservationsRepository,
     required AccessRepository accessRepository,
     this.pendingSyncInterval = defaultPendingSyncInterval,
+    this.resyncInterval = defaultResyncInterval,
+    PendingReservationStore? pendingStore,
   })  : _reservationsRepository = reservationsRepository,
-        _accessRepository = accessRepository;
+        _accessRepository = accessRepository,
+        _pendingStore = pendingStore ?? MemoryPendingReservationStore();
 
   final ReservationsRepository _reservationsRepository;
   final AccessRepository _accessRepository;
+
+  /// Recuerda entre arranques la reserva sin abrir que se ha visto: si la app
+  /// se cierra y la reserva caduca, al volver se puede avisar.
+  final PendingReservationStore _pendingStore;
 
   /// Cada cuánto se pregunta al servidor por una reserva cuya cuenta atrás ya
   /// llegó a cero, hasta que confirma que ha caducado.
@@ -41,6 +49,12 @@ class ReservationsProvider with ChangeNotifier {
 
   final Duration pendingSyncInterval;
 
+  /// Cada cuánto se vuelve a preguntar por la reserva en curso cuando la
+  /// consulta ha fallado (sin cobertura, error del servidor).
+  static const Duration defaultResyncInterval = Duration(seconds: 10);
+
+  final Duration resyncInterval;
+
   /// Se llama cuando el servidor ha caducado la reserva sin abrir, antes de
   /// retirarla de la pantalla. Devuelve true si ya ha llevado al usuario a
   /// otra pantalla (al login).
@@ -52,9 +66,31 @@ class ReservationsProvider with ChangeNotifier {
   DateTime? _lastExpiryPoll;
   DateTime? _lastPendingSync;
   bool _askingServer = false;
+  Timer? _resyncTimer;
+  bool _syncFailed = false;
+  bool _signedOut = false;
+  bool _creating = false;
+  Future<bool>? _goneInFlight;
+
+  /// Cambia cada vez que se cierra la sesión. Una respuesta del servidor que
+  /// llega después pertenece al usuario anterior y se descarta.
+  int _sessionEpoch = 0;
 
   Reservation? get activeReservation => _current;
   bool get hasActiveReservation => _current != null;
+
+  /// La última consulta de la reserva en curso falló: que no haya reserva en
+  /// pantalla no significa que el servidor no tenga una. Se reintenta sola.
+  bool get currentSyncFailed => _syncFailed;
+
+  /// Los datos se han vaciado porque se ha cerrado la sesión: quien lleva al
+  /// usuario al login es quien la cerró, y ninguna pantalla debe adelantarse
+  /// mandándolo a la lista.
+  bool get signedOut => _signedOut;
+
+  /// Hay una petición de reserva en vuelo: los botones de reservar no deben
+  /// lanzar otra (doble toque).
+  bool get isCreatingReservation => _creating;
   List<Reservation> get reservationHistory => _history;
 
   /// Estado para la UI: `pending` ⇒ reservada, `active` ⇒ en uso.
@@ -95,14 +131,163 @@ class ReservationsProvider with ChangeNotifier {
   }
 
   /// Resincroniza la reserva en curso con el servidor (fuente de verdad).
-  Future<void> syncCurrent() async {
+  ///
+  /// Devuelve false si no se ha podido preguntar: entonces se conserva lo que
+  /// había, [currentSyncFailed] pasa a true y se reintenta cada
+  /// [resyncInterval] hasta saberlo.
+  ///
+  /// Si el servidor ya no tiene la reserva sin abrir que la app había visto
+  /// (en pantalla o antes de cerrarse), se mira en el historial cómo acabó; si
+  /// caducó, se avisa a [onReservationExpired] igual que hace el sondeo.
+  Future<bool> syncCurrent() async {
+    final before = _current;
+    final epoch = _sessionEpoch;
+    final Reservation? fresh;
     try {
-      _current = await _reservationsRepository.getCurrentReservation();
-      DiagLog.log('reservas: sincroniza -> ${_current?.status.name ?? 'ninguna'}');
-      _restartTicker();
-      notifyListeners();
+      fresh = await _reservationsRepository.getCurrentReservation();
     } catch (e) {
       debugPrint('Sync current reservation error: $e');
+      if (epoch == _sessionEpoch) _markSyncFailed(e);
+      return false;
+    }
+    if (epoch != _sessionEpoch) return false;
+
+    _syncFailed = false;
+    _signedOut = false;
+    _cancelResync();
+    DiagLog.log('reservas: sincroniza -> ${fresh?.status.name ?? 'ninguna'}');
+
+    if (fresh != null) {
+      _current = fresh;
+      await _rememberPending(fresh);
+      _restartTicker();
+      notifyListeners();
+      return true;
+    }
+
+    final seenPending =
+        before?.status == ReservationStatus.pending ? before : null;
+    final goneId = seenPending?.id ?? _pendingStore.read();
+    if (goneId != null) {
+      _stopTicker();
+      final sessionClosed = await _resolveGone(
+        seenPending,
+        goneId,
+        assumeExpired: seenPending != null &&
+            !seenPending.expiresAt.isAfter(DateTime.now()),
+      );
+      if (sessionClosed) {
+        clear();
+        return true;
+      }
+    }
+
+    _current = null;
+    _restartTicker();
+    notifyListeners();
+    return true;
+  }
+
+  /// Adopta la reserva en curso que trae `GET /bootstrap` cuando la consulta
+  /// propia ha fallado: es mejor que dejar al usuario sin su uso activo.
+  void seedFromBootstrap(Reservation? reservation) {
+    if (!_syncFailed || _current != null) return;
+    if (reservation == null || !reservation.isOngoing) return;
+
+    DiagLog.log('reservas: se adopta la del bootstrap (${reservation.status.name})');
+    _current = reservation;
+    _signedOut = false;
+    unawaited(_rememberPending(reservation));
+    _restartTicker();
+    notifyListeners();
+  }
+
+  void _markSyncFailed(Object error) {
+    _syncFailed = true;
+    // Sin sesión no hay a quién preguntar: reintentar solo gastaría batería.
+    if (error is RepositoryException &&
+        error.code == RepositoryErrorCodes.unauthenticated) {
+      return;
+    }
+    _resyncTimer ??= Timer(resyncInterval, () {
+      _resyncTimer = null;
+      unawaited(syncCurrent());
+    });
+  }
+
+  void _cancelResync() {
+    _resyncTimer?.cancel();
+    _resyncTimer = null;
+  }
+
+  /// Anota la reserva sin abrir que hay en pantalla; al abrirse deja de
+  /// interesar, porque ya no puede caducar.
+  Future<void> _rememberPending(Reservation reservation) async {
+    try {
+      if (reservation.status == ReservationStatus.pending) {
+        if (_pendingStore.read() != reservation.id) {
+          await _pendingStore.write(reservation.id);
+        }
+      } else if (_pendingStore.read() != null) {
+        await _pendingStore.clear();
+      }
+    } catch (e) {
+      debugPrint('Pending reservation store error: $e');
+    }
+  }
+
+  Future<void> _forgetPending() async {
+    try {
+      if (_pendingStore.read() != null) await _pendingStore.clear();
+    } catch (e) {
+      debugPrint('Pending reservation store error: $e');
+    }
+  }
+
+  /// El servidor ya no tiene la reserva [id]. El historial dice cómo acabó: si
+  /// caducó se avisa a [onReservationExpired]. Devuelve true si quien escucha
+  /// ha cerrado la sesión y se ha llevado al usuario al login.
+  ///
+  /// [assumeExpired]: qué suponer si el historial no la trae (solo se puede
+  /// afirmar cuando se ha visto su cuenta atrás a cero).
+  ///
+  /// El sondeo y una acción del usuario pueden descubrirlo a la vez: comparten
+  /// la misma resolución para no avisar dos veces.
+  Future<bool> _resolveGone(
+    Reservation? seen,
+    String id, {
+    required bool assumeExpired,
+  }) {
+    return _goneInFlight ??= _doResolveGone(seen, id, assumeExpired: assumeExpired)
+        .whenComplete(() => _goneInFlight = null);
+  }
+
+  Future<bool> _doResolveGone(
+    Reservation? seen,
+    String id, {
+    required bool assumeExpired,
+  }) async {
+    final historyLoaded = await _loadHistory();
+    final ended = _history.where((r) => r.id == id).firstOrNull;
+    final hasExpired = ended == null
+        ? assumeExpired && seen != null
+        : ended.status == ReservationStatus.expired;
+    DiagLog.log('reservas: terminada en el servidor, caducada=$hasExpired');
+
+    // Si el historial no ha llegado y no se puede afirmar nada, se conserva la
+    // anotación: se volverá a mirar en la siguiente sincronización.
+    if (ended != null || hasExpired || historyLoaded) {
+      await _forgetPending();
+    }
+    if (!hasExpired) return false;
+
+    // Antes de retirarla: quien escucha se lleva al usuario al login, y la
+    // pantalla de reserva no debe adelantarse y mandarlo a la lista.
+    try {
+      return await onReservationExpired?.call(ended ?? seen!) ?? false;
+    } catch (e) {
+      debugPrint('Reservation expired handler error: $e');
+      return false;
     }
   }
 
@@ -111,30 +296,54 @@ class ReservationsProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  /// Trae el historial sin avisar a la UI. Si falla se queda el que había.
-  Future<void> _loadHistory() async {
+  /// Trae el historial sin avisar a la UI. Si falla se queda el que había y
+  /// devuelve false.
+  Future<bool> _loadHistory() async {
+    final epoch = _sessionEpoch;
     try {
-      _history = await _reservationsRepository.getHistory();
+      final history = await _reservationsRepository.getHistory();
+      if (epoch != _sessionEpoch) return false;
+      _history = history;
+      return true;
     } catch (e) {
       debugPrint('Refresh history error: $e');
+      return false;
     }
   }
 
   /// Crea una reserva (`pending`). Devuelve el código de error del contrato si
   /// falla (p. ej. `RESERVATION_CONFLICT`, `PARKING_FULL`), o null si va bien.
   Future<String?> createReservation(Parking parking) async {
+    if (_creating) return RepositoryErrorCodes.reservationConflict;
+    _creating = true;
+    notifyListeners();
+    final epoch = _sessionEpoch;
     try {
-      _current = await _reservationsRepository.createReservation(parking.id);
+      final created = await _reservationsRepository.createReservation(parking.id);
+      if (epoch != _sessionEpoch) return 'UNKNOWN';
+      _current = created;
+      _syncFailed = false;
+      _signedOut = false;
+      _cancelResync();
       DiagLog.log('reservas: creada');
+      await _rememberPending(created);
       _restartTicker();
-      notifyListeners();
       return null;
     } on RepositoryException catch (e) {
       debugPrint('Create reservation error: $e');
+      // El servidor dice que ya hay una reserva en curso y la app no la tiene
+      // (falló la consulta al arrancar, o se hizo por otro canal): se trae,
+      // para que el usuario llegue a ella en vez de quedarse sin salida.
+      if (e.code == RepositoryErrorCodes.reservationConflict) {
+        await syncCurrent();
+      }
       return e.code;
     } catch (e) {
       debugPrint('Create reservation error: $e');
       return 'UNKNOWN';
+    } finally {
+      _creating = false;
+      notifyListeners();
     }
   }
 
@@ -148,6 +357,7 @@ class ReservationsProvider with ChangeNotifier {
       await _reservationsRepository.cancelReservation(current.id);
       _current = null;
       _stopTicker();
+      await _forgetPending();
       await refreshHistory();
       notifyListeners();
       return true;
@@ -155,9 +365,9 @@ class ReservationsProvider with ChangeNotifier {
       debugPrint('Cancel reservation error: $e');
       _lastErrorCode = e.code;
       // Si el servidor dice que ya no está pendiente (venció, o la abrió otro
-      // canal), lo que se ve en pantalla es viejo: se resincroniza.
-      if (e.code == RepositoryErrorCodes.reservationInvalidState ||
-          e.code == RepositoryErrorCodes.notFound) {
+      // canal), lo que se ve en pantalla es viejo: se resincroniza. Si resulta
+      // que caducó, la resincronización lleva al login con el aviso.
+      if (_isStaleReservationError(e)) {
         await syncCurrent();
       }
       return false;
@@ -184,12 +394,20 @@ class ReservationsProvider with ChangeNotifier {
       return result;
     } on RepositoryException catch (e) {
       debugPrint('Open door error: $e');
+      // La reserva ya no vale en el servidor (venció justo antes de pulsar).
+      if (_isStaleReservationError(e)) {
+        await syncCurrent();
+      }
       return const AccessResult(status: AccessStatus.failed);
     } catch (e) {
       debugPrint('Open door error: $e');
       return const AccessResult(status: AccessStatus.failed);
     }
   }
+
+  static bool _isStaleReservationError(RepositoryException e) =>
+      e.code == RepositoryErrorCodes.reservationInvalidState ||
+      e.code == RepositoryErrorCodes.notFound;
 
   /// Código de error del contrato de la última operación fallida de
   /// [cancelReservation] o [finishUsage] (p. ej. `DOOR_OPEN`), o null si fue
@@ -270,6 +488,7 @@ class ReservationsProvider with ChangeNotifier {
 
       if (fresh != null) {
         _current = fresh;
+        unawaited(_rememberPending(fresh));
         notifyListeners();
         return;
       }
@@ -278,26 +497,11 @@ class ReservationsProvider with ChangeNotifier {
 
       // El servidor ya no la tiene. El historial dice cómo acabó: si no fue
       // por caducidad (la canceló o la usó otro canal) no hay nada que avisar.
-      await _loadHistory();
-      final ended = _history.where((r) => r.id == expired.id).firstOrNull;
-      final hasExpired = ended == null
-          ? countdownOver
-          : ended.status == ReservationStatus.expired;
-      DiagLog.log('reservas: terminada en el servidor, caducada=$hasExpired');
-      if (!hasExpired) {
-        _current = null;
-        notifyListeners();
-        return;
-      }
-
-      // Antes de retirarla: quien escucha se lleva al usuario al login, y la
-      // pantalla de reserva no debe adelantarse y mandarlo a la lista.
-      var sessionClosed = false;
-      try {
-        sessionClosed = await onReservationExpired?.call(expired) ?? false;
-      } catch (e) {
-        debugPrint('Reservation expired handler error: $e');
-      }
+      final sessionClosed = await _resolveGone(
+        expired,
+        expired.id,
+        assumeExpired: countdownOver,
+      );
 
       if (sessionClosed) {
         // Ya no hay sesión con la que pedir el historial.
@@ -322,12 +526,19 @@ class ReservationsProvider with ChangeNotifier {
   }
 
   /// Olvida la reserva y el historial del usuario que cierra sesión.
+  ///
+  /// La anotación de la reserva sin abrir se conserva: si caduca con la sesión
+  /// cerrada, hay que poder decírselo cuando vuelva a entrar.
   void clear() {
     DiagLog.log('reservas: se vacia (cierre de sesion)');
+    _sessionEpoch++;
     _stopTicker();
+    _cancelResync();
     _current = null;
     _history = [];
     _lastExpiryPoll = null;
+    _syncFailed = false;
+    _signedOut = true;
     notifyListeners();
   }
 
@@ -431,6 +642,7 @@ class ReservationsProvider with ChangeNotifier {
   @override
   void dispose() {
     _stopTicker();
+    _cancelResync();
     super.dispose();
   }
 }

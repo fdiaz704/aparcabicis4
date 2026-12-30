@@ -18,7 +18,9 @@ import 'services/diagnostics_log.dart';
 import 'services/local_notifications_service.dart';
 import 'services/storage_service.dart';
 import 'services/navigation_service.dart';
+import 'services/pending_reservation_store.dart';
 import 'services/reservation_expiry_coordinator.dart';
+import 'services/sign_out_cleaner.dart';
 import 'services/version_check_service.dart';
 
 // Providers
@@ -192,6 +194,7 @@ class AparcabicisApp extends StatelessWidget {
             final reservations = ReservationsProvider(
               reservationsRepository: repositories.reservations,
               accessRepository: repositories.access,
+              pendingStore: const StoragePendingReservationStore(),
             );
             // Reserva caducada sin abrir: si el servidor ha suspendido la
             // cuenta, se cierra la sesión y se vuelve al login con el motivo.
@@ -201,6 +204,26 @@ class AparcabicisApp extends StatelessWidget {
                 ).onReservationExpired();
             return reservations;
           },
+        ),
+        // Al cerrarse la sesión, por el camino que sea, se vacía lo que era
+        // del usuario. No es perezoso: tiene que estar escuchando desde el
+        // arranque.
+        Provider<SignOutCleaner>(
+          lazy: false,
+          create: (context) {
+            final reservations = context.read<ReservationsProvider>();
+            final session = context.read<SessionProvider>();
+            final parkings = context.read<ParkingsProvider>();
+            return SignOutCleaner(
+              auth: context.read<AuthProvider>(),
+              onSignedOut: [
+                reservations.clear,
+                session.clear,
+                parkings.clearUserData,
+              ],
+            );
+          },
+          dispose: (_, cleaner) => cleaner.dispose(),
         ),
         // Ajustes: idioma, tema y avisos (RF-6). Cambian la app en caliente.
         ChangeNotifierProvider(

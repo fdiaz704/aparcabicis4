@@ -11,6 +11,18 @@
   "@activeDoorOpenedSuccess": {
     "description": "SnackBar de exito al abrir la puerta"
   },
+  "activeMapLoading": "Cargando el mapa…",
+  "@activeMapLoading": {
+    "description": "Hueco del mapa de la reserva mientras se piden los aparcamientos"
+  },
+  "activeMapUnavailable": "No se ha podido cargar el mapa",
+  "@activeMapUnavailable": {
+    "description": "Hueco del mapa de la reserva cuando no se han podido traer los aparcamientos"
+  },
+  "activeMapRetry": "Reintentar",
+  "@activeMapRetry": {
+    "description": "Botón para volver a pedir los aparcamientos desde la pantalla de reserva"
+  },
   "activeDoorOpenError": "No se ha podido abrir la puerta",
   "@activeDoorOpenError": {
     "description": "Error cuando la pasarela no consigue abrir la puerta"

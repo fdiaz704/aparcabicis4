@@ -139,7 +139,9 @@ class ParkingCard extends StatelessWidget {
                     
                     // Reserve Button
                     ElevatedButton(
-                      onPressed: canReserve ? () => _handleReserve(context, reservationsProvider) : null,
+                      onPressed: canReserve && !reservationsProvider.isCreatingReservation
+                          ? () => _handleReserve(context, reservationsProvider)
+                          : null,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: canReserve ? AppColors.primary : Colors.grey,
                         foregroundColor: Colors.white,
@@ -182,6 +184,9 @@ class ParkingCard extends StatelessWidget {
       AppHelpers.showErrorSnackBar(context, context.l10n.parkingCardAlreadyReserved);
       return;
     }
+
+    // Doble toque: la primera petición sigue en vuelo.
+    if (reservationsProvider.isCreatingReservation) return;
 
     // Reserva directa, sin modal de confirmación. La ocupación de plazas la
     // calcula el backend, así que solo resincronizamos al terminar.

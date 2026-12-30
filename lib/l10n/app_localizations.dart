@@ -116,6 +116,24 @@ abstract class AppLocalizations {
   /// **'Puerta abierta correctamente'**
   String get activeDoorOpenedSuccess;
 
+  /// Hueco del mapa de la reserva mientras se piden los aparcamientos
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando el mapa…'**
+  String get activeMapLoading;
+
+  /// Hueco del mapa de la reserva cuando no se han podido traer los aparcamientos
+  ///
+  /// In es, this message translates to:
+  /// **'No se ha podido cargar el mapa'**
+  String get activeMapUnavailable;
+
+  /// Botón para volver a pedir los aparcamientos desde la pantalla de reserva
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get activeMapRetry;
+
   /// Error cuando la pasarela no consigue abrir la puerta
   ///
   /// In es, this message translates to:

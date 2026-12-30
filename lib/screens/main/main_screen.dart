@@ -51,6 +51,9 @@ class _MainScreenState extends State<MainScreen>
     if (state == AppLifecycleState.resumed) {
       _parkingsProvider.refresh();
       _parkingsProvider.startPolling();
+      // Mientras la app estaba en segundo plano pudo empezar o acabar una
+      // reserva por otro canal, o haber fallado la consulta del arranque.
+      context.read<ReservationsProvider>().syncCurrent();
     } else {
       _parkingsProvider.stopPolling();
     }

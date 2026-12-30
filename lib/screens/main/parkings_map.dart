@@ -626,9 +626,13 @@ class _ParkingsMapState extends State<ParkingsMap> {
       return;
     }
 
+    // Doble toque: la primera petición sigue en vuelo.
+    if (reservationsProvider.isCreatingReservation) return;
+
     // Aviso si no da tiempo a llegar dentro de la ventana de reserva (HU-4).
     if (!await _confirmEtaFitsWindow()) return;
     if (!mounted) return;
+    if (reservationsProvider.isCreatingReservation) return;
 
     // La ocupación de plazas la calcula el backend: solo resincronizamos.
     final errorCode = await reservationsProvider.createReservation(parking);

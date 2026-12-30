@@ -86,16 +86,26 @@ class _SplashScreenState extends State<SplashScreen>
       // restaurar la sesión; si falla, cae al login con contraseña (RF-1.6).
       final biometricReason = context.l10n.biometricPromptReason;
 
-      await Future.wait([
-        authProvider.initialize(biometricReason: biometricReason),
-        parkingsProvider.initialize(),
-        reservationsProvider.initialize(),
-      ]);
+      // Primero la sesión: los datos del usuario no se piden hasta saber que
+      // la hay (y, con biometría, hasta que ha puesto la huella).
+      await authProvider.initialize(biometricReason: biometricReason);
 
       // Con sesión restaurada, el bootstrap trae perfil, parámetros del sistema
       // y la reserva en curso en una sola llamada (RF-B.1).
       if (authProvider.isLoggedIn) {
-        await sessionProvider.load();
+        await Future.wait<void>([
+          parkingsProvider.initialize(),
+          sessionProvider.load(),
+          reservationsProvider.initialize(),
+        ]);
+
+        // Si la reserva caducó con la app cerrada, la sincronización ya ha
+        // cerrado la sesión y ha llevado al login con el aviso.
+        if (!mounted) return;
+
+        // Si la consulta de la reserva en curso falló, vale la del bootstrap.
+        reservationsProvider
+            .seedFromBootstrap(sessionProvider.currentReservation);
       }
 
       // El bootstrap puede haber descubierto que el servidor ya no acepta la

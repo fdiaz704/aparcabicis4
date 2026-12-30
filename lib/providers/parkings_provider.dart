@@ -135,6 +135,14 @@ class ParkingsProvider with ChangeNotifier {
     }
   }
 
+  /// Olvida lo que es del usuario que cierra sesión (sus favoritos). La lista
+  /// de aparcamientos es la misma para todos y se conserva.
+  void clearUserData() {
+    if (_favoriteParkings.isEmpty) return;
+    _favoriteParkings = [];
+    notifyListeners();
+  }
+
   Future<void> toggleFavorite(String parkingId) async {
     try {
       final isNowFavorite = !_favoriteParkings.contains(parkingId);

@@ -262,12 +262,21 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _enterApp() async {
     final sessionProvider = context.read<SessionProvider>();
     final reservationsProvider = context.read<ReservationsProvider>();
-    context.read<ParkingsProvider>().resetFilters();
+    final parkingsProvider = context.read<ParkingsProvider>()..resetFilters();
 
+    // Los aparcamientos se piden ya: si hay un uso en curso se entra directo a
+    // su pantalla, que los necesita para el mapa, sin pasar por la lista.
+    final parkingsLoad = parkingsProvider.refresh();
     await sessionProvider.load();
     await reservationsProvider.initialize();
+    await parkingsLoad;
 
+    // Si la reserva caducó con la sesión cerrada, la sincronización ya ha
+    // sustituido esta pantalla por el login con el aviso.
     if (!mounted) return;
+
+    // Si la consulta de la reserva en curso falló, vale la del bootstrap.
+    reservationsProvider.seedFromBootstrap(sessionProvider.currentReservation);
 
     AppHelpers.showSuccessSnackBar(context, context.l10n.loginSuccess);
 

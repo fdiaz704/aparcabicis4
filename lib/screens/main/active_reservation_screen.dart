@@ -44,15 +44,55 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
   /// esa acción (después de dar su mensaje), no el build.
   bool _userIsLeaving = false;
 
+  /// Hay una acción del usuario en vuelo (abrir, cancelar, finalizar): los
+  /// botones se desactivan hasta que termina, para que un doble toque no
+  /// accione la puerta dos veces ni cancele dos veces. Es un notificador y no
+  /// un `setState` para repintar solo los botones y no el mapa.
+  final ValueNotifier<bool> _busy = ValueNotifier<bool>(false);
+
+  /// Se están pidiendo los aparcamientos porque falta el de esta reserva.
+  bool _loadingParking = false;
+
   @override
   void initState() {
     super.initState();
     DiagLog.log('reserva: se crea');
+    // Se llega aquí sin pasar por la lista al iniciar sesión con un uso en
+    // curso: puede que los aparcamientos aún no estén cargados.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _ensureParkingLoaded());
+  }
+
+  /// Pide los aparcamientos si falta el de la reserva. La pantalla funciona
+  /// sin él (los botones no dependen del mapa); solo falta el mapa.
+  Future<void> _ensureParkingLoaded() async {
+    if (!mounted || _loadingParking) return;
+    final reservation = context.read<ReservationsProvider>().activeReservation;
+    final parkingsProvider = context.read<ParkingsProvider>();
+    if (reservation == null ||
+        parkingsProvider.getParkingById(reservation.parkingId) != null) {
+      return;
+    }
+
+    setState(() => _loadingParking = true);
+    await parkingsProvider.refresh();
+    if (mounted) setState(() => _loadingParking = false);
+  }
+
+  /// Ejecuta una acción de botón sin dejar que se lance otra encima.
+  Future<void> _runExclusive(Future<void> Function() action) async {
+    if (_busy.value) return;
+    _busy.value = true;
+    try {
+      await action();
+    } finally {
+      if (mounted) _busy.value = false;
+    }
   }
 
   @override
   void dispose() {
     DiagLog.log('reserva: se destruye');
+    _busy.dispose();
     super.dispose();
   }
 
@@ -63,7 +103,9 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
         DiagLog.count('reserva.build');
         // If no active reservation, navigate back to main
         if (!reservationsProvider.hasActiveReservation) {
-          if (!_userIsLeaving) {
+          // Sin sesión (reserva caducada, «Usar contraseña», sesión rechazada)
+          // quien la cerró lleva al login: aquí no se manda a la lista.
+          if (!_userIsLeaving && !reservationsProvider.signedOut) {
             // Solo si esta pantalla sigue siendo la visible: si la app ya ha
             // llevado al usuario al login (reserva caducada con sanción), no
             // hay que devolverlo a la lista.
@@ -82,15 +124,12 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
         }
 
         // La reserva la sirve el backend; el aparcamiento (coordenadas, plazas)
-        // se resuelve por su id contra la lista de aparcamientos.
+        // se resuelve por su id contra la lista de aparcamientos. Si la lista
+        // aún no ha llegado, la pantalla se pinta igual con el nombre que trae
+        // la reserva: «Abrir puerta» y «Cancelar» no pueden depender del mapa.
         final reservation = reservationsProvider.activeReservation!;
         final parking =
             context.watch<ParkingsProvider>().getParkingById(reservation.parkingId);
-        if (parking == null) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        }
 
         final isReserved = reservationsProvider.reservationState == ReservationState.reserved;
         final isInUse = reservationsProvider.reservationState == ReservationState.inUse;
@@ -110,7 +149,10 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
         );
         // Aparcamiento, tiempo y aviso.
         final blocks = [
-          _buildParkingInfo(parking),
+          _buildParkingInfo(
+            parking?.name ?? reservation.parkingName,
+            parking?.address ?? reservation.parkingAddress ?? '',
+          ),
           if (isReserved)
             _buildReservationTimer(reservationsProvider)
           else if (isInUse)
@@ -199,7 +241,49 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
     );
   }
 
-  Widget _buildHeaderMap(Parking parking, bool isReserved, bool isInUse) {
+  /// Hueco del mapa cuando aún no se conoce el aparcamiento de la reserva:
+  /// mientras se pide, un indicador; si no llega, el motivo y «Reintentar».
+  Widget _buildMapPlaceholder() {
+    return Container(
+      height: AppDimensions.mapHeight,
+      width: double.infinity,
+      color: Colors.grey[200],
+      alignment: Alignment.center,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      child: _loadingParking
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.sm,
+              children: [
+                const CircularProgressIndicator(),
+                Text(
+                  context.l10n.activeMapLoading,
+                  style: AppTextStyles.bodySmall,
+                ),
+              ],
+            )
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: AppSpacing.xs,
+              children: [
+                Icon(Icons.map_outlined, color: Colors.grey[600]),
+                Text(
+                  context.l10n.activeMapUnavailable,
+                  style: AppTextStyles.bodySmall,
+                  textAlign: TextAlign.center,
+                ),
+                TextButton(
+                  onPressed: _ensureParkingLoaded,
+                  child: Text(context.l10n.activeMapRetry),
+                ),
+              ],
+            ),
+    );
+  }
+
+  Widget _buildHeaderMap(Parking? parking, bool isReserved, bool isInUse) {
+    if (parking == null) return _buildMapPlaceholder();
+
     // Get all parkings to show nearby ones
     final parkingsProvider = Provider.of<ParkingsProvider>(context, listen: false);
 
@@ -275,7 +359,7 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
     );
   }
 
-  Widget _buildParkingInfo(Parking parking) {
+  Widget _buildParkingInfo(String name, String address) {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.md),
@@ -283,7 +367,7 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              parking.name,
+              name,
               style: AppTextStyles.heading2,
               maxLines: _parkingNameMaxLines,
               overflow: TextOverflow.ellipsis,
@@ -295,7 +379,7 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
                 const SizedBox(width: AppSpacing.xs),
                 Expanded(
                   child: Text(
-                    parking.address,
+                    address,
                     style: AppTextStyles.bodySmall.copyWith(color: Colors.grey[600]),
                     maxLines: _parkingAddressMaxLines,
                     overflow: TextOverflow.ellipsis,
@@ -487,60 +571,71 @@ class _ActiveReservationScreenState extends State<ActiveReservationScreen> {
     bool isReserved,
     bool isInUse,
   ) {
-    return Column(
-      // En el pie del Scaffold la altura disponible es toda la pantalla.
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // Open Door Button
-        SizedBox(
-          width: double.infinity,
-          height: 56,
-          child: ElevatedButton.icon(
-            onPressed: () => _handleOpenDoor(reservationsProvider),
-            icon: const Icon(Icons.lock_open, size: 24),
-            label: Text(
-              context.l10n.activeOpenDoor,
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-            ),
-          ),
-        ),
-        
-        const SizedBox(height: AppSpacing.md),
-        
-        // Secondary Button
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton(
-            onPressed: isReserved
-                ? () => _handleCancelReservation(reservationsProvider)
-                : () => _handleFinishUsage(reservationsProvider),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: isReserved ? Colors.red : AppColors.primary,
-              side: BorderSide(
-                color: isReserved ? Colors.red : AppColors.primary,
+    return ValueListenableBuilder<bool>(
+      valueListenable: _busy,
+      builder: (context, busy, _) => Column(
+        // En el pie del Scaffold la altura disponible es toda la pantalla.
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Open Door Button
+          SizedBox(
+            width: double.infinity,
+            height: 56,
+            child: ElevatedButton.icon(
+              onPressed: busy
+                  ? null
+                  : () => _runExclusive(
+                        () => _handleOpenDoor(reservationsProvider),
+                      ),
+              icon: const Icon(Icons.lock_open, size: 24),
+              label: Text(
+                context.l10n.activeOpenDoor,
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
               ),
             ),
-            child: Text(
-              isReserved ? context.l10n.activeCancelReservation : context.l10n.activeFinishUsage,
+          ),
+        
+          const SizedBox(height: AppSpacing.md),
+        
+          // Secondary Button
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              onPressed: busy
+                  ? null
+                  : () => _runExclusive(
+                        () => isReserved
+                            ? _handleCancelReservation(reservationsProvider)
+                            : _handleFinishUsage(reservationsProvider),
+                      ),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: isReserved ? Colors.red : AppColors.primary,
+                side: BorderSide(
+                  color: isReserved ? Colors.red : AppColors.primary,
+                ),
+              ),
+              child: Text(
+                isReserved ? context.l10n.activeCancelReservation : context.l10n.activeFinishUsage,
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
   Widget _buildFinishModal() {
     return GestureDetector(
-      onTap: _closeFinishModal,
+      onTap: () => _runExclusive(_closeFinishModal),
       child: Container(
         color: Colors.black.withValues(alpha: 0.5),
         child: Center(
           child: GestureDetector(
-            onTap: _closeFinishModal,
+            onTap: () => _runExclusive(_closeFinishModal),
             child: Card(
               margin: const EdgeInsets.all(AppSpacing.xl),
               child: Padding(

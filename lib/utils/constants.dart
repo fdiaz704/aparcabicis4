@@ -26,6 +26,10 @@ class AppConstants {
   // Reserva en curso del backend fake (el backend real la sirve en /bootstrap).
   static const String prefKeyCurrentReservation =
       'bikeParking_currentReservation';
+  // Id de la reserva sin abrir vista por última vez: permite avisar de que
+  // caducó si eso ocurre con la app cerrada.
+  static const String prefKeyPendingReservationId =
+      'bikeParking_pendingReservationId';
   // Preferencia de biometría para restaurar sesión (RF-1.6).
   static const String prefKeyBiometricEnabled = 'bikeParking_biometricEnabled';
   // Preferencias de Ajustes. En fase 4 se sincronizan con PATCH /me/preferences.
